@@ -1,191 +1,191 @@
 {
-  "updated_utc": "2026-12-23T07:21:31Z",
+  "updated_utc": "2026-12-23T13:13:24Z",
   "source": "Copernicus Marine Service (CMEMS)",
   "zones": {
     "kuzey_bogaz": {
       "label": "Kuzey Boğaz / Karadeniz Çıkışı",
       "hourly": [
         {
-          "time": "2026-12-23T05:00",
-          "cur_ms": 0.54,
-          "cur_deg": 117,
-          "sea_temp_c": 9.77,
-          "salinity_psu": 18.17
-        },
-        {
-          "time": "2026-12-23T06:00",
-          "cur_ms": 0.54,
-          "cur_deg": 119,
-          "sea_temp_c": 9.78,
-          "salinity_psu": 18.17
-        },
-        {
-          "time": "2026-12-23T07:00",
-          "cur_ms": 0.53,
-          "cur_deg": 121,
-          "sea_temp_c": 9.79,
-          "salinity_psu": 18.16
-        },
-        {
-          "time": "2026-12-23T08:00",
-          "cur_ms": 0.52,
-          "cur_deg": 122,
-          "sea_temp_c": 9.81,
-          "salinity_psu": 18.16
-        },
-        {
-          "time": "2026-12-23T09:00",
-          "cur_ms": 0.5,
-          "cur_deg": 124,
-          "sea_temp_c": 9.82,
-          "salinity_psu": 18.16
-        },
-        {
-          "time": "2026-12-23T10:00",
-          "cur_ms": 0.47,
-          "cur_deg": 124,
-          "sea_temp_c": 9.82,
-          "salinity_psu": 18.17
-        },
-        {
           "time": "2026-12-23T11:00",
           "cur_ms": 0.44,
-          "cur_deg": 125,
-          "sea_temp_c": 9.81,
+          "cur_deg": 122,
+          "sea_temp_c": 9.85,
           "salinity_psu": 18.17
         },
         {
           "time": "2026-12-23T12:00",
-          "cur_ms": 0.4,
-          "cur_deg": 125,
-          "sea_temp_c": 9.79,
-          "salinity_psu": 18.18
+          "cur_ms": 0.41,
+          "cur_deg": 121,
+          "sea_temp_c": 9.88,
+          "salinity_psu": 18.17
         },
         {
           "time": "2026-12-23T13:00",
-          "cur_ms": 0.37,
-          "cur_deg": 124,
-          "sea_temp_c": 9.77,
-          "salinity_psu": 18.18
+          "cur_ms": 0.38,
+          "cur_deg": 120,
+          "sea_temp_c": 9.89,
+          "salinity_psu": 18.17
         },
         {
           "time": "2026-12-23T14:00",
-          "cur_ms": 0.33,
-          "cur_deg": 122,
-          "sea_temp_c": 9.75,
-          "salinity_psu": 18.19
+          "cur_ms": 0.34,
+          "cur_deg": 118,
+          "sea_temp_c": 9.88,
+          "salinity_psu": 18.17
         },
         {
           "time": "2026-12-23T15:00",
-          "cur_ms": 0.29,
-          "cur_deg": 119,
-          "sea_temp_c": 9.75,
-          "salinity_psu": 18.19
+          "cur_ms": 0.31,
+          "cur_deg": 115,
+          "sea_temp_c": 9.86,
+          "salinity_psu": 18.17
         },
         {
           "time": "2026-12-23T16:00",
-          "cur_ms": 0.25,
-          "cur_deg": 114,
-          "sea_temp_c": 9.74,
-          "salinity_psu": 18.19
+          "cur_ms": 0.27,
+          "cur_deg": 112,
+          "sea_temp_c": 9.85,
+          "salinity_psu": 18.16
         },
         {
           "time": "2026-12-23T17:00",
-          "cur_ms": 0.22,
-          "cur_deg": 108,
-          "sea_temp_c": 9.75,
-          "salinity_psu": 18.18
+          "cur_ms": 0.24,
+          "cur_deg": 109,
+          "sea_temp_c": 9.85,
+          "salinity_psu": 18.16
         },
         {
           "time": "2026-12-23T18:00",
-          "cur_ms": 0.2,
-          "cur_deg": 104,
-          "sea_temp_c": 9.75,
-          "salinity_psu": 18.18
+          "cur_ms": 0.21,
+          "cur_deg": 107,
+          "sea_temp_c": 9.84,
+          "salinity_psu": 18.16
         },
         {
           "time": "2026-12-23T19:00",
           "cur_ms": 0.18,
-          "cur_deg": 102,
-          "sea_temp_c": 9.75,
-          "salinity_psu": 18.18
+          "cur_deg": 107,
+          "sea_temp_c": 9.83,
+          "salinity_psu": 18.16
         },
         {
           "time": "2026-12-23T20:00",
-          "cur_ms": 0.17,
-          "cur_deg": 100,
-          "sea_temp_c": 9.75,
-          "salinity_psu": 18.18
+          "cur_ms": 0.16,
+          "cur_deg": 109,
+          "sea_temp_c": 9.82,
+          "salinity_psu": 18.15
         },
         {
           "time": "2026-12-23T21:00",
           "cur_ms": 0.15,
-          "cur_deg": 100,
-          "sea_temp_c": 9.75,
-          "salinity_psu": 18.17
+          "cur_deg": 112,
+          "sea_temp_c": 9.81,
+          "salinity_psu": 18.15
         },
         {
           "time": "2026-12-23T22:00",
           "cur_ms": 0.14,
-          "cur_deg": 104,
-          "sea_temp_c": 9.75,
-          "salinity_psu": 18.17
+          "cur_deg": 117,
+          "sea_temp_c": 9.8,
+          "salinity_psu": 18.15
         },
         {
           "time": "2026-12-23T23:00",
           "cur_ms": 0.13,
-          "cur_deg": 107,
-          "sea_temp_c": 9.74,
-          "salinity_psu": 18.17
+          "cur_deg": 122,
+          "sea_temp_c": 9.79,
+          "salinity_psu": 18.15
         },
         {
           "time": "2026-12-24T00:00",
           "cur_ms": 0.12,
-          "cur_deg": 110,
-          "sea_temp_c": 9.74,
-          "salinity_psu": 18.17
+          "cur_deg": 125,
+          "sea_temp_c": 9.78,
+          "salinity_psu": 18.15
         },
         {
           "time": "2026-12-24T01:00",
-          "cur_ms": 0.11,
-          "cur_deg": 115,
-          "sea_temp_c": 9.73,
-          "salinity_psu": 18.17
+          "cur_ms": 0.12,
+          "cur_deg": 126,
+          "sea_temp_c": 9.76,
+          "salinity_psu": 18.15
         },
         {
           "time": "2026-12-24T02:00",
-          "cur_ms": 0.11,
-          "cur_deg": 118,
-          "sea_temp_c": 9.72,
-          "salinity_psu": 18.17
+          "cur_ms": 0.13,
+          "cur_deg": 123,
+          "sea_temp_c": 9.75,
+          "salinity_psu": 18.15
         },
         {
           "time": "2026-12-24T03:00",
-          "cur_ms": 0.1,
-          "cur_deg": 118,
-          "sea_temp_c": 9.72,
-          "salinity_psu": 18.17
+          "cur_ms": 0.13,
+          "cur_deg": 120,
+          "sea_temp_c": 9.75,
+          "salinity_psu": 18.15
         },
         {
           "time": "2026-12-24T04:00",
-          "cur_ms": 0.1,
-          "cur_deg": 117,
-          "sea_temp_c": 9.71,
-          "salinity_psu": 18.17
+          "cur_ms": 0.14,
+          "cur_deg": 115,
+          "sea_temp_c": 9.74,
+          "salinity_psu": 18.15
         },
         {
           "time": "2026-12-24T05:00",
-          "cur_ms": 0.11,
-          "cur_deg": 116,
-          "sea_temp_c": 9.71,
-          "salinity_psu": 18.17
+          "cur_ms": 0.16,
+          "cur_deg": 112,
+          "sea_temp_c": 9.74,
+          "salinity_psu": 18.14
         },
         {
           "time": "2026-12-24T06:00",
-          "cur_ms": 0.12,
-          "cur_deg": 113,
-          "sea_temp_c": 9.71,
-          "salinity_psu": 18.16
+          "cur_ms": 0.18,
+          "cur_deg": 110,
+          "sea_temp_c": 9.74,
+          "salinity_psu": 18.14
+        },
+        {
+          "time": "2026-12-24T07:00",
+          "cur_ms": 0.21,
+          "cur_deg": 108,
+          "sea_temp_c": 9.75,
+          "salinity_psu": 18.14
+        },
+        {
+          "time": "2026-12-24T08:00",
+          "cur_ms": 0.25,
+          "cur_deg": 109,
+          "sea_temp_c": 9.77,
+          "salinity_psu": 18.14
+        },
+        {
+          "time": "2026-12-24T09:00",
+          "cur_ms": 0.27,
+          "cur_deg": 110,
+          "sea_temp_c": 9.79,
+          "salinity_psu": 18.14
+        },
+        {
+          "time": "2026-12-24T10:00",
+          "cur_ms": 0.3,
+          "cur_deg": 112,
+          "sea_temp_c": 9.81,
+          "salinity_psu": 18.14
+        },
+        {
+          "time": "2026-12-24T11:00",
+          "cur_ms": 0.31,
+          "cur_deg": 115,
+          "sea_temp_c": 9.81,
+          "salinity_psu": 18.14
+        },
+        {
+          "time": "2026-12-24T12:00",
+          "cur_ms": 0.32,
+          "cur_deg": 117,
+          "sea_temp_c": 9.8,
+          "salinity_psu": 18.14
         }
       ],
       "chl_mg_m3": 0.8
@@ -193,48 +193,6 @@
     "orta_bogaz": {
       "label": "Orta Boğaz (Emirgan - Kuleli)",
       "hourly": [
-        {
-          "time": "2026-12-23T05:00",
-          "cur_ms": 0.3,
-          "cur_deg": 205,
-          "sea_temp_c": 10.92,
-          "salinity_psu": 18.3
-        },
-        {
-          "time": "2026-12-23T06:00",
-          "cur_ms": 0.31,
-          "cur_deg": 204,
-          "sea_temp_c": 10.92,
-          "salinity_psu": 18.3
-        },
-        {
-          "time": "2026-12-23T07:00",
-          "cur_ms": 0.32,
-          "cur_deg": 204,
-          "sea_temp_c": 10.92,
-          "salinity_psu": 18.3
-        },
-        {
-          "time": "2026-12-23T08:00",
-          "cur_ms": 0.32,
-          "cur_deg": 205,
-          "sea_temp_c": 10.94,
-          "salinity_psu": 18.3
-        },
-        {
-          "time": "2026-12-23T09:00",
-          "cur_ms": 0.29,
-          "cur_deg": 211,
-          "sea_temp_c": 10.98,
-          "salinity_psu": 18.3
-        },
-        {
-          "time": "2026-12-23T10:00",
-          "cur_ms": 0.31,
-          "cur_deg": 210,
-          "sea_temp_c": 11.02,
-          "salinity_psu": 18.3
-        },
         {
           "time": "2026-12-23T11:00",
           "cur_ms": 0.32,
@@ -374,6 +332,48 @@
           "cur_deg": 201,
           "sea_temp_c": 10.9,
           "salinity_psu": 18.27
+        },
+        {
+          "time": "2026-12-24T07:00",
+          "cur_ms": 0.39,
+          "cur_deg": 201,
+          "sea_temp_c": 10.89,
+          "salinity_psu": 18.26
+        },
+        {
+          "time": "2026-12-24T08:00",
+          "cur_ms": 0.39,
+          "cur_deg": 202,
+          "sea_temp_c": 10.9,
+          "salinity_psu": 18.26
+        },
+        {
+          "time": "2026-12-24T09:00",
+          "cur_ms": 0.38,
+          "cur_deg": 203,
+          "sea_temp_c": 10.91,
+          "salinity_psu": 18.26
+        },
+        {
+          "time": "2026-12-24T10:00",
+          "cur_ms": 0.38,
+          "cur_deg": 203,
+          "sea_temp_c": 10.91,
+          "salinity_psu": 18.26
+        },
+        {
+          "time": "2026-12-24T11:00",
+          "cur_ms": 0.39,
+          "cur_deg": 203,
+          "sea_temp_c": 10.92,
+          "salinity_psu": 18.25
+        },
+        {
+          "time": "2026-12-24T12:00",
+          "cur_ms": 0.39,
+          "cur_deg": 203,
+          "sea_temp_c": 10.92,
+          "salinity_psu": 18.25
         }
       ],
       "chl_mg_m3": 1.79
@@ -381,48 +381,6 @@
     "guney_bogaz": {
       "label": "Güney Boğaz (Kabataş - Üsküdar)",
       "hourly": [
-        {
-          "time": "2026-12-23T05:00",
-          "cur_ms": 0.68,
-          "cur_deg": 200,
-          "sea_temp_c": 10.98,
-          "salinity_psu": 18.37
-        },
-        {
-          "time": "2026-12-23T06:00",
-          "cur_ms": 0.71,
-          "cur_deg": 200,
-          "sea_temp_c": 10.97,
-          "salinity_psu": 18.37
-        },
-        {
-          "time": "2026-12-23T07:00",
-          "cur_ms": 0.73,
-          "cur_deg": 199,
-          "sea_temp_c": 10.97,
-          "salinity_psu": 18.36
-        },
-        {
-          "time": "2026-12-23T08:00",
-          "cur_ms": 0.75,
-          "cur_deg": 199,
-          "sea_temp_c": 10.98,
-          "salinity_psu": 18.36
-        },
-        {
-          "time": "2026-12-23T09:00",
-          "cur_ms": 0.77,
-          "cur_deg": 199,
-          "sea_temp_c": 10.99,
-          "salinity_psu": 18.37
-        },
-        {
-          "time": "2026-12-23T10:00",
-          "cur_ms": 0.78,
-          "cur_deg": 198,
-          "sea_temp_c": 11.01,
-          "salinity_psu": 18.37
-        },
         {
           "time": "2026-12-23T11:00",
           "cur_ms": 0.82,
@@ -562,6 +520,48 @@
           "cur_deg": 198,
           "sea_temp_c": 11.01,
           "salinity_psu": 18.33
+        },
+        {
+          "time": "2026-12-24T07:00",
+          "cur_ms": 0.8,
+          "cur_deg": 197,
+          "sea_temp_c": 10.99,
+          "salinity_psu": 18.33
+        },
+        {
+          "time": "2026-12-24T08:00",
+          "cur_ms": 0.81,
+          "cur_deg": 197,
+          "sea_temp_c": 10.99,
+          "salinity_psu": 18.33
+        },
+        {
+          "time": "2026-12-24T09:00",
+          "cur_ms": 0.81,
+          "cur_deg": 197,
+          "sea_temp_c": 10.99,
+          "salinity_psu": 18.32
+        },
+        {
+          "time": "2026-12-24T10:00",
+          "cur_ms": 0.81,
+          "cur_deg": 196,
+          "sea_temp_c": 10.99,
+          "salinity_psu": 18.32
+        },
+        {
+          "time": "2026-12-24T11:00",
+          "cur_ms": 0.82,
+          "cur_deg": 196,
+          "sea_temp_c": 10.99,
+          "salinity_psu": 18.32
+        },
+        {
+          "time": "2026-12-24T12:00",
+          "cur_ms": 0.84,
+          "cur_deg": 196,
+          "sea_temp_c": 10.99,
+          "salinity_psu": 18.32
         }
       ],
       "chl_mg_m3": 2.03
@@ -569,48 +569,6 @@
     "marmara": {
       "label": "Marmara Kıyıları (Bakırköy - Yenikapı)",
       "hourly": [
-        {
-          "time": "2026-12-23T05:00",
-          "cur_ms": 0.18,
-          "cur_deg": 337,
-          "sea_temp_c": 10.63,
-          "salinity_psu": 18.9
-        },
-        {
-          "time": "2026-12-23T06:00",
-          "cur_ms": 0.17,
-          "cur_deg": 339,
-          "sea_temp_c": 10.65,
-          "salinity_psu": 18.9
-        },
-        {
-          "time": "2026-12-23T07:00",
-          "cur_ms": 0.16,
-          "cur_deg": 341,
-          "sea_temp_c": 10.66,
-          "salinity_psu": 18.9
-        },
-        {
-          "time": "2026-12-23T08:00",
-          "cur_ms": 0.16,
-          "cur_deg": 343,
-          "sea_temp_c": 10.68,
-          "salinity_psu": 18.89
-        },
-        {
-          "time": "2026-12-23T09:00",
-          "cur_ms": 0.16,
-          "cur_deg": 345,
-          "sea_temp_c": 10.71,
-          "salinity_psu": 18.87
-        },
-        {
-          "time": "2026-12-23T10:00",
-          "cur_ms": 0.17,
-          "cur_deg": 348,
-          "sea_temp_c": 10.76,
-          "salinity_psu": 18.87
-        },
         {
           "time": "2026-12-23T11:00",
           "cur_ms": 0.17,
@@ -750,6 +708,48 @@
           "cur_deg": 54,
           "sea_temp_c": 10.59,
           "salinity_psu": 19.2
+        },
+        {
+          "time": "2026-12-24T07:00",
+          "cur_ms": 0.05,
+          "cur_deg": 55,
+          "sea_temp_c": 10.58,
+          "salinity_psu": 19.21
+        },
+        {
+          "time": "2026-12-24T08:00",
+          "cur_ms": 0.05,
+          "cur_deg": 58,
+          "sea_temp_c": 10.58,
+          "salinity_psu": 19.22
+        },
+        {
+          "time": "2026-12-24T09:00",
+          "cur_ms": 0.05,
+          "cur_deg": 62,
+          "sea_temp_c": 10.6,
+          "salinity_psu": 19.22
+        },
+        {
+          "time": "2026-12-24T10:00",
+          "cur_ms": 0.05,
+          "cur_deg": 69,
+          "sea_temp_c": 10.62,
+          "salinity_psu": 19.23
+        },
+        {
+          "time": "2026-12-24T11:00",
+          "cur_ms": 0.04,
+          "cur_deg": 79,
+          "sea_temp_c": 10.63,
+          "salinity_psu": 19.24
+        },
+        {
+          "time": "2026-12-24T12:00",
+          "cur_ms": 0.03,
+          "cur_deg": 94,
+          "sea_temp_c": 10.65,
+          "salinity_psu": 19.24
         }
       ],
       "chl_mg_m3": 1.24
