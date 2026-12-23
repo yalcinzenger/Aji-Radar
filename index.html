@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>İstanbul Aji Radar • Canlı Kıyı İstavrit &amp; LRF Rehberi</title>
-<meta name="description" content="32 İstanbul merası için canlı akıntı, su berraklığı, km/s rüzgar yönü ve 0–15m kıyı LRF istavrit rehberi.">
+<meta name="description" content="32 İstanbul merası için canlı akıntı, su berraklığı, km/s rüzgar açısı ve 0–15m kıyı LRF istavrit rehberi.">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -12,11 +12,14 @@
 <meta name="apple-mobile-web-app-title" content="Aji Radar">
 <style>
   :root {
-    --bg: #000000; --card: #0b0e13; --surf: #131820; --surf2: #1b222d;
-    --bdr: #222a36; --bdr-hi: rgba(56,189,248,0.48);
-    --txt: #f8fafc; --txt2: #cbd5e1; --muted: #94a3b8;
-    --cyan: #38bdf8; --grn: #10b981; --amb: #f59e0b; --red: #ef4444; --teal: #2dd4bf;
+    --bg: #000000; --card: #09131d; --surf: #122130; --surf2: #182b3d;
+    --bdr: #1e3348; --bdr-hi: rgba(56,189,248,0.48);
+    --txt: #f8fafc; --txt2: #cbd5e1; --muted: #7f9bb5;
+    --cyan: #38bdf8; --grn: #22c55e; --amb: #f59e0b; --red: #ef4444; --teal: #2dd4bf;
     --nav: rgba(0,0,0,0.94);
+    --hero-bg: linear-gradient(180deg, #0b1926 0%, #07111a 100%);
+    --tile-bg: rgba(21, 39, 56, 0.78);
+    --tile-bdr: rgba(125, 162, 196, 0.14);
   }
   html[data-theme="light"] {
     --bg: #eef4fb; --card: #ffffff; --surf: #f1f6fc; --surf2: #e4eef9;
@@ -24,6 +27,9 @@
     --txt: #0f172a; --txt2: #334155; --muted: #64748b;
     --cyan: #0284c7; --grn: #059669; --amb: #d97706; --red: #dc2626; --teal: #0d9488;
     --nav: rgba(255,255,255,0.96);
+    --hero-bg: linear-gradient(180deg, #ffffff 0%, #f4f8fd 100%);
+    --tile-bg: #eef4fb;
+    --tile-bdr: #cbd5e1;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   svg { display: block; flex-shrink: 0; }
@@ -86,9 +92,15 @@
   .tab-pane { display: none; }
   .tab-pane.active { display: block; }
   .card {
-    background: var(--card); border: 1px solid var(--bdr); border-radius: 16px;
-    padding: 13px; margin-bottom: 11px;
+    background: var(--card); border: 1px solid var(--bdr); border-radius: 18px;
+    padding: 14px; margin-bottom: 11px;
   }
+  .hero-card {
+    background: var(--hero-bg);
+    border: 1px solid rgba(56, 189, 248, 0.22);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+  html[data-theme="light"] .hero-card { box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06); }
   .sec-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
   .sec-ttl { font-size: 13.6px; font-weight: 900; margin: 0; }
   .mini-btn {
@@ -97,7 +109,7 @@
   }
   .mini-btn.pri { border-color: var(--bdr-hi); color: var(--cyan); }
   .bdg { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 8px; font-size: 10.8px; font-weight: 900; white-space: nowrap; }
-  .b-hi { background: rgba(16,185,129,0.18); color: #34d399; border: 1px solid rgba(16,185,129,0.45); }
+  .b-hi { background: rgba(34,197,94,0.18); color: #4ade80; border: 1px solid rgba(34,197,94,0.45); }
   .b-md { background: rgba(245,158,11,0.18); color: #fbbf24; border: 1px solid rgba(245,158,11,0.45); }
   .b-lo { background: rgba(239,68,68,0.18); color: #f87171; border: 1px solid rgba(239,68,68,0.45); }
   html[data-theme="light"] .b-hi { color: #047857; }
@@ -110,66 +122,114 @@
     padding: 6px 4px; border-radius: 11px; background: var(--card); border: 1px solid var(--bdr);
     text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2px;
   }
-  .day-pill.on { border-color: var(--cyan); background: rgba(56,189,248,0.12); }
+  .day-pill.on { border-color: var(--cyan); background: rgba(56,189,248,0.13); }
   .dp-top { font-size: 10px; font-weight: 800; color: var(--muted); }
   .day-pill.on .dp-top { color: var(--cyan); }
   .dp-sc { font-size: 11.4px; font-weight: 900; }
 
-  /* CIRCULAR GAUGE HERO + 24H COLOR BAR + 3-SCORE BOXES */
-  .hero-ring-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
-  .ring-wrap { position: relative; width: 78px; height: 78px; flex-shrink: 0; cursor: pointer; }
+  /* PHOTO-INSPIRED INSTRUMENT HERO PANEL */
+  .inst-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    font-size: 10.2px; font-weight: 800; color: var(--muted); letter-spacing: 0.03em;
+    margin-bottom: 12px;
+  }
+  .inst-coords { text-transform: uppercase; white-space: nowrap; }
+  .inst-models { text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); opacity: 0.92; }
+
+  .hero-ring-row { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .ring-wrap { position: relative; width: 102px; height: 96px; flex-shrink: 0; cursor: pointer; }
   .ring-center {
     position: absolute; inset: 0; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; pointer-events: none;
+    align-items: center; justify-content: center; pointer-events: none; padding-top: 2px;
   }
-  .ring-num { font-size: 21px; font-weight: 900; line-height: 1; }
-  .ring-sub { font-size: 9.2px; font-weight: 800; color: var(--muted); margin-top: 2px; }
+  .ring-num { font-size: 33px; font-weight: 900; line-height: 1; letter-spacing: -0.03em; color: var(--txt); }
+  .ring-sub { font-size: 11px; font-weight: 800; color: var(--muted); margin-top: 4px; }
+
   .hero-info { flex: 1; min-width: 0; }
-  .hero-verdict { font-size: 16.5px; font-weight: 900; letter-spacing: -0.01em; }
-  .hero-sub { font-size: 10.6px; font-weight: 700; color: var(--muted); margin-top: 2px; }
-  .dec-sum { font-size: 12px; color: var(--txt); line-height: 1.42; margin: 6px 0 0; font-weight: 600; }
+  .hero-verdict { font-size: 22px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.12; }
+  .hero-formula { font-size: 11.8px; color: var(--muted); font-weight: 600; line-height: 1.35; margin: 4px 0 9px; }
+  .best-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px;
+    border-radius: 999px; font-size: 11.2px; font-weight: 800;
+    background: rgba(34,197,94,0.13); border: 1px solid rgba(34,197,94,0.38); color: #4ade80;
+  }
+  html[data-theme="light"] .best-pill { color: #047857; background: rgba(5,150,105,0.12); }
 
   .spread-warn {
-    padding: 7px 10px; border-radius: 10px; margin-bottom: 10px;
+    padding: 7px 10px; border-radius: 10px; margin-bottom: 11px;
     background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.38);
     color: #fbbf24; font-size: 10.8px; font-weight: 800; display: none;
   }
   html[data-theme="light"] .spread-warn { color: #b45309; }
 
-  .quick-act-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 11px; }
-  .q-act {
-    display: flex; align-items: center; justify-content: center; gap: 6px;
-    padding: 8px 10px; border-radius: 10px; font-size: 11.2px; font-weight: 800;
-    background: var(--surf); border: 1px solid var(--bdr); color: var(--txt);
+  /* 3x2 (6-BOX) INSTRUMENT TELEMETRY GRID */
+  .inst-grid-6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .inst-tile {
+    padding: 10px 9px 9px; border-radius: 13px;
+    background: var(--tile-bg); border: 1px solid var(--tile-bdr);
+    min-width: 0;
   }
-  .q-act.dir { border-color: rgba(16,185,129,0.42); color: var(--grn); }
-  .q-act.shr { border-color: var(--bdr-hi); color: var(--cyan); }
+  .it-lbl { font-size: 9.8px; font-weight: 800; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 4px; }
+  .it-val { font-size: 18px; font-weight: 900; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .it-unit { font-size: 11.5px; font-weight: 700; color: var(--txt2); margin-left: 1px; }
+  .it-sub { font-size: 10px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 5px; }
 
-  .snap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 11px; }
-  .snap-item { padding: 8px 10px; border-radius: 11px; background: var(--surf); border: 1px solid var(--bdr); }
-  .snap-lbl { font-size: 10px; font-weight: 800; color: var(--muted); margin-bottom: 2px; }
-  .snap-val { font-size: 12.2px; font-weight: 900; color: var(--txt); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .snap-sub { font-size: 10px; font-weight: 700; color: var(--txt2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+  /* ÖNÜMÜZDEKİ 24 SAAT VARIABLE-HEIGHT BAR STRIP */
+  .strip-box { margin-bottom: 12px; }
+  .strip-hd {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 10.6px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 8px;
+  }
+  .strip-bars {
+    display: grid; grid-template-columns: repeat(24, 1fr); gap: 3px;
+    height: 38px; align-items: end; padding: 2px 0;
+  }
+  .s-bar-hit {
+    height: 100%; display: flex; align-items: flex-end; justify-content: center;
+    cursor: pointer; border-radius: 4px;
+  }
+  .s-bar-fill {
+    width: 100%; border-radius: 3.5px; transition: height 0.18s ease, transform 0.12s ease;
+  }
+  .s-bar-hit.sel .s-bar-fill {
+    outline: 2px solid #ffffff; outline-offset: 1px; transform: scaleX(1.08);
+  }
+  html[data-theme="light"] .s-bar-hit.sel .s-bar-fill { outline-color: #0f172a; }
+  .strip-lbls {
+    display: flex; justify-content: space-between;
+    font-size: 10px; font-weight: 700; color: var(--muted); margin-top: 5px;
+  }
 
-  /* 24H COLOR STRIP */
-  .strip-box { margin-bottom: 11px; padding: 9px 10px; border-radius: 12px; background: var(--surf); border: 1px solid var(--bdr); }
-  .strip-hd { display: flex; justify-content: space-between; align-items: center; font-size: 10.2px; font-weight: 800; color: var(--muted); margin-bottom: 6px; }
-  .strip-bars { display: grid; grid-template-columns: repeat(24, 1fr); gap: 2.5px; height: 22px; align-items: end; }
-  .s-bar { height: 100%; border-radius: 3px; opacity: 0.86; position: relative; }
-  .s-bar.sel { outline: 2px solid #ffffff; opacity: 1; transform: scaleY(1.12); z-index: 2; }
-  html[data-theme="light"] .s-bar.sel { outline-color: #0f172a; }
-  .strip-lbls { display: flex; justify-content: space-between; font-size: 9.2px; font-weight: 700; color: var(--muted); margin-top: 4px; }
+  /* AJI TACTICAL LINE + CMEMS STRIP + 3 AJI SCORE BOXES */
+  .aji-note-box {
+    padding: 9px 11px; border-radius: 12px; margin-bottom: 10px;
+    background: var(--tile-bg); border: 1px solid var(--tile-bdr);
+  }
+  .aji-note-txt { font-size: 11.7px; font-weight: 700; color: var(--txt); line-height: 1.42; }
+  .aji-sea-meta {
+    display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 6px; padding-top: 6px;
+    border-top: 1px solid var(--tile-bdr); font-size: 10.3px; font-weight: 800; color: var(--teal);
+  }
 
-  /* 3-SCORE BOXES */
-  .sc-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
-  .sc-box { padding: 9px 8px; border-radius: 12px; text-align: left; background: var(--surf); border: 1.5px solid var(--bdr); }
+  .sc-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
+  .sc-box { padding: 9px 8px; border-radius: 12px; text-align: left; background: var(--tile-bg); border: 1.5px solid var(--tile-bdr); }
   .sc-box.open { border-color: var(--cyan); background: var(--surf2); }
   .sc-lbl { font-size: 9.6px; font-weight: 800; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 2px; }
   .sc-mid { display: flex; align-items: baseline; justify-content: space-between; gap: 3px; margin: 5px 0 6px; }
-  .sc-val { font-size: 18px; font-weight: 900; line-height: 1; }
-  .sc-word { font-size: 9.8px; font-weight: 800; }
+  .sc-val { font-size: 17.5px; font-weight: 900; line-height: 1; }
+  .sc-word { font-size: 9.6px; font-weight: 800; }
   .bar-bg { height: 4.5px; border-radius: 99px; background: rgba(148,163,184,0.2); overflow: hidden; }
   .bar-fg { height: 100%; border-radius: 99px; }
+
+  .quick-act-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .q-act {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 10px; border-radius: 10px; font-size: 11.2px; font-weight: 800;
+    background: var(--tile-bg); border: 1px solid var(--tile-bdr); color: var(--txt);
+  }
+  .q-act.dir { border-color: rgba(34,197,94,0.42); color: var(--grn); }
+  .q-act.shr { border-color: var(--bdr-hi); color: var(--cyan); }
 
   .drawer { margin-top: 9px; padding: 10px; border-radius: 12px; background: var(--surf); border: 1px solid var(--bdr-hi); display: none; }
   .drawer.open { display: block; }
@@ -195,7 +255,7 @@
 
   .z-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 9px; }
   .z-card { padding: 8px; border-radius: 12px; background: var(--surf); border: 1.5px solid var(--bdr); }
-  .z-card.on { border-color: var(--grn); background: rgba(16,185,129,0.12); }
+  .z-card.on { border-color: var(--grn); background: rgba(34,197,94,0.12); }
   .dropoff-box {
     padding: 8px 10px; border-radius: 11px; margin-bottom: 8px;
     background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.32);
@@ -229,7 +289,7 @@
   .play-bar { display: flex; align-items: center; gap: 8px; padding: 9px 11px; background: var(--surf); border-top: 1px solid var(--bdr); }
   .rng { flex: 1; height: 6px; border-radius: 99px; background: rgba(148,163,184,0.3); outline: none; }
   .rng::-webkit-slider-thumb { -webkit-appearance: none; width: 17px; height: 17px; border-radius: 50%; background: var(--cyan); border: 2px solid #fff; }
-  .gust-box { padding: 11px; border-radius: 14px; margin-bottom: 9px; border: 1.5px solid rgba(16,185,129,0.45); background: rgba(16,185,129,0.09); }
+  .gust-box { padding: 11px; border-radius: 14px; margin-bottom: 9px; border: 1.5px solid rgba(34,197,94,0.45); background: rgba(34,197,94,0.09); }
   .gust-box.warn { border-color: rgba(245,158,11,0.55); background: rgba(245,158,11,0.12); }
   .gust-box.crit { border-color: rgba(239,68,68,0.6); background: rgba(239,68,68,0.14); }
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -250,7 +310,7 @@
   }
   .mx-hd-cell { cursor: pointer; font-weight: 900; color: var(--txt); }
   .mx-hd-cell.sel { background: rgba(56,189,248,0.22); color: var(--cyan); }
-  .c-grn { background: rgba(16,185,129,0.24); color: #6ee7b7; font-weight: 900; }
+  .c-grn { background: rgba(34,197,94,0.24); color: #86efac; font-weight: 900; }
   .c-amb { background: rgba(245,158,11,0.22); color: #fcd34d; font-weight: 900; }
   .c-red { background: rgba(239,68,68,0.24); color: #fca5a5; font-weight: 900; }
   html[data-theme="light"] .c-grn { color: #065f46; }
@@ -332,7 +392,7 @@
     <div class="spot-bar">
       <div style="min-width:0;flex:1;">
         <div id="hdrSpotName" class="sb-name">Üsküdar - Kuleli Askeriye Önü</div>
-        <div id="hdrSpotMeta" class="sb-meta num">Anadolu Boğaz • 10 km/s Yıldız (Yandan)</div>
+        <div id="hdrSpotMeta" class="sb-meta num">Anadolu Boğaz • 6 km/s Poyraz (Çapraz)</div>
       </div>
       <div class="stepper num">
         <button type="button" class="st-b" onclick="stepHour(-1)">‹</button>
@@ -349,69 +409,80 @@
     <!-- 5 GÜNLÜK PLANLAMA ŞERİDİ -->
     <div id="dayStrip" class="day-strip num"></div>
 
-    <!-- 1. DAİRESEL SKOR + 24S ÇUBUK + 3'LÜ SKOR KUTUSU -->
-    <div class="card">
+    <!-- 1. YENİ GÖSTERGE PANELİ (ÖRNEK FOTOĞRAF DÜZENİ + AJİ SKORU) -->
+    <div class="card hero-card">
+      <div class="inst-top num">
+        <span id="instTimeCoord" class="inst-coords">ŞU AN · 41.06, 29.05</span>
+        <span class="inst-models">ECMWF · GFS · ICON · Copernicus</span>
+      </div>
+
       <div class="hero-ring-row">
-        <div id="heroRingWrap" class="ring-wrap" onclick="toggleDrawer('total')" title="Skor detayını aç"></div>
+        <div id="heroRingWrap" class="ring-wrap" onclick="toggleDrawer('total')" title="Aji skoru detayını aç"></div>
         <div class="hero-info">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-            <div id="verdictTitle" class="hero-verdict">AVA UYGUN</div>
-            <span id="bestWindowPill" class="bdg b-hi num" style="font-size:10px;">En İyi: 17:00–20:00</span>
-          </div>
-          <div id="decTimeSub" class="hero-sub num">Şu An (21:00) • Gece Suyu</div>
-          <div id="decisionSummary" class="dec-sum">Kıyı LRF avı için uygun zaman.</div>
+          <div id="verdictTitle" class="hero-verdict">Mükemmel</div>
+          <div id="heroFormulaSub" class="hero-formula">Aji skoru: rüzgâr açısı, akıntı, su, basınç, ay ve saat</div>
+          <button type="button" id="bestWindowPill" class="best-pill num" onclick="jumpToBestHour()">
+            <span id="bestWinIcon">◐</span>
+            <span id="bestWinTxt">Bugün en iyi 18:00–20:00</span>
+          </button>
         </div>
       </div>
 
-      <div id="spreadWarn" class="spread-warn">⚠️ Rüzgar tahmini değişken, çıkmadan tekrar bak.</div>
+      <div id="spreadWarn" class="spread-warn">⚠️ Rüzgâr modelleri ayrışıyor, sahile çıkmadan tekrar kontrol edin.</div>
 
-      <!-- YOL TARİFİ & PAYLAŞ BUTONLARI -->
-      <div class="quick-act-row">
-        <a id="btnDirections" class="q-act dir" href="#" target="_blank" rel="noopener">🧭 Yol Tarifi Aç</a>
-        <button type="button" class="q-act shr" onclick="shareCurrentSpot()">📤 Mera Raporu Paylaş</button>
-      </div>
+      <!-- 6'LI (3x2) VERİ IZGARASI: RÜZGÂR, DALGA, SU, BASINÇ, YAĞIŞ, BULUT -->
+      <div id="instGrid6" class="inst-grid-6 num"></div>
 
-      <!-- 4 KUTULU SADE SAHİL ÖZETİ (SU BERRAKLIĞI + AY EVRESİ DAHİL) -->
-      <div id="quickSnapGrid" class="snap-grid num"></div>
-
-      <!-- 24 SAATLİK RENKLİ MİNİ ÇUBUK ŞERİDİ -->
+      <!-- ÖNÜMÜZDEKİ 24 SAAT (KESİNTİSİZ 24 ÇUBUK) -->
       <div class="strip-box num">
         <div class="strip-hd">
-          <span>24 Saatlik Av Penceresi (Dokun &amp; Seç)</span>
-          <span id="stripRangeLbl" style="color:var(--cyan);">Bugün</span>
+          <span id="stripTitleLbl">ÖNÜMÜZDEKİ 24 SAAT</span>
+          <span id="stripSelLbl" style="color:var(--cyan);">Şu An</span>
         </div>
         <div id="stripBars" class="strip-bars"></div>
         <div id="stripLbls" class="strip-lbls"></div>
       </div>
 
-      <!-- 3'LÜ GÖSTERGE: GENEL AJİ SKORU + ATIŞ RAHATLIĞI + BALIK İŞTAHI -->
+      <!-- KISA AJİ ÖZETİ + CANLI AKINTI & SU BERRAKLIĞI -->
+      <div class="aji-note-box">
+        <div id="decisionSummary" class="aji-note-txt">Kıyı LRF avı için uygun zaman.</div>
+        <div id="ajiSeaMeta" class="aji-sea-meta num"></div>
+      </div>
+
+      <!-- 3'LÜ AJİ GÖSTERGESİ: GENEL AJİ SKORU + ATIŞ RAHATLIĞI + BALIK İŞTAHI -->
       <div class="sc-grid-3 num">
         <button type="button" id="scBox-total" class="sc-box" onclick="toggleDrawer('total')">
           <div class="sc-lbl"><span>Genel Aji Skoru</span><span>▾</span></div>
           <div class="sc-mid">
-            <div id="valTotal" class="sc-val" style="color:var(--grn);">%70</div>
-            <div id="lblTotalState" class="sc-word" style="color:var(--grn);">İyi</div>
+            <div id="valTotal" class="sc-val" style="color:var(--grn);">%84</div>
+            <div id="lblTotalState" class="sc-word" style="color:var(--grn);">AVLA</div>
           </div>
-          <div class="bar-bg"><div id="barTotal" class="bar-fg" style="width:70%;background:var(--grn);"></div></div>
+          <div class="bar-bg"><div id="barTotal" class="bar-fg" style="width:84%;background:var(--grn);"></div></div>
         </button>
         <button type="button" id="scBox-cast" class="sc-box" onclick="toggleDrawer('cast')">
           <div class="sc-lbl"><span>Atış Rahatlığı</span><span>▾</span></div>
           <div class="sc-mid">
-            <div id="valCast" class="sc-val" style="color:var(--cyan);">%73</div>
-            <div id="lblCastState" class="sc-word" style="color:var(--cyan);">Rahat</div>
+            <div id="valCast" class="sc-val" style="color:var(--cyan);">%92</div>
+            <div id="lblCastState" class="sc-word" style="color:var(--cyan);">Süper</div>
           </div>
-          <div class="bar-bg"><div id="barCast" class="bar-fg" style="width:73%;background:var(--cyan);"></div></div>
+          <div class="bar-bg"><div id="barCast" class="bar-fg" style="width:92%;background:var(--cyan);"></div></div>
         </button>
         <button type="button" id="scBox-fish" class="sc-box" onclick="toggleDrawer('fish')">
           <div class="sc-lbl"><span>Balık İştahı</span><span>▾</span></div>
           <div class="sc-mid">
-            <div id="valFish" class="sc-val" style="color:var(--amb);">%69</div>
-            <div id="lblFishState" class="sc-word" style="color:var(--amb);">İyi</div>
+            <div id="valFish" class="sc-val" style="color:var(--amb);">%78</div>
+            <div id="lblFishState" class="sc-word" style="color:var(--amb);">Çok Yüksek</div>
           </div>
-          <div class="bar-bg"><div id="barFish" class="bar-fg" style="width:69%;background:var(--amb);"></div></div>
+          <div class="bar-bg"><div id="barFish" class="bar-fg" style="width:78%;background:var(--amb);"></div></div>
         </button>
       </div>
       <div id="scoreDrawer" class="drawer"></div>
+
+      <!-- YOL TARİFİ & PAYLAŞ BUTONLARI -->
+      <div class="quick-act-row" style="margin-top:9px;">
+        <a id="btnDirections" class="q-act dir" href="#" target="_blank" rel="noopener">🧭 Yol Tarifi Aç</a>
+        <button type="button" class="q-act shr" onclick="shareCurrentSpot()">📤 Mera Raporu Paylaş</button>
+      </div>
     </div>
 
     <!-- 2. BU SAATTE EN İYİ 3 MERA -->
@@ -481,21 +552,21 @@
   <!-- TAB 2: HARİTA -->
   <section id="tab-map" class="tab-pane">
     <div class="card map-card">
-      <div class="ms-scale num"><span>Rüzgar (km/s)</span><span>0</span><span>15</span><span>30</span><span>50</span><span>70+</span></div>
+      <div class="ms-scale num"><span>Rüzgâr (km/s)</span><span>0</span><span>10</span><span>15</span><span>20</span><span>30+</span></div>
       <div id="mapWrap" class="map-wrap">
         <div id="tileBox" class="tile-box"></div>
         <canvas id="mapCanvas"></canvas>
         <div class="m-hud num">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong id="hudWind" style="font-size:13.2px;">10 km/s Yıldız</strong>
-            <strong id="hudScore" style="font-size:12.5px;color:#34d399;">🐟 %70</strong>
+            <strong id="hudWind" style="font-size:13.2px;">6 km/s Poyraz</strong>
+            <strong id="hudScore" style="font-size:12.5px;color:#4ade80;">🐟 %84</strong>
           </div>
           <div id="hudSpot" style="font-size:11px;color:#bae6fd;font-weight:800;margin:2px 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Üsküdar - Kuleli Askeriye Önü</div>
-          <div id="hudMeta" style="font-size:9.9px;color:#cbd5e1;font-weight:700;">⚡ Ani Darbe 17 km/s • Eşik 2–6 m</div>
+          <div id="hudMeta" style="font-size:9.9px;color:#cbd5e1;font-weight:700;">⚡ Hamle 10 km/s • Eşik 2–6 m</div>
           <div id="hudCmems" style="font-size:9.9px;color:#2dd4bf;font-weight:800;margin-top:2px;"></div>
         </div>
         <div class="m-ctrls">
-          <span id="hudAngle" class="m-btn on">↗ Kıyıya Yandan</span>
+          <span id="hudAngle" class="m-btn on">↗ Omuzdan Çapraz</span>
           <button type="button" id="btnLayer" class="m-btn" onclick="toggleMapLayer()">🛰 Uydu</button>
           <button type="button" id="btnRings" class="m-btn on" onclick="toggleMapRings()">Mesafe &amp; Eşik</button>
         </div>
@@ -525,17 +596,17 @@
       </div>
       <div id="gustBanner" class="gust-box">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-          <strong style="font-size:11.4px;">⚡ ANİ RÜZGAR DARBELERİ</strong>
-          <span id="gustBadge" class="bdg b-hi">SAKİN</span>
+          <strong style="font-size:11.4px;">⚡ ANİ RÜZGÂR HAMLELERİ</strong>
+          <span id="gustBadge" class="bdg b-hi">DENGELİ</span>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;">
-          <div id="gustVal" style="font-size:15px;font-weight:900;">Normal 10 → Darbe 17 km/s</div>
-          <span id="gustJump" style="font-size:10.8px;font-weight:800;color:var(--cyan);">+7 km/s artış</span>
+          <div id="gustVal" style="font-size:15px;font-weight:900;">Normal 6 → Hamle 10 km/s</div>
+          <span id="gustJump" style="font-size:10.8px;font-weight:800;color:var(--cyan);">+4 km/s fark</span>
         </div>
         <div id="gustDesc" style="font-size:11px;color:var(--txt2);margin-top:4px;line-height:1.38;"></div>
       </div>
       <div class="grid-2">
-        <div class="wx-box"><div class="wx-l"><span>💨 Rüzgar</span><span id="wxWindBdg" class="bdg b-hi">Rahat</span></div><div id="wxWindVal" class="wx-v">10 km/s</div><div id="wxWindSub" class="wx-s"></div></div>
+        <div class="wx-box"><div class="wx-l"><span>💨 Rüzgâr &amp; Açı</span><span id="wxWindBdg" class="bdg b-hi">Süper</span></div><div id="wxWindVal" class="wx-v">6 km/s</div><div id="wxWindSub" class="wx-s"></div></div>
         <div class="wx-box"><div class="wx-l"><span>🌡 Deniz &amp; Hava</span><span id="wxTempBdg" class="bdg b-hi">Serin</span></div><div id="wxTempVal" class="wx-v">Deniz 12°C</div><div id="wxTempSub" class="wx-s"></div></div>
         <div class="wx-box cmems-box"><div class="wx-l"><span style="color:var(--teal);">🌊 Akıntı</span><span id="wxCurBdg" class="bdg b-hi">Normal</span></div><div id="wxCurVal" class="wx-v">Normal</div><div id="wxCurSub" class="wx-s"></div></div>
         <div class="wx-box cmems-box"><div class="wx-l"><span style="color:var(--teal);">💧 Su Berraklığı</span><span id="wxSalBdg" class="bdg b-hi">Normal</span></div><div id="wxSalVal" class="wx-v">Normal Su</div><div id="wxSalSub" class="wx-s"></div></div>
@@ -550,13 +621,13 @@
     <div id="dayStripHourly" class="day-strip num"></div>
     <div class="card">
       <div class="sec-hd" style="margin-bottom:6px;">
-        <h2 class="sec-ttl">24 Saatlik İstavrit Takvimi</h2>
+        <h2 class="sec-ttl">24 Saatlik Aji Takvimi</h2>
         <div style="display:flex;gap:4px;">
           <button type="button" id="btnHrTable" class="mini-btn pri" onclick="setHourlyMode('table')">📊 Tablo</button>
           <button type="button" id="btnHrList" class="mini-btn" onclick="setHourlyMode('list')">☰ Liste</button>
         </div>
       </div>
-      <div id="hourlySubHint" style="font-size:11px;color:var(--muted);margin-bottom:9px;font-weight:600;">Yeşil saatler en verimli av penceresidir • Saate dokunarak seçebilirsiniz</div>
+      <div id="hourlySubHint" style="font-size:11px;color:var(--muted);margin-bottom:9px;font-weight:600;">Yeşil saatler en verimli Aji penceresidir • Saate dokunarak seçebilirsiniz</div>
       <div id="hourlyMatrixWrap" class="matrix-wrap num"></div>
       <div id="hourlyList" class="hr-list" style="display:none;"></div>
     </div>
@@ -606,7 +677,7 @@
 
     <div class="m-sec">
       <div class="m-sec-ttl">💬 1. Arkadaşına Gönder (WhatsApp)</div>
-      <div id="sharePreviewTxt" class="m-desc">Seçili mera skorunu ve canlı uygulama linkini arkadaş grubuna gönderin.</div>
+      <div id="sharePreviewTxt" class="m-desc">Seçili mera Aji skorunu ve canlı uygulama linkini arkadaş grubuna gönderin.</div>
       <button type="button" id="btnShareLink" class="act-btn" onclick="shareCurrentSpot()">📤 Mera Raporunu &amp; Linki Paylaş</button>
       <div id="shareFeedback" style="font-size:10.8px;font-weight:800;color:var(--grn);margin-top:6px;display:none;text-align:center;"></div>
     </div>
@@ -620,7 +691,7 @@
     </div>
 
     <div class="m-sec">
-      <div class="m-sec-ttl">💾 3. Dosya İndir (GitHub Desktop için)</div>
+      <div class="m-sec-ttl">💾 3. Dosya İndir (GitHub için)</div>
       <div class="m-desc">Güncel index.html dosyasını indirip Aji-Radar klasörüne bırakabilirsiniz.</div>
       <div class="act-row">
         <button type="button" class="act-sec" onclick="downloadIndexHtml()">📥 index.html İndir</button>
@@ -705,7 +776,7 @@ function copyTextSafe(str, onDone) {
 }
 
 /* ============================================================================
-   2. SAFE HELPERS, PLAIN-LANGUAGE TRANSLATORS & MOON PHASE
+   2. SAFE HELPERS, PIECEWISE INTERPOLATION & PLAIN-LANGUAGE TRANSLATORS
    ============================================================================ */
 var memStore = new Map();
 function sGet(k, fb) { try { var v = localStorage.getItem(k); return v !== null ? v : (memStore.get(k) || fb); } catch (e) { return memStore.get(k) || fb; } }
@@ -715,12 +786,22 @@ function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, numOr(v, lo))); }
 function pad2(n) { return (n < 10 ? '0' : '') + n; }
 function toKmh(ms) { return Math.round(numOr(ms, 0) * 3.6); }
 
-function windLevelTR(ms) {
-  var k = toKmh(ms);
-  if (k <= 6) return 'Sakin';
-  if (k <= 13) return 'Hafif';
-  if (k <= 20) return 'Orta';
-  if (k <= 28) return 'Sert';
+function lerpPts(x, pts) {
+  if (x <= pts[0][0]) return pts[0][1];
+  for (var i = 1; i < pts.length; i++) {
+    if (x <= pts[i][0]) {
+      var x0 = pts[i - 1][0], y0 = pts[i - 1][1], x1 = pts[i][0], y1 = pts[i][1];
+      return y0 + ((x - x0) / Math.max(0.001, x1 - x0)) * (y1 - y0);
+    }
+  }
+  return pts[pts.length - 1][1];
+}
+
+function windLevelTR(kmh) {
+  if (kmh <= 6) return 'Sakin';
+  if (kmh <= 9) return 'Hafif';
+  if (kmh <= 14) return 'Normal';
+  if (kmh <= 19) return 'Sert';
   return 'Çok Sert';
 }
 
@@ -734,22 +815,21 @@ function currentInfoTR(effCur, cm, orkozAlert) {
   return { lbl: lbl, dir: dir, full: full, speedTxt: 'Akış hızı: ' + kmh + ' km/s' + (dir ? ' (' + dir + ')' : ''), cls: cls };
 }
 
-/* Clear, non-confusing Water Clarity labels */
 function waterClarityTR(cm, muddy, orkozAlert) {
   var chl = (cm && cm.chl !== null) ? cm.chl : null;
   if (muddy || (chl !== null && chl > 3.2)) {
-    return { lbl: 'Bulanık Su', sub: 'Görüş düşük • Parlak/fosforlu silikon', cls: 'b-md' };
+    return { lbl: 'Bulanık Su', shortLbl: 'Bulanık su', sub: 'Görüş düşük • Parlak/fosforlu silikon', cls: 'b-md' };
   }
   if (orkozAlert) {
-    return { lbl: 'Orkoz Suyu (Kırık)', sub: 'Alt su hareketli • Simli/UV silikon', cls: 'b-hi' };
+    return { lbl: 'Orkoz Suyu (Kırık)', shortLbl: 'Orkoz kırık su', sub: 'Alt su hareketli • Simli/UV silikon', cls: 'b-hi' };
   }
   if (chl !== null && chl >= 0.65) {
-    return { lbl: 'Normal (Hafif Kırık)', sub: 'Görüş dengeli • Simli / UV silikon', cls: 'b-hi' };
+    return { lbl: 'Normal (Hafif Kırık)', shortLbl: 'Normal su', sub: 'Görüş dengeli • Simli / UV silikon', cls: 'b-hi' };
   }
   if (chl !== null && chl < 0.65) {
-    return { lbl: 'Berrak Su', sub: 'Görüş yüksek • Doğal / şeffaf silikon', cls: 'b-hi' };
+    return { lbl: 'Berrak Su', shortLbl: 'Berrak su', sub: 'Görüş yüksek • Doğal / şeffaf silikon', cls: 'b-hi' };
   }
-  return { lbl: 'Normal Berraklık', sub: 'Görüş dengeli • Simli / UV silikon', cls: 'b-hi' };
+  return { lbl: 'Normal Berraklık', shortLbl: 'Normal su', sub: 'Görüş dengeli • Simli / UV silikon', cls: 'b-hi' };
 }
 
 function seaTempWord(sst) {
@@ -774,9 +854,20 @@ function getMoonInfo(y, m, d) {
   return { icon: '🌘', name: 'Küçülen Hilâl', illum: illum, tip: 'Loş gece • Fosforlu/UV silikon tercih edin' };
 }
 
-function castWordTR(v) { return v >= 75 ? 'Çok Rahat' : (v >= 58 ? 'Rahat' : (v >= 42 ? 'Orta' : 'Zor')); }
+function castWordTR(v) {
+  if (v >= 85) return 'Süper';
+  if (v >= 72) return 'Rahat';
+  if (v >= 56) return 'Normal';
+  if (v >= 40) return 'Zor';
+  return 'Olumsuz';
+}
 function fishWordTR(v) { return v >= 72 ? 'Çok Yüksek' : (v >= 55 ? 'İyi' : (v >= 40 ? 'Orta' : 'Düşük')); }
-function verdictTitleTR(v) { return v === 'AVLA' ? 'AVA UYGUN' : (v === 'DENE' ? 'DENENEBİLİR' : 'ŞU AN ZOR (BEKLE)'); }
+function heroStatusTR(total) {
+  if (total >= 80) return 'Mükemmel';
+  if (total >= 68) return 'Ava Uygun';
+  if (total >= 45) return 'Denenebilir';
+  return 'Şu An Zor';
+}
 
 function fetchJson(url, ms) {
   return new Promise(function(resolve, reject) {
@@ -910,6 +1001,7 @@ function seasonalSun(m) {
 }
 function seasonalSST(m) { return [10.4,9.8,10.3,12.3,15.9,20.5,23.4,24.1,21.6,17.8,14.6,12.2][(m - 1 + 12) % 12] || 11.5; }
 function windDirTR(deg) { return ['Yıldız','Poyraz','Gündoğusu','Keşişleme','Kıble','Lodos','Günbatısı','Karayel'][Math.round((((numOr(deg,0)%360)+360)%360)/45)%8]; }
+function windDirShortTR(deg) { return ['K','KD','D','GD','G','GB','B','KB'][Math.round((((numOr(deg,0)%360)+360)%360)/45)%8]; }
 function flowDirTR(deg) { return ['Kuzeye','Kuzeydoğuya','Doğuya','Güneydoğuya','Güneye','Güneybatıya','Batıya','Kuzeybatıya'][Math.round((((numOr(deg,0)%360)+360)%360)/45)%8]; }
 
 function classifyLightPhase(h) {
@@ -946,35 +1038,38 @@ function getSpotTactic(sp, lp, wallG, openG, effCur, orkozAlert) {
     return lp.shortLbl + ' saatinde sürü dipten orta suya yükselir. ' + sp.drop.dist + ' hattına ' + openG + ' atıp 3–4 saniye batırın, ardından dur-kalk yaparak orta sudan çekin.';
   }
   if (isDik && sp.dockLight >= 0.70) {
-    return 'Gece suya vuran ışıklar balığı 0–3 m duvar dibi ile aydınlık-karanlık sınırına toplar. Ayak altında ' + wallG + ' ile yavaş süzülme yapın; rüzgar ipi şişiriyorsa ' + openG + ' takın.';
+    return 'Gece suya vuran ışıklar balığı 0–3 m duvar dibi ile aydınlık-karanlık sınırına toplar. Ayak altında ' + wallG + ' ile yavaş süzülme yapın; rüzgâr ipi şişiriyorsa ' + openG + ' takın.';
   }
   return 'Gece loş suda fosforlu (glow) silikon kullanın; ' + sp.drop.dist + ' taş bitimini ' + (isDik ? wallG : openG) + ' ile orta-alt sudan sabit ve yavaş sarımla yoklayın.';
 }
 
-function buildClearSummary(verdict, cast, fish, wKmh, wName, sh, curInfo, lp, zName, drop, recG) {
+function buildClearSummary(verdict, cast, fish, wKmh, wName, sh, lp, zName, drop, recG) {
   if (verdict === 'BEKLE') {
-    if (fish >= 54 && cast < 45) {
-      var whyHard = (wKmh >= 20 && (curInfo.lbl === 'Sert' || curInfo.lbl === 'Çok Sert'))
-        ? ('sert rüzgar (' + wKmh + ' km/s ' + wName + ') ve ' + curInfo.lbl.toLowerCase() + ' akıntı')
-        : (wKmh >= 19 ? (wKmh + ' km/s ' + wName + ' (' + sh.shortTag.toLowerCase() + ') rüzgarı') : (curInfo.lbl.toLowerCase() + ' akıntı'));
-      return 'Suda balık iştahı iyi (%' + fish + ') ancak ' + whyHard + ' ince LRF takımıyla atışı çok zorlaştırıyor. Rüzgara daha kuytu meralara bakabilirsiniz.';
+    if (cast < 42) {
+      if (sh.on && wKmh >= 12) {
+        return 'Karşıdan esen ' + wKmh + ' km/s ' + wName + ' rüzgârı hafif LRF takımıyla atışı bozuyor. Rüzgârı sırtınıza veya çapraza alan kuytu meralara geçin.';
+      }
+      if (sh.cross && wKmh >= 15) {
+        return 'Kıyıya paralel esen ' + wKmh + ' km/s ' + wName + ' ince LRF ipini aşırı şişiriyor. Rüzgârı arkadan alan meralar şu an çok daha rahat.';
+      }
+      return wKmh + ' km/s sert ' + wName + ' rüzgârı (' + sh.shortTag.toLowerCase() + ') LRF atış konforunu düşürüyor; daha kuytu bir mera seçin.';
     }
-    if (cast >= 55 && fish < 45) {
-      return 'Hava atış için rahat (' + wKmh + ' km/s) fakat bu saatte ışık ve su şartları durgun; balık kıyıda nazlı olabilir.';
+    if (cast >= 58 && fish < 45) {
+      return 'Rüzgâr atış için gayet rahat (' + wKmh + ' km/s ' + sh.shortTag.toLowerCase() + ') fakat bu saatte su ve ışık şartları durgun; balık kıyıda nazlı olabilir.';
     }
-    return wKmh + ' km/s ' + wName + ' ve mevcut su şartları bu saatte kıyıdan hafif takımla avı zorlaştırıyor.';
+    return wKmh + ' km/s ' + wName + ' ve mevcut su şartları bu saatte kıyıdan verimi düşürüyor.';
   }
   if (verdict === 'AVLA') {
-    return 'Kıyıdan LRF için çok uygun zaman! Rüzgar rahat (' + wKmh + ' km/s ' + sh.shortTag.toLowerCase() + '), balık ' + zName + ' hattında (' + recG + ') aktif.';
+    return 'Kıyıdan LRF için harika zaman! Rüzgâr ' + wKmh + ' km/s (' + sh.shortTag.toLowerCase() + ') ile atışı destekliyor; balık ' + zName + ' hattında (' + recG + ') aktif.';
   }
-  if (fish >= 58 && cast < 50) {
-    return 'Balık kıyıda aktif fakat ' + wKmh + ' km/s rüzgar/akıntı biraz zorluyor; ' + recG + ' ağırlıkla ' + drop.dist + ' eşiğinden balık alınabilir.';
+  if (fish >= 56 && cast < 56) {
+    return 'Balık iştahı iyi (%' + fish + ') ancak ' + wKmh + ' km/s ' + sh.shortTag.toLowerCase() + ' rüzgârı dikkat istiyor; kamış ucunu suya yakın tutup ' + recG + ' ile ' + drop.dist + ' eşiğini tarayın.';
   }
-  return 'Şartlar dengeli (' + wKmh + ' km/s ' + wName + '). ' + zName + ' bölgesindeki ' + drop.dist + ' dip basamağını ' + recG + ' yemle tarayabilirsiniz.';
+  return 'Şartlar dengeli (' + wKmh + ' km/s ' + wName + ', ' + sh.shortTag.toLowerCase() + '). ' + zName + ' bölgesindeki ' + drop.dist + ' dip basamağını ' + recG + ' yemle yoklayın.';
 }
 
 /* ============================================================================
-   4. STATE, 5-DAY TIMELINE & 3-MODEL ENSEMBLE (OPTION B)
+   4. STATE, 5-DAY TIMELINE & 3-MODEL ENSEMBLE
    ============================================================================ */
 var curSpot = SPOTS[25];
 var favIds = ['kuleli', 'findikli', 'galata', 'emirgan', 'uskudar'];
@@ -994,7 +1089,7 @@ try {
 } catch (e) {}
 
 var activeTab = 'today', spotsMode = 'fav', spotsCollapsed = false, hourlyMode = 'table';
-var selIdx = 0, openDrawerKey = null, openHrIdx = null;
+var selIdx = 0, selDayOff = 0, bestHourJumpIdx = 0, openDrawerKey = null, openHrIdx = null;
 var anchorData = {}, spotLiveOverride = {}, hoursEval = [], dayBuckets = [];
 var cmemsData = null, cmemsLoaded = false;
 var isLive = false, liveTimeStr = '', playInt = null;
@@ -1053,10 +1148,10 @@ function buildBaselineTimeline() {
   var nowRawIdx = 48 + clk.h;
   var startMs = Date.UTC(clk.y, clk.m - 1, clk.d, 0, 0, 0) - 48 * 3600000;
   var rawAll = [];
-  for (var i = 0; i < 168; i++) {
+  for (var i = 0; i < 192; i++) {
     var dt = new Date(startMs + i * 3600000);
     var hr = dt.getUTCHours(), dNum = dt.getUTCDate(), dow = dt.getUTCDay(), rel = i - nowRawIdx;
-    var wMs = Number((2.7 + Math.sin((hr + 2) * 0.42) * 1.0).toFixed(1));
+    var wMs = Number((2.2 + Math.sin((hr + 2) * 0.42) * 0.9).toFixed(1));
     var dayOff = Math.floor((dt.getTime() - Date.UTC(clk.y, clk.m - 1, clk.d, 0, 0, 0)) / 86400000);
     var dayLbl = rel === 0 ? 'Şu An' : (dayOff === 0 ? 'Bugün' : (dayOff === 1 ? 'Yarın' : (dNum + ' ' + TR_DAYS[dow])));
     rawAll.push({
@@ -1064,11 +1159,11 @@ function buildBaselineTimeline() {
       shortDay: dayOff === 0 ? 'Bugün' : (dayOff === 1 ? 'Yarın' : (dNum + ' ' + TR_DAYS[dow])),
       sr: sun.sr, ss: sun.ss, y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dNum,
       temp: Number((10.8 + Math.sin((hr - 9) * 0.25) * 2.0).toFixed(1)),
-      rain: 0.0, rainProb: 15, cloud: 68, windMs: wMs, gustMs: Number((wMs * 1.45).toFixed(1)),
-      windSpreadKmh: 2, windDir: 355, hPa: 1018, pTrend: 0.4, sst: sst, wave: 0.24, wavePeriod: 3.5
+      rain: 0.0, rainProb: 10, cloud: 54, windMs: wMs, gustMs: Number((wMs * 1.4).toFixed(1)),
+      windSpreadKmh: 2, windDir: 45, hPa: 1017, pTrend: -0.4, sst: sst, wave: 0.22, wavePeriod: 3.2
     });
   }
-  return { nowRawIdx: nowRawIdx, raw96: rawAll, hoursAll: rawAll.slice(nowRawIdx, nowRawIdx + 120) };
+  return { nowRawIdx: nowRawIdx, raw96: rawAll, hoursAll: rawAll.slice(nowRawIdx, nowRawIdx + 132) };
 }
 
 function computeHiddenMemory48(raw96, tIdx, sp) {
@@ -1095,13 +1190,13 @@ function computeHiddenMemory48(raw96, tIdx, sp) {
     pSum += numOr(raw96[p].windMs, 2.8) * Math.cos(((numOr(raw96[p].windDir, 0) - 32) * Math.PI) / 180) * wt;
     pWt += wt;
   }
-  var push = pWt > 0 ? pSum / pWt : 0, pFish = 0, pCast = 0, gNudge = 0;
+  var push = pWt > 0 ? pSum / pWt : 0, pFish = 0, gNudge = 0;
   if (push > 3.0 && sp.strait === 1) {
-    if (sp.cur >= 2 && sp.shelterBonus < 0.22) { pCast = -5; gNudge = 0.35; }
+    if (sp.cur >= 2 && sp.shelterBonus < 0.22) { gNudge = 0.35; }
     else if (sp.shelterBonus >= 0.25) pFish = 3;
   } else if (push < -2.8) {
-    if (sp.strait === 1 && sp.shoreType === 'dik_rihtim') { pFish = 4; pCast = 2; }
-    else if (sp.strait === -1) { pFish = -7; pCast = -3; }
+    if (sp.strait === 1 && sp.shoreType === 'dik_rihtim') { pFish = 4; }
+    else if (sp.strait === -1) { pFish = -7; }
   }
 
   var pk = 0, pkAge = 99;
@@ -1110,17 +1205,25 @@ function computeHiddenMemory48(raw96, tIdx, sp) {
     if (ew > pk) { pk = ew; pkAge = idx - b; }
   }
   var brk = (pk >= 6.8 && cur.windMs <= 4.6 && cur.windMs <= pk * 0.62 && pkAge <= 20) ? (muddy ? 3 : 6) : 0;
-  return { fishAdj: tAdj + rAdj + pFish + brk, castAdj: pCast, gate: clamp(Math.min(tGate, rGate), 0.74, 1.0), muddy: muddy, gNudge: gNudge };
+  return { fishAdj: tAdj + rAdj + pFish + brk, gate: clamp(Math.min(tGate, rGate), 0.74, 1.0), muddy: muddy, gNudge: gNudge };
 }
 
+/* 4-Angle Shore Wind Evaluation: Sırttan, Omuzdan Çapraz, Yandan (Paralel), Karşıdan */
 function evalShoreWind(deg, sp) {
   var w = ((numOr(deg, 0) % 360) + 360) % 360;
   var diff = Math.abs(w - sp.seaFacingDeg) % 360;
   if (diff > 180) diff = 360 - diff;
   var flowTo = (w + 180) % 360;
-  if (diff > 115) return { key: 'off', diff: diff, tag: 'Rüzgar Sırttan (Karadan)', shortTag: 'Sırttan', badge: '✓ Rüzgar Sırttan', off: true, cross: false, on: false, flowTo: flowTo };
-  if (diff >= 65) return { key: 'crs', diff: diff, tag: 'Kıyıya Yandan', shortTag: 'Yandan', badge: '↗ Kıyıya Yandan', off: false, cross: true, on: false, flowTo: flowTo };
-  return { key: 'on', diff: diff, tag: 'Rüzgar Karşıdan (Denizden)', shortTag: 'Karşıdan', badge: '✕ Rüzgar Karşıdan', off: false, cross: false, on: true, flowTo: flowTo };
+  if (diff >= 140) {
+    return { key: 'off', diff: diff, tag: 'Rüzgâr Sırttan (Karadan Denize)', shortTag: 'Sırttan', badge: '✓ Rüzgâr Sırttan', off: true, diag: false, cross: false, on: false, friend: true, flowTo: flowTo };
+  }
+  if (diff >= 105) {
+    return { key: 'diag', diff: diff, tag: 'Omuzdan Çapraz (Denize Doğru)', shortTag: 'Çapraz', badge: '↗ Omuzdan Çapraz', off: false, diag: true, cross: false, on: false, friend: true, flowTo: flowTo };
+  }
+  if (diff >= 60) {
+    return { key: 'crs', diff: diff, tag: 'Kıyıya Paralel (Yandan)', shortTag: 'Yandan', badge: '↔ Kıyıya Paralel', off: false, diag: false, cross: true, on: false, friend: false, flowTo: flowTo };
+  }
+  return { key: 'on', diff: diff, tag: 'Rüzgâr Karşıdan (Denizden Karaya)', shortTag: 'Karşıdan', badge: '✕ Rüzgâr Karşıdan', off: false, diag: false, cross: false, on: true, friend: false, flowTo: flowTo };
 }
 
 function scoreSpotHour(tl, offset, sp) {
@@ -1132,11 +1235,11 @@ function scoreSpotHour(tl, offset, sp) {
   var lp = classifyLightPhase(h);
   var moon = getMoonInfo(h.y, h.m, h.d);
 
-  var wMs = numOr(h.windMs, 2.7), gMs = Math.max(wMs, numOr(h.gustMs, wMs * 1.4)), gJump = Number((gMs - wMs).toFixed(1));
+  var wMs = numOr(h.windMs, 2.4), gMs = Math.max(wMs, numOr(h.gustMs, wMs * 1.4)), gJump = Number((gMs - wMs).toFixed(1));
   var wKmh = toKmh(wMs), gKmh = Math.max(wKmh, toKmh(gMs)), gJumpKmh = Math.max(0, gKmh - wKmh);
   var spreadKmh = numOr(h.windSpreadKmh, 0);
-  var sh = evalShoreWind(h.windDir, sp), wName = windDirTR(h.windDir);
-  var effW = wMs * (1 - sp.shelterBonus * 0.45), isDik = sp.shoreType === 'dik_rihtim';
+  var sh = evalShoreWind(h.windDir, sp), wName = windDirTR(h.windDir), wShort = windDirShortTR(h.windDir);
+  var effW = wMs * (1 - sp.shelterBonus * 0.40), isDik = sp.shoreType === 'dik_rihtim';
 
   var sst = (cm && cm.sst !== null) ? cm.sst : numOr(h.sst, 11.2);
   var sstRound = Math.round(sst);
@@ -1152,69 +1255,81 @@ function scoreSpotHour(tl, offset, sp) {
 
   var actZone = 1;
   if (lp.isNight) {
-    actZone = (isDik && sp.dockLight >= 0.80) ? 0 : ((!isDik && sh.off && wMs >= 2.8) ? 2 : 1);
+    actZone = (isDik && sp.dockLight >= 0.80) ? 0 : ((!isDik && sh.friend && wKmh >= 10) ? 2 : 1);
   } else if (lp.isTwi) {
-    actZone = (!isDik && sh.off && wMs >= 3.2) ? 2 : 1;
+    actZone = (!isDik && sh.friend && wKmh >= 11) ? 2 : 1;
   } else {
-    actZone = !isDik ? 2 : ((sh.on && effW >= 3.8) ? 0 : ((lp.phase === 'gunduz_parlak' && sp.orkozStrength < 0.72) ? 2 : 1));
+    actZone = !isDik ? 2 : ((sh.on && wKmh >= 11) ? 0 : ((lp.phase === 'gunduz_parlak' && sp.orkozStrength < 0.72) ? 2 : 1));
   }
   if (effCur !== null && effCur >= 0.78 && isDik && sp.shelterBonus < 0.25) actZone = 0;
   var zNames = ['0–3 m Ayak Altı', '3–8 m Yakın Kıyı', '8–15 m Açık'];
 
-  // 1) ATIŞ RAHATLIĞI
-  var cast = 72, cRows = [];
-  if (effW <= 2.4 && gMs <= 4.3) {
-    cast = sh.on ? 78 : (sh.cross ? 84 : 91);
-    cRows.push({ s: '+Çok İyi', c: 't-pos', t: 'Hafif Esinti (' + wKmh + ' km/s ' + wName + ')', d: '1–2 gramlık en hafif yemlerle bile dibi ve vuruşları çok rahat hissedersiniz.' });
-  } else if (sh.off) {
-    if (wMs <= 5.4) {
-      cast = Math.round(86 - Math.max(0, wMs - 2.8) * 4.2);
-      cRows.push({ s: '+Rahat', c: 't-pos', t: 'Rüzgar Sırttan (' + wKmh + ' km/s ' + wName + ')', d: 'Arkanızdan esen rüzgar atış mesafesini uzatır, kıyı önü çalkantısız kalır.' });
+  /* ==========================================================================
+     1) ATIŞ RAHATLIĞI (100% WIND SPEED, ANGLE & GUSTS — ZERO CURRENT EFFECT)
+     ========================================================================== */
+  var baseCast = 80, cRows = [];
+  if (sh.off) {
+    baseCast = lerpPts(wKmh, [[0,96],[6,93],[9,89],[10,86],[12,81],[15,70],[17,56],[19,43],[20,34],[24,20],[30,10]]);
+    if (wKmh < 10) {
+      cRows.push({ s: '+Süper', c: 't-pos', t: 'Sırttan Hafif Esinti (' + wKmh + ' km/s ' + wName + ')', d: '10 km/s altı sırt rüzgârı en hafif LRF jighead ile bile kusursuz erim ve hissiyat verir.' });
+    } else if (wKmh <= 12) {
+      cRows.push({ s: '+Gayet Rahat', c: 't-pos', t: 'Dost Sırt Rüzgârı (' + wKmh + ' km/s ' + wName + ')', d: 'Arkanızdan denize esen 10–12 km/s rüzgâr atış mesafesini artırır, suyu bozmaz.' });
+    } else if (wKmh <= 15) {
+      cRows.push({ s: 'Kabul Edilebilir', c: 't-pos', t: 'Sırttan Kabul Edilebilir (' + wKmh + ' km/s ' + wName + ')', d: '13–15 km/s sırt rüzgârında erim iyidir; yem suya düşünce ip boşluğunu hemen alın.' });
+    } else if (wKmh < 20) {
+      cRows.push({ s: 'Sertleşiyor', c: 't-mid', t: 'Sırttan Sert Rüzgâr (' + wKmh + ' km/s ' + wName + ')', d: 'Rüzgâr arkadan esse de 16–19 km/s hızda havada ip şişmesi başlar.' });
     } else {
-      cast = Math.max(40, Math.round(73 - (wMs - 5.4) * 6.5));
-      cRows.push({ s: 'Orta', c: 't-mid', t: 'Sert Sırt Rüzgarı (' + wKmh + ' km/s)', d: 'Uzağa atış kolay olsa da sert rüzgar havada ip boşluğu yapabilir.' });
+      cRows.push({ s: '-Çok Sert', c: 't-neg', t: 'Çok Sert Rüzgâr (' + wKmh + ' km/s ' + wName + ')', d: '20 km/s ve üzeri rüzgâr arkadan bile esse LRF kontrolünü ve vuruş hissiyatını bozar.' });
+    }
+  } else if (sh.diag) {
+    baseCast = lerpPts(wKmh, [[0,96],[6,92],[9,88],[10,84],[12,79],[15,66],[17,52],[19,40],[20,31],[24,18],[30,10]]);
+    if (wKmh < 10) {
+      cRows.push({ s: '+Süper', c: 't-pos', t: 'Omuzdan Çapraz Hafif (' + wKmh + ' km/s ' + wName + ')', d: '10 km/s altı çapraz esinti hem erimi destekler hem misina kontrolünü çok rahat tutar.' });
+    } else if (wKmh <= 15) {
+      cRows.push({ s: '+Dost Rüzgâr', c: 't-pos', t: 'Omuzdan Çapraz (' + wKmh + ' km/s ' + wName + ')', d: 'Omuz üzerinden denize çapraz esen rüzgâr LRF atışında dostumuzdur; kamış ucunu suya yakın tutun.' });
+    } else if (wKmh < 20) {
+      cRows.push({ s: 'Sertleşiyor', c: 't-mid', t: 'Çapraz Sert Rüzgâr (' + wKmh + ' km/s ' + wName + ')', d: '16–19 km/s çapraz rüzgârda ip karnı büyür; biraz daha tok kurşunla boşluğu sıkı tutun.' });
+    } else {
+      cRows.push({ s: '-Çok Sert', c: 't-neg', t: 'Çok Sert Çapraz (' + wKmh + ' km/s ' + wName + ')', d: '20 km/s üstü rüzgârda ince LRF takımıyla dip ve vuruş takibi olumsuz etkilenir.' });
     }
   } else if (sh.cross) {
-    if (effW <= 3.5) {
-      cast = Math.round(75 - Math.max(0, effW - 2.0) * 4.5);
-      cRows.push({ s: '+İyi', c: 't-pos', t: 'Yandan Hafif Rüzgar (' + wKmh + ' km/s ' + wName + ')', d: 'Yem suya düştüğü an ipin boşluğunu sararak rahatça avlanabilirsiniz.' });
+    baseCast = lerpPts(wKmh, [[0,95],[5,91],[9,83],[10,78],[12,70],[14,58],[15,44],[18,30],[20,20],[25,11],[30,8]]);
+    if (wKmh < 10) {
+      cRows.push({ s: '+Süper', c: 't-pos', t: 'Hafif Yandan Esinti (' + wKmh + ' km/s ' + wName + ')', d: '10 km/s altında yandan esinti ipi şişirmez, çok rahat av verir.' });
+    } else if (wKmh <= 14) {
+      cRows.push({ s: 'Normal', c: 't-mid', t: 'Kıyıya Paralel Rüzgâr (' + wKmh + ' km/s ' + wName + ')', d: 'Yem suya iner inmez ip boşluğunu sarıp kamış ucunu suya yaklaştırın.' });
     } else {
-      cast = Math.max(20, Math.round(62 - (effW - 3.5) * 8 + (isDik ? 5 : 0)));
-      cRows.push({ s: '-Zor', c: 't-neg', t: 'Yandan Sert Rüzgar (' + wKmh + ' km/s ' + wName + ')', d: 'Yandan esen sert rüzgar ince LRF ipini şişirir; vuruşları duymak zorlaşır.' });
+      cRows.push({ s: '-Olumsuz', c: 't-neg', t: 'Paralel Sert Rüzgâr (' + wKmh + ' km/s ' + wName + ')', d: 'Kıyıya paralel 15+ km/s rüzgâr ipi yana yatırıp paraşüt yapar; atış konforu olumsuzdur.' });
     }
   } else {
-    if (effW <= 3.2) {
-      cast = Math.round(63 - Math.max(0, effW - 2.0) * 7.5 + (isDik ? 6 : 0));
-      cRows.push({ s: 'Orta', c: 't-mid', t: 'Karşıdan Esinti (' + wKmh + ' km/s ' + wName + ')', d: 'Atış mesafesi biraz kısalır; yakın duvar ve eşik önünde çalışın.' });
+    baseCast = lerpPts(wKmh, [[0,94],[5,88],[9,78],[10,68],[11,56],[12,38],[13,29],[15,20],[20,10],[25,8]]);
+    if (wKmh < 10) {
+      cRows.push({ s: '+Rahat', c: 't-pos', t: 'Karşıdan Hafif Esinti (' + wKmh + ' km/s ' + wName + ')', d: '10 km/s altındaki karşı esinti LRF atışını bozmaz, rahatça avlanılır.' });
+    } else if (wKmh < 12) {
+      cRows.push({ s: 'Sınırda', c: 't-mid', t: 'Karşıdan Esinti (' + wKmh + ' km/s ' + wName + ')', d: '10–11 km/s karşı rüzgârda erim biraz kısalır; yakın kıyı eşiğine odaklanın.' });
     } else {
-      cast = Math.max(12, Math.round(43 - (effW - 3.2) * 8 + (isDik && actZone === 0 ? 8 : 0)));
-      cRows.push({ s: '-Çok Zor', c: 't-neg', t: 'Karşıdan Sert Rüzgar (' + wKmh + ' km/s ' + wName + ')', d: 'Hafif LRF yemini karşı rüzgara atmak çok zordur.' });
+      cRows.push({ s: '-Atılmaz', c: 't-neg', t: 'Karşıdan Sert Rüzgâr (' + wKmh + ' km/s ' + wName + ')', d: 'Denizden karaya 12–13 km/s ve üzeri tam karşı rüzgârda hafif LRF yemi atılmaz.' });
     }
   }
-  if (gMs >= 5.6 || gJump >= 2.2) {
-    var gp = Math.min(17, Math.round(Math.max(0, (gMs - 5.3) * 2.4) + Math.max(0, (gJump - 2.0) * 2.0)));
-    cast -= gp;
-    cRows.push({ s: gp >= 8 ? '-Zor' : 'Dikkat', c: gp >= 8 ? 't-neg' : 't-mid', t: 'Ani Rüzgar Darbeleri (' + gKmh + ' km/s)', d: 'Ara sıra gelen sert esintide ip şişmemesi için kamış ucunu suya yakın tutun.' });
+
+  var gustLimit = sh.on ? 15 : (sh.cross ? 18 : 21);
+  var gp = 0;
+  if (gKmh > gustLimit && gJumpKmh >= 6) {
+    gp = Math.min(14, Math.round((gKmh - gustLimit) * 1.1 + (gJumpKmh - 5) * 0.8));
+    cRows.push({ s: gp >= 8 ? '-Darbeli' : 'Dikkat', c: gp >= 8 ? 't-neg' : 't-mid', t: 'Ani Rüzgâr Hamlesi (' + gKmh + ' km/s)', d: 'Ara sıra gelen ' + gKmh + ' km/s hamlelerde ip şişmemesi için kamış ucunu suya indirin.' });
   } else {
-    cRows.push({ s: '+Rahat', c: 't-pos', t: 'Ani Rüzgar Yok (En fazla ' + gKmh + ' km/s)', d: 'Rüzgar dengeli esiyor, olta kontrolü kolay.' });
+    cRows.push({ s: '+Dengeli', c: 't-pos', t: 'Rüzgâr Hamlesi Sorunsuz (Hamle ' + gKmh + ' km/s)', d: 'Ani rüzgâr darbeleri atış konforunu bozacak seviyede değil.' });
   }
 
-  var curCastAdj = 0;
-  if (effCur !== null) {
-    if (effCur >= 0.78) {
-      curCastAdj = sp.shelterBonus >= 0.25 ? -4 : -Math.min(13, Math.round((effCur - 0.70) * 18));
-      cRows.push({ s: '-Zor', c: 't-neg', t: 'Akıntı Çok Sert' + (curInfo.dir ? ' (' + curInfo.dir + ')' : ''), d: '1–2 gramlık hafif kurşunlar dibe inemez; ağır jighead takın veya duvar dibi cebine çekin.' });
-    } else if (effCur >= 0.45) {
-      curCastAdj = -2;
-      cRows.push({ s: 'Orta', c: 't-mid', t: 'Akıntı Canlı' + (curInfo.dir ? ' (' + curInfo.dir + ')' : ''), d: 'Yemi akıntının geldiği yöne doğru atıp dip basamağına doğal süzülmesine izin verin.' });
-    } else {
-      curCastAdj = 2;
-      cRows.push({ s: '+Rahat', c: 't-pos', t: 'Akıntı Sakin / Normal', d: 'Hafif kurşunla dip kontrolü ve vuruş hissiyatı çok net.' });
-    }
+  var shelterAdj = (!sh.on && sp.shelterBonus >= 0.24 && wKmh >= 10 && wKmh < 20) ? Math.round(sp.shelterBonus * 10) : 0;
+  if (shelterAdj >= 2) {
+    cRows.push({ s: '+Kuytu', c: 't-pos', t: 'Mera Rüzgâra Kısmen Korunaklı', d: 'Kıyı yapısı rüzgârı bir miktar kırarak olta kontrolüne yardımcı oluyor.' });
   }
-  cast = clamp(Math.round(cast + sp.shelterBonus * 10 + mem.castAdj + curCastAdj - (effCur === null && sp.cur === 3 && sp.shelterBonus < 0.15 ? 4 : 0)), 8, 94);
+  var cast = clamp(Math.round(baseCast - gp + shelterAdj), 8, 97);
 
-  // 2) BALIK İŞTAHI
+  /* ==========================================================================
+     2) BALIK İŞTAHI (LIGHT, SST, ORKOZ/CURRENT, CLARITY, PRESSURE, STRUCTURE)
+     ========================================================================== */
   var fish = 44, fRows = [];
   if (lp.isTwi) {
     fish += 15;
@@ -1240,7 +1355,7 @@ function scoreSpotHour(tl, offset, sp) {
   if (!isDik && sh.off && wMs >= 2.8) {
     var shallowPen = clamp(Math.round((6 + clamp((wMs - 2.8) / 3.2, 0, 1) * 6.5) * (sst < 13.5 ? 1.25 : 1.0)), 6, 14);
     fish -= shallowPen;
-    fRows.push({ s: '-Olumsuz', c: 't-neg', t: 'Sığ Suda Karadan Esen Rüzgar', d: 'Karadan esen rüzgar sığ kıyıyı fazla düzleştirip yemi açığa iter; balık nazlanabilir.' });
+    fRows.push({ s: '-Olumsuz', c: 't-neg', t: 'Sığ Suda Karadan Esen Rüzgâr', d: 'Karadan esen rüzgâr sığ kıyıyı fazla düzleştirip yemi açığa iter; balık nazlanabilir.' });
   } else if (!sh.off && wMs >= 1.5 && wMs <= 3.6 && h.wave <= 0.42) {
     fish += 3;
     fRows.push({ s: '+İyi', c: 't-pos', t: 'Hafif Kıyı Çırpıntısı', d: 'Suyun hafif kırılması balığın misinayı fark etmesini zorlaştırır ve iştahı artırır.' });
@@ -1285,6 +1400,7 @@ function scoreSpotHour(tl, offset, sp) {
 
   var hPa = Math.round(numOr(h.hPa, 1016)), pTr = numOr(h.pTrend, 0);
   var pTrTxt = pTr <= -0.6 ? 'Hafif düşüşte' : (pTr >= 0.7 ? 'Yükselişte' : 'Sabit & dengeli');
+  var pArrowTxt = pTr <= -0.6 ? '↘ düşüyor — dengeli' : (pTr >= 0.7 ? '↗ yükseliyor' : '→ sabit — dengeli');
   var pSc = ((hPa >= 1011 && hPa <= 1019) ? 5 : (hPa > 1023 ? -5 : 0)) + ((pTr <= -0.6 && pTr >= -3.2) ? 3 : ((pTr > 3.5 || pTr < -4.2) ? -3 : 0));
   fish += pSc;
   fRows.push({ s: pSc >= 4 ? '+İyi' : (pSc <= -3 ? '-Zayıf' : 'Normal'), c: pSc >= 4 ? 't-pos' : (pSc <= -3 ? 't-neg' : 't-mid'), t: 'Hava Basıncı (' + hPa + ' hPa)', d: pTrTxt + (pSc >= 4 ? '; balığın yeme vuruşunu destekliyor.' : '.') });
@@ -1298,9 +1414,12 @@ function scoreSpotHour(tl, offset, sp) {
 
   fish = clamp(Math.round((fish + mem.fishAdj) * mem.gate), 8, 95);
 
-  var weighted = fish * 0.62 + cast * 0.38;
-  var fishCap = fish < 60 ? (fish + 12) : (fish + Math.round(Math.max(0, (cast - fish) * 0.22)));
-  var castCap = cast + Math.round(Math.max(0, (fish - cast) * 0.22));
+  /* ==========================================================================
+     3) GENEL AJİ SKORU (TOTAL)
+     ========================================================================== */
+  var weighted = fish * 0.58 + cast * 0.42;
+  var fishCap = fish < 58 ? (fish + 12) : (fish + Math.round(Math.max(0, (cast - fish) * 0.25)));
+  var castCap = cast <= 34 ? (cast + 7) : (cast <= 44 ? 54 : (cast + Math.round(Math.max(0, (fish - cast) * 0.26))));
   var total = clamp(Math.round(Math.min(weighted, fishCap, castCap)), 5, 96);
 
   var verdict = total >= 68 ? 'AVLA' : (total >= 45 ? 'DENE' : 'BEKLE');
@@ -1320,30 +1439,30 @@ function scoreSpotHour(tl, offset, sp) {
     : (sp.dockLight >= 0.75 ? 'Yarı Şeffaf Pembe / Turuncu / Hafif Fosforlu' : 'Fosforlu (Glow) Beyaz / Fosforlu Pembe'))));
 
   var tactic = getSpotTactic(sp, lp, wallG, openG, effCur, orkozAlert);
-  var reason = buildClearSummary(verdict, cast, fish, wKmh, wName, sh, curInfo, lp, zNames[actZone], sp.drop, recG);
+  var reason = buildClearSummary(verdict, cast, fish, wKmh, wName, sh, lp, zNames[actZone], sp.drop, recG);
 
   var podPre = orkozAlert ? '🌀 Orkoz aktif'
     : ((lp.isNight && sp.dockLight >= 0.85) ? '💡 Sahil ışığı güçlü'
     : (lp.isTwi ? '🌅 ' + lp.shortLbl + ' avantajı'
-    : (sp.shelterBonus >= 0.28 && wMs >= 3.5 ? '🛡 Rüzgara kuytu'
-    : (sh.off ? '↗ Rüzgar sırttan' : '🌊 ' + sp.drop.ambush))));
+    : (sh.friend && wKmh <= 15 ? '↗ Dost rüzgâr (' + sh.shortTag.toLowerCase() + ')'
+    : '🌊 ' + sp.drop.ambush)));
 
   var tRows = [
-    { s: fishWordTR(fish) + ' (%' + fish + ')', c: fish >= 58 ? 't-pos' : (fish >= 42 ? 't-mid' : 't-neg'), t: '🐟 Balık İştahı ve Su Durumu', d: 'Deniz ' + sstRound + '°C (' + seaTempWord(sst) + ') • ' + lp.label + ' • ' + waterInfo.lbl + '.' },
-    { s: castWordTR(cast) + ' (%' + cast + ')', c: cast >= 58 ? 't-pos' : (cast >= 42 ? 't-mid' : 't-neg'), t: '🎯 Olta & Atış Rahatlığı', d: wKmh + ' km/s ' + wName + ' (' + sh.shortTag + ') • Akıntı: ' + curInfo.full + '.' },
-    { s: sp.drop.dist, c: 't-pos', t: '🪨 Meranın Dip Yapısı: ' + sp.drop.ambush, d: 'Takılma riski: ' + sp.drop.snag + ' • Önerilen ağırlık: ' + recG + '.' }
+    { s: castWordTR(cast) + ' (%' + cast + ')', c: cast >= 65 ? 't-pos' : (cast >= 45 ? 't-mid' : 't-neg'), t: '🎯 Rüzgâr & Atış Rahatlığı', d: wKmh + ' km/s ' + wName + ' (' + sh.tag + ') • Hamle ' + gKmh + ' km/s.' },
+    { s: fishWordTR(fish) + ' (%' + fish + ')', c: fish >= 58 ? 't-pos' : (fish >= 42 ? 't-mid' : 't-neg'), t: '🐟 Balık İştahı & Akıntı', d: 'Deniz ' + sstRound + '°C (' + seaTempWord(sst) + ') • Akıntı: ' + curInfo.full + ' • ' + waterInfo.lbl + '.' },
+    { s: sp.drop.dist, c: 't-pos', t: '🪨 Dip Eşiği & Gramaj: ' + sp.drop.ambush, d: 'Takılma riski: ' + sp.drop.snag + ' • Bu saate önerilen kurşun: ' + recG + '.' }
   ];
 
   return {
     idx: off, hr: h.hr, hhmm: h.hhmm, dayOff: h.dayOff, dayLbl: off === 0 ? 'Şu An' : h.dayLbl, shortDay: h.shortDay,
     temp: h.temp, rain: h.rain, rainProb: h.rainProb, cloud: h.cloud,
     windMs: wMs, gustMs: gMs, gJump: gJump, wKmh: wKmh, gKmh: gKmh, gJumpKmh: gJumpKmh,
-    spreadKmh: spreadKmh, windDir: h.windDir, wName: wName,
-    hPa: hPa, pTrTxt: pTrTxt, sst: sst, sstRound: sstRound, wave: h.wave, wavePeriod: h.wavePeriod,
+    spreadKmh: spreadKmh, windDir: h.windDir, wName: wName, wShort: wShort,
+    hPa: hPa, pTrTxt: pTrTxt, pArrowTxt: pArrowTxt, sst: sst, sstRound: sstRound, wave: h.wave, wavePeriod: h.wavePeriod,
     cm: cm, effCur: effCur, orkozAlert: orkozAlert, curInfo: curInfo, waterInfo: waterInfo, moon: moon,
     sh: sh, lp: lp, actZone: actZone, zName: zNames[actZone],
     cast: cast, fish: fish, total: total, verdict: verdict, vCls: vCls,
-    reason: reason, podWhy: podPre + ' • ' + wKmh + ' km/s ' + wName + ' • Akıntı ' + curInfo.lbl.toLowerCase(),
+    reason: reason, podWhy: podPre + ' • ' + wKmh + ' km/s ' + wName + ' (' + sh.shortTag + ')',
     tactic: tactic, cRows: cRows, fRows: fRows, tRows: tRows,
     wallG: wMin.toFixed(1) + ' – ' + wMax.toFixed(1) + ' g',
     openG: oMin.toFixed(1) + ' – ' + oMax.toFixed(1) + ' g',
@@ -1352,19 +1471,19 @@ function scoreSpotHour(tl, offset, sp) {
 }
 
 /* ============================================================================
-   5. LIVE OPEN-METEO (5 DAYS + 3-MODEL ENSEMBLE) + COPERNICUS MARINE
+   5. LIVE OPEN-METEO (6 FORECAST DAYS + 3-MODEL ENSEMBLE) + COPERNICUS MARINE
    ============================================================================ */
 function wUrl(lat, lon, withEnsemble) {
   var base = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon +
     '&current=temperature_2m,precipitation,cloud_cover,surface_pressure,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m' +
     '&hourly=temperature_2m,precipitation_probability,precipitation,cloud_cover,surface_pressure,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m' +
-    '&daily=sunrise,sunset&wind_speed_unit=ms&past_days=2&forecast_days=5&timezone=Europe%2FIstanbul';
+    '&daily=sunrise,sunset&wind_speed_unit=ms&past_days=2&forecast_days=6&timezone=Europe%2FIstanbul';
   if (withEnsemble) base += '&models=best_match,ecmwf_ifs,icon_seamless,gfs_seamless';
   return base;
 }
 function mUrl(lat, lon) {
   return 'https://marine-api.open-meteo.com/v1/marine?latitude=' + lat + '&longitude=' + lon +
-    '&hourly=wave_height,wave_period,sea_surface_temperature&past_days=2&forecast_days=5&timezone=Europe%2FIstanbul';
+    '&hourly=wave_height,wave_period,sea_surface_temperature&past_days=2&forecast_days=6&timezone=Europe%2FIstanbul';
 }
 function fetchCmemsJson() {
   var q = '?t=' + Date.now();
@@ -1443,7 +1562,6 @@ function parseTimeline(wData, mData) {
     var we = Number.isFinite(Number(wEc[k])) ? Number(wEc[k]) : wb;
     var wi = Number.isFinite(Number(wIc[k])) ? Number(wIc[k]) : wb;
     var wg = Number.isFinite(Number(wGf[k])) ? Number(wGf[k]) : wb;
-    /* Option B: 45% ECMWF + 40% ICON + 15% GFS weighted wind average */
     var wMs = (wEc.length || wIc.length || wGf.length) ? (we * 0.45 + wi * 0.40 + wg * 0.15) : wb;
     var spreadKmh = (wEc.length && wIc.length && wGf.length) ? toKmh(Math.max(we, wi, wg) - Math.min(we, wi, wg)) : 0;
 
@@ -1457,8 +1575,8 @@ function parseTimeline(wData, mData) {
     var pres = numOr(pArr[k], 1016), prev6 = numOr(pArr[Math.max(0, k - 6)], pres);
     var temp = numOr(tempArr[k], 11.0);
     var rain = numOr(rainArr[k], 0);
-    var rProb = numOr(probArr[k], 12);
-    var cloud = numOr(cldArr[k], 60);
+    var rProb = numOr(probArr[k], 10);
+    var cloud = numOr(cldArr[k], 55);
 
     if (k === nowIdx && wData.current) {
       var c = wData.current;
@@ -1484,7 +1602,7 @@ function parseTimeline(wData, mData) {
       sst: Number(runSst.toFixed(1)), wave: Number((me ? me.wave : 0.22).toFixed(2)), wavePeriod: Number((me ? me.wp : 3.4).toFixed(1))
     });
   }
-  return { nowRawIdx: nowIdx, raw96: rawAll, hoursAll: rawAll.slice(nowIdx, nowIdx + 120) };
+  return { nowRawIdx: nowIdx, raw96: rawAll, hoursAll: rawAll.slice(nowIdx, nowIdx + 132) };
 }
 
 function updateLiveBadge() {
@@ -1553,10 +1671,17 @@ function fetchSpotQuiet(sp) {
 }
 
 /* ============================================================================
-   6. UI RENDERERS (CIRCULAR GAUGE, 24H STRIP, 3-BOXES, MATRIX TABLE, 5-DAY)
+   6. UI RENDERERS (PHOTO-STYLE INSTRUMENT PANEL, 24H BARS, MATRIX, 5-DAY)
    ============================================================================ */
 function scCol(v) { return v >= 68 ? 'var(--grn)' : (v >= 45 ? 'var(--amb)' : 'var(--red)'); }
-function scHex(v) { return v >= 68 ? '#10b981' : (v >= 45 ? '#f59e0b' : '#ef4444'); }
+function scHex(v) { return v >= 68 ? '#22c55e' : (v >= 45 ? '#f59e0b' : '#ef4444'); }
+function barPaletteHex(v) {
+  if (v >= 74) return '#22c55e';
+  if (v >= 62) return '#84cc16';
+  if (v >= 48) return '#eab308';
+  if (v >= 36) return '#f97316';
+  return '#ef4444';
+}
 function getTl(sp) {
   if (spotLiveOverride[sp.id]) return spotLiveOverride[sp.id];
   if (anchorData[sp.anc]) return anchorData[sp.anc];
@@ -1582,757 +1707,9 @@ function buildDayBuckets() {
       if (ev.total > map[ev.dayOff].maxTotal) map[ev.dayOff].maxTotal = ev.total;
     }
   }
-  return list.slice(0, 5);
-}
-
-function getSelectedDaySlice() {
-  var cur = hoursEval[selIdx] || hoursEval[0];
-  var slice = hoursEval.filter(function(h) { return h.dayOff === cur.dayOff; });
-  if (!slice.length) slice = hoursEval.slice(0, 24);
-  return slice.slice(0, 24);
-}
-
-function buildCircularGaugeSVG(score) {
-  var r = 32, c = 2 * Math.PI * r;
-  var off = c * (1 - clamp(score, 0, 100) / 100);
-  var col = scHex(score);
-  return '<svg width="78" height="78" viewBox="0 0 78 78">' +
-    '<circle cx="39" cy="39" r="' + r + '" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="6.5"/>' +
-    '<circle cx="39" cy="39" r="' + r + '" fill="none" stroke="' + col + '" stroke-width="6.5" stroke-linecap="round" ' +
-    'stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '" transform="rotate(-90 39 39)"/>' +
-    '</svg><div class="ring-center num"><span class="ring-num" style="color:' + col + ';">%' + score + '</span><span class="ring-sub">/100</span></div>';
-}
-
-function renderAll() {
-  var tl = getTl(curSpot);
-  hoursEval = [];
-  for (var i = 0; i < tl.hoursAll.length; i++) hoursEval.push(scoreSpotHour(tl, i, curSpot));
-  if (selIdx >= hoursEval.length) selIdx = 0;
-  var cur = hoursEval[selIdx] || hoursEval[0];
-  dayBuckets = buildDayBuckets();
-
-  document.getElementById('hdrSpotName').textContent = curSpot.name;
-  document.getElementById('hdrSpotMeta').textContent = curSpot.reg + ' • ' + cur.wKmh + ' km/s ' + cur.wName + ' (' + cur.sh.shortTag + ')';
-  document.getElementById('hdrTimeLbl').textContent = cur.idx === 0 ? ('Şu An • ' + cur.hhmm) : (cur.shortDay + ' • ' + cur.hhmm);
-
-  renderDayStrips(cur);
-  renderToday(cur);
-  renderPodium(cur);
-  renderSpotsList();
-  renderMapUI(cur);
-  renderHourlyTab();
-  renderTackle(cur);
-}
-
-function renderDayStrips(cur) {
-  var html = dayBuckets.map(function(d) {
-    var on = d.dayOff === cur.dayOff;
-    return '<button type="button" class="day-pill' + (on ? ' on' : '') + '" onclick="selectDay(' + d.dayOff + ')">' +
-      '<span class="dp-top">' + d.label + '</span>' +
-      '<span class="dp-sc" style="color:' + scCol(d.maxTotal) + ';">%' + d.maxTotal + '</span></button>';
-  }).join('');
-  document.getElementById('dayStrip').innerHTML = html;
-  document.getElementById('dayStripHourly').innerHTML = html;
-}
-
-function renderToday(cur) {
-  document.getElementById('heroRingWrap').innerHTML = buildCircularGaugeSVG(cur.total);
-  var vt = document.getElementById('verdictTitle');
-  vt.textContent = verdictTitleTR(cur.verdict);
-  vt.style.color = scCol(cur.total);
-
-  var daySlice = getSelectedDaySlice();
-  var bestSorted = daySlice.slice().sort(function(a, b) { return b.total - a.total || b.fish - a.fish; });
-  var topWin = bestSorted.slice(0, 3).sort(function(a, b) { return a.idx - b.idx; });
-  var winPill = document.getElementById('bestWindowPill');
-  if (topWin.length) {
-    winPill.textContent = 'En İyi: ' + topWin[0].hhmm + '–' + topWin[topWin.length - 1].hhmm;
-    winPill.className = 'bdg num ' + bestSorted[0].vCls;
-  }
-
-  document.getElementById('decTimeSub').textContent = cur.dayLbl + ' (' + cur.hhmm + ') • ' + cur.lp.label;
-  document.getElementById('decisionSummary').textContent = cur.reason;
-
-  // Quiet consistency warning only when the 3 models diverge strongly
-  var sw = document.getElementById('spreadWarn');
-  sw.style.display = cur.spreadKmh >= 8 ? 'block' : 'none';
-
-  // Google/Apple Maps Directions link
-  document.getElementById('btnDirections').href = 'https://www.google.com/maps/dir/?api=1&destination=' + curSpot.lat + ',' + curSpot.lon;
-
-  // 4-Box Clean Everyday Coastal Summary (Su Berraklığı + Ay Evresi)
-  var snaps = [
-    ['💨 Rüzgar', cur.wKmh + ' km/s ' + cur.wName, windLevelTR(cur.windMs) + ' • ' + cur.sh.shortTag],
-    ['🌊 Akıntı', cur.curInfo.full, cur.effCur !== null ? cur.curInfo.speedTxt : 'Normal Boğaz/Marmara akışı'],
-    ['🌡 Deniz & Ay', cur.sstRound + '°C (' + seaTempWord(cur.sst) + ')', cur.moon.icon + ' ' + cur.moon.name + ' (%' + cur.moon.illum + ')'],
-    ['💧 Su Berraklığı', cur.waterInfo.lbl, cur.waterInfo.sub]
-  ];
-  document.getElementById('quickSnapGrid').innerHTML = snaps.map(function(s) {
-    return '<div class="snap-item"><div class="snap-lbl">' + s[0] + '</div><div class="snap-val">' + s[1] + '</div><div class="snap-sub">' + s[2] + '</div></div>';
-  }).join('');
-
-  // 24-Hour Color Bar Strip
-  document.getElementById('stripRangeLbl').textContent = cur.shortDay;
-  document.getElementById('stripBars').innerHTML = daySlice.map(function(h) {
-    return '<button type="button" class="s-bar' + (h.idx === cur.idx ? ' sel' : '') + '" style="background:' + scHex(h.total) + ';" onclick="selectHour(' + h.idx + ')" title="' + h.hhmm + ' • %' + h.total + '"></button>';
-  }).join('');
-  var lblPts = [0, Math.floor(daySlice.length * 0.33), Math.floor(daySlice.length * 0.66), daySlice.length - 1];
-  document.getElementById('stripLbls').innerHTML = lblPts.map(function(pi) {
-    return '<span>' + (daySlice[pi] ? daySlice[pi].hhmm : '') + '</span>';
-  }).join('');
-
-  // 3-Score Boxes: Genel Aji Skoru + Atış Rahatlığı + Balık İştahı
-  var tColor = scCol(cur.total), cColor = scCol(cur.cast), fColor = scCol(cur.fish);
-  document.getElementById('valTotal').textContent = '%' + cur.total;
-  document.getElementById('valTotal').style.color = tColor;
-  document.getElementById('lblTotalState').textContent = cur.verdict;
-  document.getElementById('lblTotalState').style.color = tColor;
-  document.getElementById('barTotal').style.width = cur.total + '%';
-  document.getElementById('barTotal').style.background = tColor;
-
-  document.getElementById('valCast').textContent = '%' + cur.cast;
-  document.getElementById('valCast').style.color = cColor;
-  document.getElementById('lblCastState').textContent = castWordTR(cur.cast);
-  document.getElementById('lblCastState').style.color = cColor;
-  document.getElementById('barCast').style.width = cur.cast + '%';
-  document.getElementById('barCast').style.background = cColor;
-
-  document.getElementById('valFish').textContent = '%' + cur.fish;
-  document.getElementById('valFish').style.color = fColor;
-  document.getElementById('lblFishState').textContent = fishWordTR(cur.fish);
-  document.getElementById('lblFishState').style.color = fColor;
-  document.getElementById('barFish').style.width = cur.fish + '%';
-  document.getElementById('barFish').style.background = fColor;
-
-  renderDrawer(cur);
-
-  var isDik = curSpot.shoreType === 'dik_rihtim';
-  document.getElementById('shoreTypePill').textContent = (isDik ? 'Dik Rıhtım' : 'Kayalık Sahil') + ' • ' + cur.recG;
-  document.getElementById('zSub-0').textContent = (cur.lp.isNight && curSpot.dockLight >= 0.75) ? 'Işık-Gölge Dibi' : 'Duvar Dibi';
-  document.getElementById('zSub-1').textContent = cur.lp.isDay ? (isDik ? 'Dip & Anafor' : 'Taş Önü') : (cur.lp.isTwi ? 'Orta Su' : 'Işık Sınırı');
-  document.getElementById('zSub-2').textContent = isDik ? 'Akıntı Sınırı' : 'Taş-Kum Sınırı';
-
-  for (var z = 0; z < 3; z++) {
-    var on = z === cur.actZone;
-    document.getElementById('zCard-' + z).className = 'z-card' + (on ? ' on' : '');
-    var zt = document.getElementById('zTag-' + z);
-    zt.textContent = on ? '● BURAYA AT' : (z === curSpot.drop.zoneIdx ? '★ Dip Eşiği' : 'Yedek');
-    zt.style.color = on ? 'var(--grn)' : (z === curSpot.drop.zoneIdx ? 'var(--amb)' : 'var(--muted)');
-  }
-
-  document.getElementById('dropTitle').textContent = '🪨 Dip Yapısı: ' + curSpot.drop.ambush + ' (' + curSpot.drop.dist + ')';
-  document.getElementById('dropSnag').textContent = 'Takılma: ' + curSpot.drop.snag;
-  document.getElementById('dropNote').textContent = curSpot.drop.note;
-
-  document.getElementById('coastSvgWrap').innerHTML = buildCoastSVG(cur.actZone, isDik, cur.lp, curSpot.dockLight, curSpot.drop);
-  document.getElementById('zoneAdvice').textContent = cur.tactic;
-}
-
-function buildCoastSVG(zone, isDik, lp, dockLight, drop) {
-  var fx = [110, 192, 286][zone] || 192;
-  var fy = lp.isDay ? (isDik ? 83 : 87) : (lp.isTwi ? 66 : (zone === 0 ? 56 : 64));
-  var dropX = [106, 184, 274][drop ? drop.zoneIdx : 1] || 184;
-  var dropY = isDik ? 98 : ([66, 86, 98][drop ? drop.zoneIdx : 1] || 86);
-  var sky = '#05080f', wCol = 'rgba(14,165,233,0.16)', decor = '', lamp = '', lbl = '';
-
-  if (lp.phase === 'gunduz_parlak') {
-    sky = '#0a1c30'; wCol = 'rgba(56,189,248,0.22)';
-    decor = '<circle cx="320" cy="18" r="8.5" fill="#fde047"/><circle cx="320" cy="18" r="13" fill="rgba(253,224,71,0.22)"/>';
-    lamp = '<line x1="64" y1="34" x2="64" y2="15" stroke="#64748b" stroke-width="2"/><line x1="64" y1="15" x2="73" y2="15" stroke="#64748b" stroke-width="2"/>';
-    lbl = '<text x="342" y="49" fill="#bae6fd" font-size="8.6" font-weight="800" text-anchor="end">Gündüz: Dip Hattı</text>';
-  } else if (lp.phase === 'gunduz_kapali') {
-    sky = '#0c1724'; wCol = 'rgba(56,189,248,0.18)';
-    decor = '<g fill="#94a3b8" opacity="0.8"><circle cx="308" cy="19" r="6"/><circle cx="317" cy="17" r="7"/><circle cx="325" cy="19" r="5.5"/></g>';
-    lamp = '<line x1="64" y1="34" x2="64" y2="15" stroke="#64748b" stroke-width="2"/><line x1="64" y1="15" x2="73" y2="15" stroke="#64748b" stroke-width="2"/>';
-    lbl = '<text x="342" y="49" fill="#bae6fd" font-size="8.6" font-weight="800" text-anchor="end">' + (isDik ? 'Gündüz: Dip Cebi' : 'Gündüz: Taş Bitimi') + '</text>';
-  } else if (lp.isTwi) {
-    sky = '#141224'; wCol = 'rgba(245,158,11,0.14)';
-    decor = '<rect x="72" y="24" width="278" height="14" fill="rgba(245,158,11,0.2)"/><circle cx="318" cy="33" r="9" fill="rgba(251,146,60,0.7)"/>';
-    lamp = '<line x1="64" y1="34" x2="64" y2="15" stroke="#64748b" stroke-width="2"/><line x1="64" y1="15" x2="73" y2="15" stroke="#64748b" stroke-width="2"/>';
-    lbl = '<text x="342" y="49" fill="#fde68a" font-size="8.6" font-weight="800" text-anchor="end">' + lp.shortLbl + ': Orta Su</text>';
-  } else {
-    sky = '#030508';
-    decor = '<circle cx="322" cy="17" r="5.8" fill="#e2e8f0"/><circle cx="325" cy="15" r="5.2" fill="#030508"/>';
-    if (dockLight >= 0.68) {
-      lamp = '<polygon points="73,15 74,104 166,104 118,38" fill="rgba(253,224,71,0.16)"/><line x1="64" y1="34" x2="64" y2="15" stroke="#94a3b8" stroke-width="2"/><line x1="64" y1="15" x2="74" y2="15" stroke="#94a3b8" stroke-width="2"/><circle cx="74" cy="15" r="3" fill="#fde047"/>';
-      lbl = '<text x="150" y="50" fill="#fde047" font-size="8.4" font-weight="800">Işık Sınırı</text>';
-    } else {
-      lbl = '<text x="342" y="49" fill="#93c5fd" font-size="8.5" font-weight="800" text-anchor="end">Gece: Fosforlu Yem</text>';
+  if (map[0]) {
+    var m24 = map[0].maxTotal;
+    for (var j = 0; j < Math.min(24, hoursEval.length); j++) {
+      if (hoursEval[j].total > m24) m24 = hoursEval[j].total;
     }
-  }
-  var bed = isDik
-    ? 'M10,34 L72,34 L72,88 L142,96 L216,103 L350,106 L350,114 L10,114 Z'
-    : 'M10,34 L72,34 L145,62 L245,86 L282,102 L350,107 L350,114 L10,114 Z';
-  var dropTag = '<line x1="' + dropX + '" y1="38" x2="' + dropX + '" y2="' + dropY + '" stroke="rgba(245,158,11,0.65)" stroke-width="1.4" stroke-dasharray="3 2"/>' +
-    '<circle cx="' + dropX + '" cy="' + dropY + '" r="3.6" fill="#f59e0b" stroke="#000" stroke-width="1"/>' +
-    '<text x="' + (dropX + 5) + '" y="' + (dropY - 3) + '" fill="#fbbf24" font-size="8.2" font-weight="900">EŞİK ' + (drop ? drop.dist : '') + '</text>';
-
-  return '<svg width="360" height="114" viewBox="0 0 360 114" style="width:100%;height:114px;border-radius:11px;background:' + sky + ';border:1px solid #222a36;">' +
-    decor + '<rect x="72" y="38" width="278" height="72" fill="' + wCol + '"/>' + lamp +
-    '<line x1="72" y1="38" x2="350" y2="38" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 3"/>' +
-    '<line x1="142" y1="38" x2="142" y2="106" stroke="rgba(148,163,184,0.18)" stroke-dasharray="3 3"/>' +
-    '<line x1="236" y1="38" x2="236" y2="106" stroke="rgba(148,163,184,0.18)" stroke-dasharray="3 3"/>' +
-    '<path d="' + bed + '" fill="#161d27" stroke="#3b4758" stroke-width="1.5"/>' + lbl + dropTag +
-    '<path d="M68,26 Q' + Math.round((68 + fx) / 2) + ',38 ' + fx + ',' + fy + '" fill="none" stroke="#38bdf8" stroke-width="1.9" stroke-dasharray="4 3"/>' +
-    '<circle cx="' + fx + '" cy="' + fy + '" r="12" fill="rgba(16,185,129,0.26)" stroke="#10b981" stroke-width="1.5"/><circle cx="' + fx + '" cy="' + fy + '" r="3.8" fill="#34d399"/>' +
-    '<text x="12" y="28" fill="#cbd5e1" font-size="9" font-weight="800">KIYI</text>' +
-    '<text x="86" y="29" fill="#bae6fd" font-size="9" font-weight="800">0–3 m</text><text x="172" y="29" fill="#bae6fd" font-size="9" font-weight="800">3–8 m</text><text x="268" y="29" fill="#bae6fd" font-size="9" font-weight="800">8–15 m</text></svg>';
-}
-
-function toggleDrawer(k) { openDrawerKey = (openDrawerKey === k) ? null : k; renderDrawer(hoursEval[selIdx] || hoursEval[0]); }
-function renderDrawer(cur) {
-  ['total', 'cast', 'fish'].forEach(function(k) {
-    var el = document.getElementById('scBox-' + k);
-    if (el) el.className = 'sc-box' + (openDrawerKey === k ? ' open' : '');
-  });
-  var dr = document.getElementById('scoreDrawer');
-  if (!openDrawerKey) { dr.className = 'drawer'; dr.innerHTML = ''; return; }
-  var ttl = openDrawerKey === 'total' ? ('Genel Aji Skoru Neden %' + cur.total + '?') : (openDrawerKey === 'cast' ? ('Atış Rahatlığı Neden %' + cur.cast + '?') : ('Balık İştahı Neden %' + cur.fish + '?'));
-  var rows = openDrawerKey === 'total' ? cur.tRows : (openDrawerKey === 'cast' ? cur.cRows : cur.fRows);
-  dr.innerHTML = '<div class="dr-hd"><span>' + ttl + '</span><button type="button" onclick="toggleDrawer(null)" style="font-size:16px;font-weight:900;">×</button></div>' +
-    rows.map(function(r) { return '<div class="dr-row"><div class="dr-top"><span>' + r.t + '</span><span class="' + r.c + '">' + r.s + '</span></div><div style="color:var(--txt2);line-height:1.38;">' + r.d + '</div></div>'; }).join('');
-  dr.className = 'drawer open';
-}
-
-function renderPodium(cur) {
-  document.getElementById('podiumTimeLbl').textContent = cur.dayLbl + ' • ' + cur.hhmm;
-  var top3 = SPOTS.map(function(s) { return { sp: s, ev: scoreSpotHour(getTl(s), selIdx, s) }; })
-    .sort(function(a, b) { return b.ev.total - a.ev.total || b.ev.fish - a.ev.fish || b.ev.cast - a.ev.cast; }).slice(0, 3);
-  document.getElementById('podiumBox').innerHTML = top3.map(function(it, i) {
-    var fav = favIds.indexOf(it.sp.id) !== -1;
-    return '<div class="pod-row ' + (it.sp.id === curSpot.id ? 'sel' : '') + '">' +
-      '<button type="button" class="pod-hit" onclick="selectSpot(\'' + it.sp.id + '\')">' +
-        '<span class="rk rk-' + (i + 1) + '">' + (i + 1) + '</span>' +
-        '<div style="flex:1;min-width:0;"><div class="pod-nm">' + it.sp.name + '</div>' +
-          '<div class="pod-why">' + it.ev.podWhy + '</div>' +
-          '<div class="pod-tags num"><span>Atış: ' + castWordTR(it.ev.cast) + ' (%' + it.ev.cast + ')</span><span>•</span><span>Balık: ' + fishWordTR(it.ev.fish) + ' (%' + it.ev.fish + ')</span></div></div>' +
-        '<div class="num" style="text-align:right;flex-shrink:0;"><div style="font-size:18px;font-weight:900;color:' + scCol(it.ev.total) + ';">%' + it.ev.total + '</div><span class="bdg ' + it.ev.vCls + '">' + it.ev.verdict + '</span></div>' +
-      '</button><button type="button" class="fav-b ' + (fav ? 'on' : '') + '" onclick="toggleFav(\'' + it.sp.id + '\')">' + (fav ? '★' : '☆') + '</button></div>';
-  }).join('');
-}
-
-function renderSpotsList() {
-  document.getElementById('segFav').textContent = '★ Favorilerim (' + favIds.length + ')';
-  document.getElementById('segFav').className = 'seg-b' + (spotsMode === 'fav' ? ' on' : '');
-  document.getElementById('segAll').textContent = 'Tüm Meralar (' + SPOTS.length + ')';
-  document.getElementById('segAll').className = 'seg-b' + (spotsMode === 'all' ? ' on' : '');
-  var q = (document.getElementById('spotSearch').value || '').trim().toLowerCase();
-  var list = SPOTS.filter(function(s) {
-    if (q) return (s.name + ' ' + s.reg + ' ' + s.kw + ' ' + s.drop.ambush).toLowerCase().indexOf(q) !== -1;
-    return spotsMode === 'fav' ? favIds.indexOf(s.id) !== -1 : true;
-  });
-  document.getElementById('spotsList').innerHTML = list.length ? list.map(function(s) {
-    var ev = scoreSpotHour(getTl(s), selIdx, s), fav = favIds.indexOf(s.id) !== -1;
-    return '<div class="sp-row ' + (s.id === curSpot.id ? 'sel' : '') + '">' +
-      '<button type="button" style="flex:1;min-width:0;text-align:left;" onclick="selectSpot(\'' + s.id + '\')">' +
-        '<div style="font-size:12.3px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + s.name + '</div>' +
-        '<div class="num" style="font-size:10.2px;color:var(--muted);font-weight:700;margin-top:2px;">' + s.reg + ' • ' + ev.wKmh + ' km/s ' + ev.sh.shortTag + ' • Akıntı ' + ev.curInfo.lbl + '</div></button>' +
-      '<span class="bdg num ' + ev.vCls + '" onclick="selectSpot(\'' + s.id + '\')">%' + ev.total + '</span>' +
-      '<button type="button" class="fav-b ' + (fav ? 'on' : '') + '" onclick="toggleFav(\'' + s.id + '\')">' + (fav ? '★' : '☆') + '</button></div>';
-  }).join('') : '<div style="padding:10px;font-size:11.5px;color:var(--muted);text-align:center;">Eşleşen mera bulunamadı.</div>';
-}
-
-function renderMapUI(cur) {
-  document.getElementById('hudWind').textContent = cur.wKmh + ' km/s ' + cur.wName;
-  var hs = document.getElementById('hudScore'); hs.textContent = '🐟 %' + cur.total;
-  hs.style.color = cur.total >= 68 ? '#34d399' : (cur.total >= 45 ? '#fbbf24' : '#f87171');
-  document.getElementById('hudSpot').textContent = curSpot.name;
-  document.getElementById('hudMeta').textContent = '⚡ Darbe ' + cur.gKmh + ' km/s • Dip Eşiği ' + curSpot.drop.dist;
-  document.getElementById('hudCmems').textContent = '🌊 Akıntı: ' + cur.curInfo.full + ' • Deniz ' + cur.sstRound + '°C';
-
-  var ha = document.getElementById('hudAngle'); ha.textContent = cur.sh.badge;
-  ha.style.color = cur.sh.off ? '#34d399' : (cur.sh.on && cur.windMs >= 3.5 ? '#f87171' : '#fbbf24');
-
-  var daySlice = getSelectedDaySlice();
-  var localPos = 0;
-  for (var i = 0; i < daySlice.length; i++) { if (daySlice[i].idx === cur.idx) { localPos = i; break; } }
-  var rng = document.getElementById('mapRange');
-  rng.max = Math.max(0, daySlice.length - 1);
-  rng.value = localPos;
-  document.getElementById('mapTimeTxt').textContent = cur.hhmm;
-  document.getElementById('wxTimeTag').textContent = cur.dayLbl + ' • ' + cur.hhmm;
-
-  var gb = document.getElementById('gustBanner'), gbd = document.getElementById('gustBadge');
-  document.getElementById('gustVal').textContent = 'Normal ' + cur.wKmh + ' → Ani Darbe ' + cur.gKmh + ' km/s';
-  document.getElementById('gustJump').textContent = '+' + cur.gJumpKmh + ' km/s artış';
-  if (cur.gustMs >= 7.8 || cur.gJump >= 3.2) {
-    gb.className = 'gust-box crit'; gbd.className = 'bdg b-lo'; gbd.textContent = 'SERT DARBELİ';
-    document.getElementById('gustDesc').textContent = 'Ara sıra ' + cur.gKmh + ' km/s sert rüzgar darbeleri vuruyor! İnce LRF ipi şişeceği için kamış ucunu suya yakın tutun.';
-  } else if (cur.gustMs >= 5.6 || cur.gJump >= 2.2) {
-    gb.className = 'gust-box warn'; gbd.className = 'bdg b-md'; gbd.textContent = 'DARBELİ';
-    document.getElementById('gustDesc').textContent = 'Zaman zaman +' + cur.gJumpKmh + ' km/s ani esintiler var; yem suya düşünce ipin boşluğunu hemen alın.';
-  } else {
-    gb.className = 'gust-box'; gbd.className = 'bdg b-hi'; gbd.textContent = 'DENGELİ';
-    document.getElementById('gustDesc').textContent = 'Ani rüzgar sıçraması düşük; hafif kurşunla en küçük istavrit vuruşunu bile rahatça hissedersiniz.';
-  }
-
-  var wBdg = document.getElementById('wxWindBdg');
-  wBdg.textContent = windLevelTR(cur.windMs);
-  wBdg.className = 'bdg ' + (cur.wKmh <= 14 ? 'b-hi' : (cur.wKmh <= 22 ? 'b-md' : 'b-lo'));
-  document.getElementById('wxWindVal').textContent = cur.wKmh + ' km/s ' + cur.wName;
-  document.getElementById('wxWindSub').textContent = cur.sh.tag;
-
-  var tBdg = document.getElementById('wxTempBdg');
-  tBdg.textContent = seaTempWord(cur.sst);
-  tBdg.className = 'bdg ' + ((cur.sst >= 12.5 && cur.sst <= 21) ? 'b-hi' : 'b-md');
-  document.getElementById('wxTempVal').textContent = 'Deniz ' + cur.sstRound + '°C';
-  document.getElementById('wxTempSub').textContent = 'Hava Sıcaklığı: ' + Math.round(cur.temp) + '°C';
-
-  var cBdg = document.getElementById('wxCurBdg');
-  cBdg.className = 'bdg ' + cur.curInfo.cls;
-  cBdg.textContent = cur.curInfo.lbl;
-  document.getElementById('wxCurVal').textContent = cur.curInfo.full;
-  document.getElementById('wxCurSub').textContent = cur.curInfo.speedTxt;
-
-  var sBdg = document.getElementById('wxSalBdg');
-  sBdg.className = 'bdg ' + cur.waterInfo.cls;
-  sBdg.textContent = cur.orkozAlert ? 'Orkoz' : 'Berraklık';
-  document.getElementById('wxSalVal').textContent = cur.waterInfo.lbl;
-  document.getElementById('wxSalSub').textContent = cur.waterInfo.sub;
-
-  document.getElementById('wxMoonBdg').textContent = '%' + cur.moon.illum + ' Işık';
-  document.getElementById('wxMoonVal').textContent = cur.moon.icon + ' ' + cur.moon.name;
-  document.getElementById('wxMoonSub').textContent = cur.moon.tip;
-
-  var pBdg = document.getElementById('wxPressBdg');
-  pBdg.className = 'bdg ' + ((cur.hPa >= 1011 && cur.hPa <= 1020) ? 'b-hi' : 'b-md');
-  pBdg.textContent = cur.rain >= 0.3 ? 'Yağışlı' : 'Kuru';
-  document.getElementById('wxPressVal').textContent = cur.hPa + ' hPa';
-  document.getElementById('wxPressSub').textContent = cur.pTrTxt + ' • ' + (cur.rain >= 0.1 ? (cur.rain.toFixed(1) + ' mm yağış') : 'Yağış yok');
-
-  if (activeTab === 'map') updateMapTiles();
-}
-
-function setHourlyMode(m) {
-  hourlyMode = m;
-  document.getElementById('btnHrTable').className = 'mini-btn' + (m === 'table' ? ' pri' : '');
-  document.getElementById('btnHrList').className = 'mini-btn' + (m === 'list' ? ' pri' : '');
-  document.getElementById('hourlyMatrixWrap').style.display = m === 'table' ? 'block' : 'none';
-  document.getElementById('hourlyList').style.display = m === 'list' ? 'flex' : 'none';
-  renderHourlyTab();
-}
-
-function renderHourlyTab() {
-  var daySlice = getSelectedDaySlice();
-  if (hourlyMode === 'table') {
-    var hdr = '<tr><th class="sticky-col">Saat</th>' + daySlice.map(function(h) {
-      return '<th class="mx-hd-cell' + (h.idx === selIdx ? ' sel' : '') + '" onclick="selectHour(' + h.idx + ')">' + h.hhmm + '</th>';
-    }).join('') + '</tr>';
-
-    function cellCls(v) { return v >= 68 ? 'c-grn' : (v >= 45 ? 'c-amb' : 'c-red'); }
-    function windCls(k) { return k <= 14 ? 'c-grn' : (k <= 22 ? 'c-amb' : 'c-red'); }
-
-    var rScore = '<tr><td class="sticky-col">Genel Skor</td>' + daySlice.map(function(h) {
-      return '<td class="' + cellCls(h.total) + '" onclick="selectHour(' + h.idx + ')">%' + h.total + '</td>';
-    }).join('') + '</tr>';
-
-    var rFish = '<tr><td class="sticky-col">Balık İştahı</td>' + daySlice.map(function(h) {
-      return '<td class="' + cellCls(h.fish) + '" onclick="selectHour(' + h.idx + ')">%' + h.fish + '</td>';
-    }).join('') + '</tr>';
-
-    var rWind = '<tr><td class="sticky-col">Rüzgar (km/s)</td>' + daySlice.map(function(h) {
-      return '<td class="' + windCls(h.wKmh) + '" onclick="selectHour(' + h.idx + ')">' + h.wKmh + '</td>';
-    }).join('') + '</tr>';
-
-    var rGust = '<tr><td class="sticky-col">Darbe (km/s)</td>' + daySlice.map(function(h) {
-      return '<td class="' + windCls(h.gKmh) + '" onclick="selectHour(' + h.idx + ')">' + h.gKmh + '</td>';
-    }).join('') + '</tr>';
-
-    var rDir = '<tr><td class="sticky-col">Rüzgar Yön</td>' + daySlice.map(function(h) {
-      var ac = h.sh.off ? 'var(--grn)' : (h.sh.on && h.windMs >= 3.5 ? 'var(--red)' : 'var(--amb)');
-      return '<td><span style="display:inline-block;color:' + ac + ';font-weight:900;transform:rotate(' + Math.round(h.sh.flowTo) + 'deg);">↑</span> <span style="font-size:9.5px;color:var(--muted);">' + h.sh.shortTag + '</span></td>';
-    }).join('') + '</tr>';
-
-    var rCur = '<tr><td class="sticky-col">Akıntı</td>' + daySlice.map(function(h) {
-      var cc = h.curInfo.cls === 'b-hi' ? 'c-grn' : (h.curInfo.cls === 'b-md' ? 'c-amb' : 'c-red');
-      return '<td class="' + cc + '">' + h.curInfo.lbl + '</td>';
-    }).join('') + '</tr>';
-
-    var rSea = '<tr><td class="sticky-col">Deniz / Hava</td>' + daySlice.map(function(h) {
-      return '<td>' + h.sstRound + '° / ' + Math.round(h.temp) + '°</td>';
-    }).join('') + '</tr>';
-
-    var rGr = '<tr><td class="sticky-col">Kurşun (g)</td>' + daySlice.map(function(h) {
-      return '<td style="color:var(--cyan);font-weight:800;">' + h.recG.replace(' g', '') + '</td>';
-    }).join('') + '</tr>';
-
-    document.getElementById('hourlyMatrixWrap').innerHTML = '<table class="mx-tbl"><thead>' + hdr + '</thead><tbody>' +
-      rScore + rFish + rWind + rGust + rDir + rCur + rSea + rGr + '</tbody></table>';
-  } else {
-    document.getElementById('hourlyList').innerHTML = daySlice.map(function(h) {
-      var open = openHrIdx === h.idx, ac = h.sh.off ? 'var(--grn)' : (h.sh.on && h.windMs >= 3.5 ? 'var(--red)' : 'var(--amb)');
-      var exp = !open ? '' : '<div class="hr-exp num">' +
-        '<div class="tip-box" style="margin:0 0 8px;">' + h.tactic + '</div>' +
-        '<div class="grid-2">' +
-          '<div class="wx-box"><div class="wx-l">Rüzgar &amp; Darbe</div><div class="wx-v" style="font-size:13px;">' + h.wKmh + ' km/s • ⚡' + h.gKmh + ' km/s</div><div class="wx-s">' + h.wName + ' (' + h.sh.shortTag + ')</div></div>' +
-          '<div class="wx-box cmems-box"><div class="wx-l" style="color:var(--teal);">Akıntı &amp; Berraklık</div><div class="wx-v" style="font-size:13px;">' + h.curInfo.full + '</div><div class="wx-s">' + h.waterInfo.lbl + '</div></div>' +
-          '<div class="wx-box"><div class="wx-l">Deniz &amp; Hava</div><div class="wx-v" style="font-size:13px;">Deniz ' + h.sstRound + '°C • Hava ' + Math.round(h.temp) + '°C</div><div class="wx-s">Atış %' + h.cast + ' • Balık %' + h.fish + '</div></div>' +
-          '<div class="wx-box"><div class="wx-l">Atış Mesafesi &amp; Yem</div><div class="wx-v" style="font-size:13px;color:var(--grn);">' + h.zName + '</div><div class="wx-s">' + h.recG + ' • ' + h.silColor + '</div></div>' +
-        '</div></div>';
-      return '<div class="hr-item ' + (open ? 'open' : '') + '"><button type="button" class="hr-row num" onclick="toggleHourRow(' + h.idx + ')">' +
-        '<div><strong style="font-size:12.4px;">' + h.hhmm + '</strong>' + (h.idx === 0 ? '<span style="display:block;font-size:8.5px;font-weight:900;color:var(--cyan);">ŞU AN</span>' : '') + '</div>' +
-        '<div style="font-size:13.5px;text-align:center;">' + wxIcon(h) + '</div>' +
-        '<div style="min-width:0;"><div style="font-size:11.2px;font-weight:800;"><span style="display:inline-block;color:' + ac + ';transform:rotate(' + Math.round(h.sh.flowTo) + 'deg);margin-right:3px;">↑</span>' + h.wKmh + ' km/s <span style="color:' + ac + ';font-size:10px;">' + h.sh.shortTag + '</span></div><div style="font-size:9.9px;color:var(--muted);font-weight:700;">' + h.wName + ' • Akıntı ' + h.curInfo.lbl + '</div></div>' +
-        '<div><div class="mb-tr"><div style="height:100%;width:' + h.cast + '%;background:var(--cyan);"></div></div><div class="mb-tr"><div style="height:100%;width:' + h.fish + '%;background:var(--amb);"></div></div></div>' +
-        '<span class="bdg ' + h.vCls + '">%' + h.total + '</span><span style="font-size:11px;color:var(--muted);">' + (open ? '▴' : '▾') + '</span></button>' + exp + '</div>';
-    }).join('');
-  }
-}
-function toggleHourRow(i) { openHrIdx = (openHrIdx === i) ? null : i; selIdx = i; renderAll(); }
-
-function renderTackle(cur) {
-  document.getElementById('tkHeaderTag').textContent = curSpot.name.split(' - ')[0] + ' • ' + cur.hhmm;
-  document.getElementById('tkWallG').textContent = cur.wallG;
-  document.getElementById('tkOpenG').textContent = cur.openG;
-  document.getElementById('tkLightBadge').textContent = cur.lp.shortLbl;
-  document.getElementById('tkSilColor').textContent = cur.silColor;
-  document.getElementById('tkSilSize').textContent = cur.actZone === 0 ? '3.5 – 4.2 cm İnce Düz Kuyruk (Pin-Tail) Silikon' : '4.0 – 5.0 cm İnce Kuyruk İstavrit Silikonu';
-  document.getElementById('tkLine').textContent = (cur.windMs >= 4.5 || (cur.effCur !== null && cur.effCur >= 0.65)) ? 'Ester #0.3 – #0.35 veya PE 0.2 İnce İp' : 'PE 0.2 – 0.3 İp veya Ester #0.25 – #0.3';
-  document.getElementById('tkLeader').textContent = (cur.lp.phase === 'gunduz_parlak' || (cur.cm && cur.cm.chl !== null && cur.cm.chl < 0.6)) ? '0.10 – 0.12 mm İnce Görünmez Florokarbon (70 cm)' : '0.10 – 0.14 mm Florokarbon Ön Misina (60–90 cm)';
-  document.getElementById('tkSpotTip').textContent = cur.tactic;
-  document.getElementById('tkSumTime').textContent = cur.dayLbl + ' • ' + cur.hhmm;
-
-  var arr = [
-    ['🌊 Akıntı Durumu', cur.curInfo.full, cur.curInfo.speedTxt],
-    ['💧 Su Berraklığı', cur.waterInfo.lbl, cur.waterInfo.sub],
-    ['🪨 Dip Basamağı (Eşik)', curSpot.drop.dist, curSpot.drop.ambush + ' • Takılma: ' + curSpot.drop.snag],
-    ['💨 Rüzgar & Yön', cur.wKmh + ' km/s ' + cur.wName, windLevelTR(cur.windMs) + ' • ' + cur.sh.shortTag],
-    ['⚡ Ani Rüzgar Darbesi', cur.gKmh + ' km/s', 'Normalden +' + cur.gJumpKmh + ' km/s fazla'],
-    ['🌡 Deniz & Hava', 'Deniz ' + cur.sstRound + '°C (' + seaTempWord(cur.sst) + ')', 'Hava sıcaklığı: ' + Math.round(cur.temp) + '°C'],
-    ['🌙 Ay Evresi', cur.moon.icon + ' ' + cur.moon.name, cur.moon.tip],
-    ['🧭 Basınç & Yağış', cur.hPa + ' hPa (' + cur.pTrTxt + ')', cur.rain >= 0.1 ? (cur.rain.toFixed(1) + ' mm yağış') : 'Yağış yok']
-  ];
-  document.getElementById('tkSummaryGrid').innerHTML = arr.map(function(x, idx) {
-    return '<div class="wx-box' + (idx < 2 ? ' cmems-box' : '') + '"><div class="wx-l">' + x[0] + '</div><div class="wx-v" style="font-size:13.2px;">' + x[1] + '</div><div class="wx-s">' + x[2] + '</div></div>';
-  }).join('');
-}
-
-/* ============================================================================
-   7. INTERACTIVE COASTAL MAP WITH SCORE BALLOONS
-   ============================================================================ */
-function lon2x(lon, z) { return ((lon + 180) / 360) * 256 * Math.pow(2, z); }
-function lat2y(lat, z) { var s = clamp(Math.sin((lat * Math.PI) / 180), -0.9999, 0.9999); return (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * 256 * Math.pow(2, z); }
-function x2lon(x, z) { return (x / (256 * Math.pow(2, z))) * 360 - 180; }
-function y2lat(y, z) { var n = Math.PI - (2 * Math.PI * y) / (256 * Math.pow(2, z)); return (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n))); }
-
-function focusCoast() {
-  var rad = (curSpot.seaFacingDeg * Math.PI) / 180;
-  mapState.lat = curSpot.lat + (70 * Math.cos(rad)) / 111320;
-  mapState.lon = curSpot.lon + (70 * Math.sin(rad)) / (111320 * Math.cos((curSpot.lat * Math.PI) / 180));
-  mapState.zoom = 15; updateMapTiles();
-}
-function showAllCoasts() { mapState.lat = 41.03; mapState.lon = 29.02; mapState.zoom = 11; updateMapTiles(); }
-function zoomMap(d) { mapState.zoom = clamp(mapState.zoom + d, 11, 17); updateMapTiles(); }
-function toggleMapLayer() { mapState.layer = mapState.layer === 'sat' ? 'osm' : 'sat'; document.getElementById('btnLayer').textContent = mapState.layer === 'sat' ? '🛰 Uydu' : '🗺 Harita'; document.getElementById('tileBox').innerHTML = ''; mapState.tiles = {}; updateMapTiles(); }
-function toggleMapRings() { mapState.rings = !mapState.rings; document.getElementById('btnRings').className = 'm-btn' + (mapState.rings ? ' on' : ''); }
-
-function updateMapTiles() {
-  var box = document.getElementById('tileBox'), wrap = document.getElementById('mapWrap');
-  if (!box || !wrap) return;
-  var w = wrap.clientWidth || 360, h = wrap.clientHeight || 350, z = mapState.zoom, maxT = Math.pow(2, z);
-  var cx = lon2x(mapState.lon, z), cy = lat2y(mapState.lat, z), L = cx - w / 2, T = cy - h / 2;
-  var x0 = Math.floor(L / 256), x1 = Math.floor((cx + w / 2) / 256), y0 = Math.max(0, Math.floor(T / 256)), y1 = Math.min(maxT - 1, Math.floor((cy + h / 2) / 256));
-  var keep = {};
-  for (var tx = x0; tx <= x1; tx++) {
-    var wx = ((tx % maxT) + maxT) % maxT;
-    for (var ty = y0; ty <= y1; ty++) {
-      var k = mapState.layer + '_' + z + '_' + wx + '_' + ty; keep[k] = true;
-      var img = mapState.tiles[k];
-      if (!img) {
-        img = document.createElement('img'); img.className = 'm-tile'; img.alt = '';
-        img.onerror = function() { this.style.display = 'none'; };
-        img.src = mapState.layer === 'sat'
-          ? ('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/' + z + '/' + ty + '/' + wx)
-          : ('https://tile.openstreetmap.org/' + z + '/' + wx + '/' + ty + '.png');
-        mapState.tiles[k] = img; box.appendChild(img);
-      }
-      img.style.left = Math.round(tx * 256 - L) + 'px'; img.style.top = Math.round(ty * 256 - T) + 'px';
-    }
-  }
-  Object.keys(mapState.tiles).forEach(function(k) { if (!keep[k]) { try { mapState.tiles[k].remove(); } catch (e) {} delete mapState.tiles[k]; } });
-}
-
-function drawRoundPill(ctx, x, y, w, h, r, fill, stroke, lw) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-  ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-  ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-  ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
-  ctx.fillStyle = fill; ctx.fill();
-  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.5; ctx.stroke(); }
-}
-
-function drawMapFrame() {
-  if (activeTab === 'map') {
-    var cv = document.getElementById('mapCanvas'), wrap = document.getElementById('mapWrap');
-    if (cv && wrap) {
-      var w = wrap.clientWidth || 360, h = wrap.clientHeight || 350, dpr = window.devicePixelRatio || 1;
-      if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
-      var ctx = cv.getContext('2d'); ctx.save(); ctx.scale(dpr, dpr); ctx.clearRect(0, 0, w, h);
-
-      var cur = hoursEval[selIdx] || hoursEval[0], z = mapState.zoom;
-      var cx = lon2x(mapState.lon, z), cy = lat2y(mapState.lat, z);
-      function proj(lat, lon) { return [lon2x(lon, z) - cx + w / 2, lat2y(lat, z) - cy + h / 2]; }
-
-      var rad = ((cur.sh.flowTo - 90) * Math.PI) / 180, spd = 0.0022 + Math.min(12, cur.windMs) * 0.00055;
-      var dx = Math.cos(rad), dy = Math.sin(rad);
-      var wCol = cur.windMs < 4 ? 'rgba(56,189,248,0.78)' : (cur.windMs < 7 ? 'rgba(16,185,129,0.82)' : 'rgba(245,158,11,0.88)');
-      ctx.strokeStyle = wCol; ctx.lineWidth = 1.8;
-      for (var i = 0; i < streaks.length; i++) {
-        var st = streaks[i]; st.x = (st.x + dx * spd * st.s + 1) % 1; st.y = (st.y + dy * spd * st.s + 1) % 1;
-        var px = st.x * w, py = st.y * h, ex = px + dx * st.l, ey = py + dy * st.l;
-        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(ex, ey); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex - dx * 4 - dy * 2.4, ey - dy * 4 + dx * 2.4);
-        ctx.lineTo(ex - dx * 4 + dy * 2.4, ey - dy * 4 - dx * 2.4); ctx.closePath(); ctx.fillStyle = wCol; ctx.fill();
-      }
-
-      for (var s = 0; s < SPOTS.length; s++) {
-        var sp = SPOTS[s], p = proj(sp.lat, sp.lon);
-        if (p[0] < -60 || p[0] > w + 60 || p[1] < -60 || p[1] > h + 60) continue;
-        var isSel = sp.id === curSpot.id;
-        var evSp = isSel ? cur : scoreSpotHour(getTl(sp), selIdx, sp);
-
-        if (isSel) {
-          var aRad = ((sp.seaFacingDeg + 90) * Math.PI) / 180, cosL = Math.cos((sp.lat * Math.PI) / 180);
-          var p1 = proj(sp.lat - (65 * Math.cos(aRad)) / 111320, sp.lon - (65 * Math.sin(aRad)) / (111320 * cosL));
-          var p2 = proj(sp.lat + (65 * Math.cos(aRad)) / 111320, sp.lon + (65 * Math.sin(aRad)) / (111320 * cosL));
-          ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p[0], p[1]); ctx.lineTo(p2[0], p2[1]);
-          ctx.strokeStyle = 'rgba(56,189,248,0.42)'; ctx.lineWidth = 11; ctx.lineCap = 'round'; ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p[0], p[1]); ctx.lineTo(p2[0], p2[1]);
-          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4; ctx.stroke();
-
-          if (mapState.rings && z >= 14) {
-            var sRad = ((sp.seaFacingDeg - 90) * Math.PI) / 180;
-            [26, 52, 82].forEach(function(radPx, ri) {
-              ctx.beginPath(); ctx.arc(p[0], p[1], radPx, sRad - 1.15, sRad + 1.15);
-              ctx.setLineDash(ri === sp.drop.zoneIdx ? [6, 4] : []);
-              ctx.strokeStyle = ri === sp.drop.zoneIdx ? '#f59e0b' : (ri === cur.actZone ? '#10b981' : 'rgba(56,189,248,0.5)');
-              ctx.lineWidth = (ri === sp.drop.zoneIdx || ri === cur.actZone) ? 2.5 : 1.3;
-              ctx.stroke();
-              ctx.setLineDash([]);
-            });
-          }
-        }
-
-        /* Colored Score Balloon on every spot */
-        var bw = isSel ? 44 : 36, bh = isSel ? 22 : 19;
-        var bCol = scHex(evSp.total);
-        drawRoundPill(ctx, p[0] - bw / 2, p[1] - bh - 5, bw, bh, 9, bCol, isSel ? '#ffffff' : '#000000', isSel ? 2.2 : 1.3);
-        ctx.fillStyle = '#041019';
-        ctx.font = '900 ' + (isSel ? '11.5px' : '10.2px') + ' -apple-system, sans-serif';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('%' + evSp.total, p[0], p[1] - bh / 2 - 5);
-
-        ctx.beginPath(); ctx.arc(p[0], p[1], isSel ? 5 : 3.5, 0, Math.PI * 2);
-        ctx.fillStyle = isSel ? '#ffffff' : bCol; ctx.fill();
-      }
-      ctx.restore();
-    }
-  }
-  requestAnimationFrame(drawMapFrame);
-}
-
-/* ============================================================================
-   8. SHARE, PWA INSTALL & EXPORT
-   ============================================================================ */
-function getShareableUrl() {
-  try {
-    var href = window.location.href || '';
-    if (href.indexOf('http') === 0 && href.indexOf('blob:') !== 0 && href.indexOf('about:') !== 0) {
-      var u = new URL(href); u.searchParams.set('mera', curSpot.id); return u.toString();
-    }
-  } catch (e) {}
-  return '';
-}
-
-function openShareModal() {
-  var cur = hoursEval[selIdx] || hoursEval[0];
-  document.getElementById('sharePreviewTxt').textContent =
-    curSpot.name + ' (' + cur.hhmm + '): %' + cur.total + ' ' + verdictTitleTR(cur.verdict) + ' • ' +
-    cur.wKmh + ' km/s ' + cur.wName + ' • Akıntı: ' + cur.curInfo.lbl;
-  document.getElementById('shareFeedback').style.display = 'none';
-  document.getElementById('deployFeedback').style.display = 'none';
-  document.getElementById('shareModal').className = 'modal-ov open';
-}
-function closeShareModal() { document.getElementById('shareModal').className = 'modal-ov'; }
-
-function shareCurrentSpot() {
-  var cur = hoursEval[selIdx] || hoursEval[0];
-  var shareUrl = getShareableUrl();
-  var msg = '🐟 İstanbul Aji Radar — ' + curSpot.name + ' (' + cur.dayLbl + ' ' + cur.hhmm + ')\n' +
-    '• Durum: ' + verdictTitleTR(cur.verdict) + ' (%' + cur.total + ') | Atış: ' + castWordTR(cur.cast) + ' • Balık: ' + fishWordTR(cur.fish) + '\n' +
-    '• Rüzgar: ' + cur.wKmh + ' km/s ' + cur.wName + ' (' + cur.sh.shortTag + ')\n' +
-    '• Deniz & Akıntı: ' + cur.sstRound + '°C • Akıntı ' + cur.curInfo.full + ' • ' + cur.waterInfo.lbl + '\n' +
-    '• Nereye & Kaç Gram: ' + cur.zName + ' (' + cur.recG + ')';
-  if (shareUrl) msg += '\n🔗 Canlı Bak: ' + shareUrl;
-
-  var fb = document.getElementById('shareFeedback');
-  if (navigator.share) {
-    var payload = { title: 'İstanbul Aji Radar • ' + curSpot.name, text: msg };
-    if (shareUrl) payload.url = shareUrl;
-    navigator.share(payload).catch(function() {});
-  } else {
-    copyTextSafe(msg, function(ok) {
-      fb.style.display = 'block';
-      fb.textContent = ok ? '✓ Mera raporu kopyalandı, WhatsApp’a yapıştırabilirsiniz.' : 'Paylaşım metni hazır.';
-    });
-  }
-}
-
-function downloadIndexHtml() {
-  var fb = document.getElementById('deployFeedback');
-  try {
-    var blob = new Blob([CLEAN_BOOT_HTML], { type: 'text/html;charset=utf-8' });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a'); a.href = url; a.download = 'index.html';
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(function() { URL.revokeObjectURL(url); }, 3000);
-    fb.style.display = 'block';
-    fb.textContent = '✓ index.html indirildi!';
-  } catch (e) { copyFullHtmlSource(); }
-}
-
-function copyFullHtmlSource() {
-  var btn = document.getElementById('btnCopySource'), fb = document.getElementById('deployFeedback');
-  copyTextSafe(CLEAN_BOOT_HTML, function(ok) {
-    if (ok) {
-      btn.textContent = '✓ Kopyalandı!';
-      fb.style.display = 'block';
-      fb.textContent = '✓ Tüm index.html kaynak kodu kopyalandı!';
-      setTimeout(function() { btn.textContent = '📋 Tüm Kodu Kopyala'; }, 2800);
-    }
-  });
-}
-
-/* ============================================================================
-   9. USER INTERACTIONS & INITIALIZATION
-   ============================================================================ */
-function switchTab(t) {
-  activeTab = t;
-  ['today', 'map', 'hourly', 'tackle'].forEach(function(k) {
-    document.getElementById('tab-' + k).className = 'tab-pane' + (k === t ? ' active' : '');
-    document.getElementById('nav-' + k).className = 'nav-b' + (k === t ? ' on' : '');
-  });
-  if (t === 'map') setTimeout(focusCoast, 30);
-}
-
-function selectSpot(id) {
-  for (var i = 0; i < SPOTS.length; i++) { if (SPOTS[i].id === id) { curSpot = SPOTS[i]; break; } }
-  renderAll();
-  if (activeTab === 'map') focusCoast();
-  fetchSpotQuiet(curSpot);
-}
-function selectHour(idx) { selIdx = clamp(idx, 0, Math.max(0, hoursEval.length - 1)); renderAll(); }
-function selectHourInDay(localIdx) {
-  var sl = getSelectedDaySlice();
-  if (sl[localIdx]) selectHour(sl[localIdx].idx);
-}
-function selectDay(dayOff) {
-  for (var i = 0; i < hoursEval.length; i++) {
-    if (hoursEval[i].dayOff === dayOff) {
-      var target = i;
-      for (var j = i; j < hoursEval.length && hoursEval[j].dayOff === dayOff; j++) {
-        if (hoursEval[j].hr === 18) { target = j; break; }
-      }
-      selectHour(target); return;
-    }
-  }
-}
-function stepHour(d) {
-  var maxLen = Math.max(1, hoursEval.length);
-  selectHour((selIdx + d + maxLen) % maxLen);
-}
-function setSpotsMode(m) { spotsMode = m; renderSpotsList(); }
-function toggleSpotsCollapse() {
-  spotsCollapsed = !spotsCollapsed;
-  document.getElementById('spotsBody').style.display = spotsCollapsed ? 'none' : 'block';
-  document.getElementById('collapseBtn').textContent = spotsCollapsed ? 'Aç ▾' : 'Daralt ▴';
-}
-function toggleFav(id) {
-  var ix = favIds.indexOf(id);
-  if (ix === -1) favIds.push(id); else if (favIds.length > 1) favIds.splice(ix, 1);
-  sSet('aji_favs_v35', JSON.stringify(favIds));
-  renderPodium(hoursEval[selIdx] || hoursEval[0]); renderSpotsList();
-}
-function toggleTheme() {
-  var cur = document.documentElement.getAttribute('data-theme') || 'dark';
-  var nxt = cur === 'dark' ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', nxt);
-  document.getElementById('themeBtn').textContent = nxt === 'dark' ? '☀' : '☾';
-  sSet('aji_theme_v36_black', nxt);
-}
-function togglePlay() {
-  var btn = document.getElementById('playBtn');
-  if (playInt) { clearInterval(playInt); playInt = null; btn.textContent = '▶ Oynat (24s)'; return; }
-  btn.textContent = '⏸ Durdur';
-  playInt = setInterval(function() {
-    var sl = getSelectedDaySlice();
-    var pos = 0;
-    for (var i = 0; i < sl.length; i++) { if (sl[i].idx === selIdx) { pos = i; break; } }
-    selectHourInDay((pos + 1) % sl.length);
-  }, 950);
-}
-function findNearestSpot() {
-  var toast = document.getElementById('geoToast');
-  toast.style.display = 'block'; toast.textContent = '📍 Konumunuz alınıyor...';
-  if (!navigator.geolocation) { toast.textContent = '⚠️ Cihaz konum servisi kapalı.'; return; }
-  navigator.geolocation.getCurrentPosition(function(pos) {
-    var la = pos.coords.latitude, lo = pos.coords.longitude, best = SPOTS[0], minKm = 9999;
-    SPOTS.forEach(function(s) {
-      var dLa = ((s.lat - la) * Math.PI) / 180, dLo = ((s.lon - lo) * Math.PI) / 180;
-      var a = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos((la * Math.PI) / 180) * Math.cos((s.lat * Math.PI) / 180) * Math.sin(dLo / 2) * Math.sin(dLo / 2);
-      var km = 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-      if (km < minKm) { minKm = km; best = s; }
-    });
-    toast.textContent = '📍 En yakın mera: ' + best.name + ' (' + minKm.toFixed(1) + ' km)';
-    selectSpot(best.id);
-  }, function() { toast.textContent = '⚠️ Konum izni verilemedi; listeden mera seçebilirsiniz.'; }, { timeout: 7000 });
-}
-
-(function initMapDrag() {
-  var wrap = document.getElementById('mapWrap'), drag = false, sx = 0, sy = 0, moved = false;
-  if (!wrap) return;
-  function down(x, y) { drag = true; moved = false; sx = x; sy = y; }
-  function move(x, y) {
-    if (!drag) return;
-    var dx = x - sx, dy = y - sy;
-    if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
-    sx = x; sy = y;
-    mapState.lon = x2lon(lon2x(mapState.lon, mapState.zoom) - dx, mapState.zoom);
-    mapState.lat = clamp(y2lat(lat2y(mapState.lat, mapState.zoom) - dy, mapState.zoom), 40.75, 41.32);
-    updateMapTiles();
-  }
-  function up(x, y) {
-    if (!drag) return; drag = false;
-    if (!moved) {
-      var r = wrap.getBoundingClientRect(), px = x - r.left, py = y - r.top;
-      var cx = lon2x(mapState.lon, mapState.zoom), cy = lat2y(mapState.lat, mapState.zoom);
-      for (var i = 0; i < SPOTS.length; i++) {
-        var sp = SPOTS[i], spx = lon2x(sp.lon, mapState.zoom) - cx + r.width / 2, spy = lat2y(sp.lat, mapState.zoom) - cy + r.height / 2;
-        if (Math.hypot(px - spx, py - (spy - 12)) <= 22) { selectSpot(sp.id); break; }
-      }
-    }
-  }
-  wrap.addEventListener('mousedown', function(e) { down(e.clientX, e.clientY); });
-  window.addEventListener('mousemove', function(e) { move(e.clientX, e.clientY); });
-  window.addEventListener('mouseup', function(e) { up(e.clientX, e.clientY); });
-  wrap.addEventListener('touchstart', function(e) { if (e.touches[0]) down(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-  wrap.addEventListener('touchmove', function(e) { if (e.touches[0]) move(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-  wrap.addEventListener('touchend', function(e) { var t = e.changedTouches[0]; if (t) up(t.clientX, t.clientY); });
-})();
-
-(function boot() {
-  setupSingleFilePWA();
-  var savedTh = sGet('aji_theme_v36_black', 'dark');
-  document.documentElement.setAttribute('data-theme', savedTh);
-  document.getElementById('themeBtn').textContent = savedTh === 'dark' ? '☀' : '☾';
-  anchorData._base = buildBaselineTimeline();
-  renderAll();
-  focusCoast();
-  requestAnimationFrame(drawMapFrame);
-  refreshLive();
-  setInterval(refreshLive, 600000);
-})();
-</script>
-</body>
-</html>
+    map[0].maxTotal = m24;
