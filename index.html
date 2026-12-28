@@ -1076,6 +1076,9 @@ function computeHiddenMemory48(raw96, tIdx, sp) {
   }
   var brk = (pk >= 6.8 && cur.windMs <= 4.6 && cur.windMs <= pk * 0.62 && pkAge <= 20) ? (muddy ? 3 : 6) : 0;
 
+  /* Boğaz'da rüzgar sonrası sakinlik puanı yalnız poyrazdan sonra verilir, lodostan sonra değil. */
+  if (sp.strait === 1 && push < 0) brk = 0;
+
   return { fishAdj: tAdj + rAdj + pFish + brk, castAdj: pCast, gate: clamp(Math.min(tGate, rGate), 0.74, 1.0), muddy: muddy, gNudge: gNudge, north: north, iri: iri, nPkKmh: Math.round(nPk * 3.6) };
 }
 
