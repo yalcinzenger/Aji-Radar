@@ -307,6 +307,7 @@
       </div>
 
       <div id="decisionSummary" class="dec-sum">Kıyı ajing avı için uygun zaman. Rüzgar yönetilebilir, balık yakın kıyı eşiğinde aktif.</div>
+      <button type="button" id="findikliNote" class="b-hi" hidden onclick="openFindikliAlarm()" style="width:100%;text-align:left;font:inherit;font-size:12px;line-height:1.45;font-weight:800;border-radius:10px;padding:10px;margin:0 0 10px;cursor:pointer;"></button>
       <div id="iriNote" hidden style="font-size:12px;line-height:1.45;font-weight:700;border-radius:10px;padding:8px 10px;margin:0 0 10px;"></div>
       <div id="dataNote" style="font-size:11px;line-height:1.45;font-weight:600;color:var(--muted);margin:-2px 0 10px;"></div>
 
@@ -1023,6 +1024,21 @@ function buildBaselineTimeline() {
   return { base: true, nowRawIdx: nowRawIdx, raw96: raw96, hours24: raw96.slice(nowRawIdx, nowRawIdx + 24) };
 }
 
+/* Ayın verdiği ışık (0–1): aydınlık yüzey oranı × yüksekliğin sinüsü. Ay batıksa 0.
+   Boğaz için kısaltılmış ay konumu; birkaç derecelik hata payı vardır. */
+function moonLight(h) {
+  var R = Math.PI / 180, n = Date.UTC(h.y, h.m - 1, h.d, h.hr - 3) / 86400000 - 10957.5;
+  var mA = (134.963 + 13.064993 * n) * R, sA = (357.529 + 0.98560028 * n) * R, el = (297.850 + 12.190749 * n) * R;
+  var lon = (218.316 + 13.176396 * n + 6.289 * Math.sin(mA) + 1.274 * Math.sin(2 * el - mA) + 0.658 * Math.sin(2 * el)) * R;
+  var lat = 5.128 * Math.sin((93.272 + 13.229350 * n) * R) * R, ob = 23.4397 * R;
+  var sun = (280.459 + 0.98564736 * n + 1.915 * Math.sin(sA)) * R;
+  var dec = Math.asin(Math.sin(lat) * Math.cos(ob) + Math.cos(lat) * Math.sin(ob) * Math.sin(lon));
+  var ra = Math.atan2(Math.sin(lon) * Math.cos(ob) - Math.tan(lat) * Math.sin(ob), Math.cos(lon));
+  var ha = (280.16 + 360.9856235 * n + 29.02) * R - ra, phi = 41.04 * R;
+  var sinAlt = Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(ha);
+  return Math.max(0, sinAlt) * (1 - Math.cos(lat) * Math.cos(lon - sun)) / 2;
+}
+
 function computeHiddenMemory48(raw96, tIdx, sp) {
   var idx = clamp(tIdx, 0, raw96.length - 1), cur = raw96[idx];
   var s48 = Math.max(0, idx - 48), s24 = Math.max(0, idx - 24);
@@ -1068,6 +1084,9 @@ function computeHiddenMemory48(raw96, tIdx, sp) {
     if (nPk * 3.6 >= 22) iri.push('sert');
     if (nPk * 3.6 >= 14 && cur.windMs <= nPk * 0.6) iri.push('yumusadi');
   }
+  /* Fındıklı alarmı: 5, 7, 14 ve 17 Aralık 2026 iri istavrit gecelerinin ortak havası, biraz pay bırakılarak.
+     O gecelerde poyraz zirvesi 24–26 km/s, basınç 1023–1032 hPa, hava 2–6°C, ay batık ya da zayıftı. */
+  var iriFindikli = sp.id === 'findikli' && nPk * 3.6 >= 20 && cur.hPa >= 1021 && cur.temp <= 8 && moonLight(cur) <= 0.25;
 
   var pk = 0, pkAge = 99;
   for (var b = Math.max(0, idx - 36); b < Math.max(0, idx - 4); b++) {
@@ -1079,7 +1098,7 @@ function computeHiddenMemory48(raw96, tIdx, sp) {
   /* Boğaz'da rüzgar sonrası sakinlik puanı yalnız poyrazdan sonra verilir, lodostan sonra değil. */
   if (sp.strait === 1 && push < 0) brk = 0;
 
-  return { fishAdj: tAdj + rAdj + pFish + brk, castAdj: pCast, gate: clamp(Math.min(tGate, rGate), 0.74, 1.0), muddy: muddy, gNudge: gNudge, north: north, iri: iri, nPkKmh: Math.round(nPk * 3.6) };
+  return { iriFindikli: iriFindikli, fishAdj: tAdj + rAdj + pFish + brk, castAdj: pCast, gate: clamp(Math.min(tGate, rGate), 0.74, 1.0), muddy: muddy, gNudge: gNudge, north: north, iri: iri, nPkKmh: Math.round(nPk * 3.6) };
 }
 
 function evalShoreWind(deg, sp) {
@@ -1312,7 +1331,7 @@ function scoreSpotHour(tl, offset, sp) {
     temp: h.temp, rain: h.rain, rainProb: h.rainProb, cloud: h.cloud,
     windMs: wMs, gustMs: gMs, gJump: gJump, wKmh: wKmh, gKmh: gKmh, gJumpKmh: gJumpKmh,
     windDir: h.windDir, wName: wName,
-    hPa: hPa, pTrTxt: pTrTxt, pSc: pSc, iri: lp.isDay ? [] : mem.iri, nPkKmh: mem.nPkKmh, sst: sst, sstRound: sstRound, wave: h.wave, wavePeriod: h.wavePeriod,
+    hPa: hPa, pTrTxt: pTrTxt, pSc: pSc, iri: lp.isDay ? [] : mem.iri, iriFindikli: !lp.isDay && mem.iriFindikli, nPkKmh: mem.nPkKmh, sst: sst, sstRound: sstRound, wave: h.wave, wavePeriod: h.wavePeriod,
     cm: cm, effCur: effCur, orkozAlert: orkozAlert, curInfo: curInfo, waterInfo: waterInfo,
     sh: sh, lp: lp, actZone: actZone, zName: zNames[actZone],
     cast: cast, fish: fish, total: total, verdict: verdict, vCls: vCls,
@@ -1452,11 +1471,31 @@ function parseTimeline(wData, mData, wModels) {
 /* Seçili mera ve saat için hangi verinin gerçek, hangisinin eksik ya da eski olduğu */
 /* Puanı değiştirmez; yalnızca karar kartında gösterilir. */
 function iriAlarm(cur) {
-  if (getTl(curSpot).base || !cur.iri || !cur.iri.length) return null;
+  if (getTl(curSpot).base) return null;
+  if (cur.iriFindikli) return { both: true, text: '🎣 İRİ İSTAVRİT ALARMI: Hava, Fındıklı\'da iri istavrit çıkan gecelere benziyor. Son 2 günde poyraz '
+    + cur.nPkKmh + ' km/s\'e çıktı, basınç ' + Math.round(cur.hPa) + ' hPa, hava ' + Math.round(cur.temp) + '°C, gece karanlık.' };
+  if (!cur.iri || !cur.iri.length) return null;
   var why = { sert: 'son 2 günde poyraz ' + cur.nPkKmh + ' km/s\'e çıktı', yumusadi: 'poyraz şimdi yumuşadı' };
   var both = cur.iri.length === 2;
   return { both: both, text: (both ? '🎣 İri istavrit alarmı' : '🐟 İri istavrit ihtimali') + ' (deneme): '
     + cur.iri.map(function(k) { return why[k]; }).join(', ') + '.' };
+}
+
+/* Hangi mera seçili olursa olsun, önümüzdeki 24 saatte Fındıklı alarmı varsa haber verir */
+function findikliAlarmHours() {
+  var sp = SPOTS.find(function(s) { return s.id === 'findikli'; }), tl = sp && getTl(sp), from = -1, to = -1;
+  if (!tl || tl.base) return null;
+  for (var i = 0; i < 24; i++) {
+    if (scoreSpotHour(tl, i, sp).iriFindikli) { if (from < 0) from = i; to = i; }
+    else if (from >= 0) break;
+  }
+  return from < 0 ? null : { from: from, a: tl.hours24[from].hhmm, b: tl.hours24[to].hhmm };
+}
+function openFindikliAlarm() {
+  var f = findikliAlarmHours();
+  if (!f) return;
+  selIdx = f.from;
+  selectSpot('findikli');
 }
 
 function dataNotes(cur) {
@@ -1587,6 +1626,9 @@ function renderToday(cur) {
   iriEl.hidden = !iri;
   iriEl.className = iri ? (iri.both ? 'b-hi' : 'b-md') : '';
   iriEl.textContent = iri ? iri.text : '';
+  var fa = cur.iriFindikli ? null : findikliAlarmHours(), faEl = document.getElementById('findikliNote');
+  faEl.hidden = !fa;
+  faEl.textContent = fa ? '🎣 Fındıklı\'da iri istavrit alarmı: ' + (fa.a === fa.b ? fa.a : fa.a + '–' + fa.b) + ' ›' : '';
   document.getElementById('dataNote').innerHTML = dataNotes(cur).map(function(n) { return '<div>' + n + '</div>'; }).join('');
 
   // 4-Box Clean Everyday Coastal Summary
