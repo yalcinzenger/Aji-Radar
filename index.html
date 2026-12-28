@@ -962,7 +962,18 @@ function prepareCmemsData(raw) {
 
 function getCmemsForHour(sp, h) {
   if (!cmemsData || !cmemsData.zones) return null;
-  var z = (cmemsData.spots && cmemsData.spots[sp.id]) || cmemsData.zones[sp.cmZone] || cmemsData.zones.orta_bogaz;
+  return readCmemsPoint((cmemsData.spots && cmemsData.spots[sp.id]) || cmemsData.zones[sp.cmZone] || cmemsData.zones.orta_bogaz, sp, h);
+}
+/* Orkoz bütün Boğaz'ın ters dönmesidir. Kıyıdaki küçük bir anafor da kuzeye akabilir;
+   bu yüzden meranın kendi hücresine değil, Boğaz'ın ortasındaki akıntıya bakılır. */
+function isOrkoz(sp, h) {
+  if (sp.strait !== 1 || !cmemsData || !cmemsData.zones) return false;
+  var c = readCmemsPoint(cmemsData.zones[sp.cmZone === 'guney_bogaz' ? 'guney_bogaz' : 'orta_bogaz'], sp, h);
+  if (!c) return false;
+  var north = c.curDeg !== null && c.curMs !== null && c.curMs >= 0.15 && (c.curDeg >= 300 || c.curDeg <= 60);
+  return north || (c.sal !== null && c.sal >= 20.5);
+}
+function readCmemsPoint(z, sp, h) {
   if (!z) return null;
   var chl = (z.chl_mg_m3 !== null && z.chl_mg_m3 !== undefined && Number.isFinite(Number(z.chl_mg_m3))) ? Number(z.chl_mg_m3) : null;
   var hourly = Array.isArray(z.hourly) ? z.hourly : [];
@@ -1081,9 +1092,7 @@ function scoreSpotHour(tl, offset, sp) {
   /* Haliç meralarında uzaktaki Boğaz hücresinin akıntısı zayıflatılır; hücre meranın önündeyse olduğu gibi kullanılır */
   var farCell = !(cm && cm.curKm !== null && cm.curKm <= 0.7);
   var effCur = rawCur !== null ? (sp.strait === 0 && farCell ? rawCur * 0.25 : rawCur) : null;
-  var isNorthFlow = (cm && cm.curDeg !== null && rawCur !== null && rawCur >= 0.15 && (cm.curDeg >= 300 || cm.curDeg <= 60));
-  var highSalBos = (sp.strait === 1 && cm && cm.sal !== null && cm.sal >= 20.5);
-  var orkozAlert = (sp.strait === 1) && (isNorthFlow || highSalBos);
+  var orkozAlert = isOrkoz(sp, h);
   if (cm && cm.chl !== null && cm.chl >= 3.5) mem.muddy = true;
 
   var curInfo = currentInfoTR(effCur, cm, orkozAlert);
