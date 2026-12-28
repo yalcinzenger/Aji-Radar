@@ -307,6 +307,7 @@
       </div>
 
       <div id="decisionSummary" class="dec-sum">Kıyı LRF avı için uygun zaman. Rüzgar yönetilebilir, balık yakın kıyı eşiğinde aktif.</div>
+      <div id="iriNote" hidden style="font-size:12px;line-height:1.45;font-weight:700;border-radius:10px;padding:8px 10px;margin:0 0 10px;"></div>
       <div id="dataNote" style="font-size:11px;line-height:1.45;font-weight:600;color:var(--muted);margin:-2px 0 10px;"></div>
 
       <!-- 4 KUTULU SADE SAHİL ÖZETİ (BİLİMSEL KISALTMASIZ, KM/S CİNSİNDEN) -->
@@ -1057,6 +1058,17 @@ function computeHiddenMemory48(raw96, tIdx, sp) {
      geceleri iki gün poyrazdan sonra, lodos sonrası ise kısır geldi. */
   if (sp.strait === 1) { north = clamp(Math.round(push * 2), -8, 8); pFish += north; }
 
+  /* İri istavrit alarmı (deneme). 2026 av kayıtlarından: Boğaz'da son 48 saatte sert poyraz
+     (en az 22 km/s) ve poyrazın yumuşaması (en az 14 km/s'lik zirvenin %60'ına inmesi). */
+  var nPk = 0, iri = [];
+  if (sp.strait === 1) {
+    for (var q = Math.max(0, idx - 47); q <= idx; q++) {
+      nPk = Math.max(nPk, numOr(raw96[q].windMs, 0) * Math.cos(((numOr(raw96[q].windDir, 0) - 32) * Math.PI) / 180));
+    }
+    if (nPk * 3.6 >= 22) iri.push('sert');
+    if (nPk * 3.6 >= 14 && cur.windMs <= nPk * 0.6) iri.push('yumusadi');
+  }
+
   var pk = 0, pkAge = 99;
   for (var b = Math.max(0, idx - 36); b < Math.max(0, idx - 4); b++) {
     var ew = Math.max(numOr(raw96[b].windMs, 0), numOr(raw96[b].gustMs, 0) * 0.82);
@@ -1064,7 +1076,7 @@ function computeHiddenMemory48(raw96, tIdx, sp) {
   }
   var brk = (pk >= 6.8 && cur.windMs <= 4.6 && cur.windMs <= pk * 0.62 && pkAge <= 20) ? (muddy ? 3 : 6) : 0;
 
-  return { fishAdj: tAdj + rAdj + pFish + brk, castAdj: pCast, gate: clamp(Math.min(tGate, rGate), 0.74, 1.0), muddy: muddy, gNudge: gNudge, north: north };
+  return { fishAdj: tAdj + rAdj + pFish + brk, castAdj: pCast, gate: clamp(Math.min(tGate, rGate), 0.74, 1.0), muddy: muddy, gNudge: gNudge, north: north, iri: iri, nPkKmh: Math.round(nPk * 3.6) };
 }
 
 function evalShoreWind(deg, sp) {
@@ -1297,7 +1309,7 @@ function scoreSpotHour(tl, offset, sp) {
     temp: h.temp, rain: h.rain, rainProb: h.rainProb, cloud: h.cloud,
     windMs: wMs, gustMs: gMs, gJump: gJump, wKmh: wKmh, gKmh: gKmh, gJumpKmh: gJumpKmh,
     windDir: h.windDir, wName: wName,
-    hPa: hPa, pTrTxt: pTrTxt, pSc: pSc, sst: sst, sstRound: sstRound, wave: h.wave, wavePeriod: h.wavePeriod,
+    hPa: hPa, pTrTxt: pTrTxt, pSc: pSc, iri: lp.isDay ? [] : mem.iri, nPkKmh: mem.nPkKmh, sst: sst, sstRound: sstRound, wave: h.wave, wavePeriod: h.wavePeriod,
     cm: cm, effCur: effCur, orkozAlert: orkozAlert, curInfo: curInfo, waterInfo: waterInfo,
     sh: sh, lp: lp, actZone: actZone, zName: zNames[actZone],
     cast: cast, fish: fish, total: total, verdict: verdict, vCls: vCls,
@@ -1435,6 +1447,15 @@ function parseTimeline(wData, mData, wModels) {
 }
 
 /* Seçili mera ve saat için hangi verinin gerçek, hangisinin eksik ya da eski olduğu */
+/* Puanı değiştirmez; yalnızca karar kartında gösterilir. */
+function iriAlarm(cur) {
+  if (getTl(curSpot).base || !cur.iri || !cur.iri.length) return null;
+  var why = { sert: 'son 2 günde poyraz ' + cur.nPkKmh + ' km/s\'e çıktı', yumusadi: 'poyraz şimdi yumuşadı' };
+  var both = cur.iri.length === 2;
+  return { both: both, text: (both ? '🎣 İri istavrit alarmı' : '🐟 İri istavrit ihtimali') + ' (deneme): '
+    + cur.iri.map(function(k) { return why[k]; }).join(', ') + '.' };
+}
+
 function dataNotes(cur) {
   var notes = [], tl = getTl(curSpot), h = tl.hours24[cur.idx] || {};
   if (tl.base) {
@@ -1559,6 +1580,10 @@ function renderToday(cur) {
 
   document.getElementById('decisionSummary').textContent = cur.reason;
   if (getTl(curSpot).base) { vt.textContent = 'HAVA VERİSİ YOK'; vt.style.color = 'var(--amb)'; }
+  var iri = iriAlarm(cur), iriEl = document.getElementById('iriNote');
+  iriEl.hidden = !iri;
+  iriEl.className = iri ? (iri.both ? 'b-hi' : 'b-md') : '';
+  iriEl.textContent = iri ? iri.text : '';
   document.getElementById('dataNote').innerHTML = dataNotes(cur).map(function(n) { return '<div>' + n + '</div>'; }).join('');
 
   // 4-Box Clean Everyday Coastal Summary
