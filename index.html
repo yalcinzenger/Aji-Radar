@@ -307,6 +307,7 @@
       </div>
 
       <div id="decisionSummary" class="dec-sum">Kıyı LRF avı için uygun zaman. Rüzgar yönetilebilir, balık yakın kıyı eşiğinde aktif.</div>
+      <div id="dataNote" style="font-size:11px;line-height:1.45;font-weight:600;color:var(--muted);margin:-2px 0 10px;"></div>
 
       <!-- 4 KUTULU SADE SAHİL ÖZETİ (BİLİMSEL KISALTMASIZ, KM/S CİNSİNDEN) -->
       <div id="quickSnapGrid" class="snap-grid num"></div>
@@ -656,7 +657,7 @@ function windLevelTR(ms) {
 
 function currentInfoTR(effCur, cm, orkozAlert) {
   if (effCur === null) {
-    return { lbl: 'Normal', dir: '', full: 'Normal Akış', speedTxt: 'Bölge ortalaması', cls: 'b-md' };
+    return { lbl: 'Veri yok', dir: '', full: 'Veri yok', speedTxt: 'Akıntı tahmini alınamadı', cls: 'b-md' };
   }
   var dir = (cm && cm.curDeg !== null) ? flowDirTR(cm.curDeg) : '';
   var kmh = (effCur * 3.6).toFixed(1);
@@ -896,7 +897,7 @@ function buildClearSummary(verdict, cast, fish, wKmh, wName, sh, curInfo, lp, zN
     if (fish >= 54 && cast < 45) {
       var whyHard = (wKmh >= 20 && (curInfo.lbl === 'Sert' || curInfo.lbl === 'Çok Sert'))
         ? ('sert rüzgar (' + wKmh + ' km/s ' + wName + ') ve ' + curInfo.lbl.toLowerCase() + ' akıntı')
-        : (wKmh >= 19 ? (wKmh + ' km/s ' + wName + ' (' + sh.shortTag.toLowerCase() + ') rüzgarı') : (curInfo.lbl.toLowerCase() + ' akıntı'));
+        : (wKmh >= 19 ? (wKmh + ' km/s ' + wName + ' (' + sh.shortTag.toLowerCase() + ') rüzgarı') : (curInfo.lbl === 'Veri yok' ? 'ani esintili rüzgar' : curInfo.lbl.toLowerCase() + ' akıntı'));
       return 'Suda balık iştahı iyi (%' + fish + ') ancak ' + whyHard + ' ince LRF takımıyla atışı çok zorlaştırıyor. Rüzgara daha kuytu meralara bakabilirsiniz.';
     }
     if (cast >= 55 && fish < 45) {
@@ -944,8 +945,7 @@ for (var si = 0; si < 52; si++) streaks.push({ x: Math.random(), y: Math.random(
 
 function prepareCmemsData(raw) {
   if (!raw || !raw.zones) return null;
-  Object.keys(raw.zones).forEach(function(zk) {
-    var z = raw.zones[zk];
+  Object.keys(raw.zones).map(function(k) { return raw.zones[k]; }).concat(Object.keys(raw.spots || {}).map(function(k) { return raw.spots[k]; })).forEach(function(z) {
     if (z && Array.isArray(z.hourly)) {
       z.hourly.forEach(function(item) {
         if (item && item.time) {
@@ -962,13 +962,12 @@ function prepareCmemsData(raw) {
 
 function getCmemsForHour(sp, h) {
   if (!cmemsData || !cmemsData.zones) return null;
-  var z = cmemsData.zones[sp.cmZone] || cmemsData.zones.orta_bogaz;
+  var z = (cmemsData.spots && cmemsData.spots[sp.id]) || cmemsData.zones[sp.cmZone] || cmemsData.zones.orta_bogaz;
   if (!z) return null;
   var chl = (z.chl_mg_m3 !== null && z.chl_mg_m3 !== undefined && Number.isFinite(Number(z.chl_mg_m3))) ? Number(z.chl_mg_m3) : null;
   var hourly = Array.isArray(z.hourly) ? z.hourly : [];
-  if (!hourly.length) {
-    return chl !== null ? { curMs: null, curDeg: null, sst: null, sal: null, chl: chl, label: z.label, updatedUtc: cmemsData.updated_utc } : null;
-  }
+  var onlyChl = chl !== null ? { curMs: null, curDeg: null, curKm: null, sst: null, sal: null, chl: chl, label: z.label || sp.reg, updatedUtc: cmemsData.updated_utc } : null;
+  if (!hourly.length) return onlyChl;
   var targetUtcMs = Date.UTC(h.y, h.m - 1, h.d, h.hr, 0, 0) - 3 * 3600000;
   var best = null, bestDiff = Infinity;
   for (var i = 0; i < hourly.length; i++) {
@@ -977,12 +976,14 @@ function getCmemsForHour(sp, h) {
     var df = Math.abs(it._ms - targetUtcMs);
     if (df < bestDiff) { bestDiff = df; best = it; }
   }
-  if (!best || bestDiff > 24 * 3600000) best = hourly[0];
+  /* 2 saatten uzak bir tahmin o saati anlatmaz; eski veriyi yeniymiş gibi kullanma */
+  if (!best || bestDiff > 2 * 3600000) return onlyChl;
   return {
-    curMs: Number.isFinite(Number(best.cur_ms)) ? Number(best.cur_ms) : null,
-    curDeg: Number.isFinite(Number(best.cur_deg)) ? Number(best.cur_deg) : null,
-    sst: Number.isFinite(Number(best.sea_temp_c)) ? Number(best.sea_temp_c) : null,
-    sal: Number.isFinite(Number(best.salinity_psu)) ? Number(best.salinity_psu) : null,
+    curMs: Number.isFinite(best.cur_ms) ? best.cur_ms : null,
+    curDeg: Number.isFinite(best.cur_deg) ? best.cur_deg : null,
+    sst: Number.isFinite(best.sea_temp_c) ? best.sea_temp_c : null,
+    sal: Number.isFinite(best.salinity_psu) ? best.salinity_psu : null,
+    curKm: z.src && z.src.current ? numOr(z.src.current.km, null) : null,
     chl: chl,
     label: z.label || sp.reg,
     updatedUtc: cmemsData.updated_utc || ''
@@ -1007,7 +1008,7 @@ function buildBaselineTimeline() {
       windDir: 355, hPa: 1018, pTrend: 0.4, sst: sst, wave: 0.24, wavePeriod: 3.5
     });
   }
-  return { nowRawIdx: nowRawIdx, raw96: raw96, hours24: raw96.slice(nowRawIdx, nowRawIdx + 24) };
+  return { base: true, nowRawIdx: nowRawIdx, raw96: raw96, hours24: raw96.slice(nowRawIdx, nowRawIdx + 24) };
 }
 
 function computeHiddenMemory48(raw96, tIdx, sp) {
@@ -1077,7 +1078,9 @@ function scoreSpotHour(tl, offset, sp) {
   var sst = (cm && cm.sst !== null) ? cm.sst : numOr(h.sst, 11.2);
   var sstRound = Math.round(sst);
   var rawCur = (cm && cm.curMs !== null) ? cm.curMs : null;
-  var effCur = rawCur !== null ? (sp.strait === 0 ? rawCur * 0.25 : rawCur) : null;
+  /* Haliç meralarında uzaktaki Boğaz hücresinin akıntısı zayıflatılır; hücre meranın önündeyse olduğu gibi kullanılır */
+  var farCell = !(cm && cm.curKm !== null && cm.curKm <= 0.7);
+  var effCur = rawCur !== null ? (sp.strait === 0 && farCell ? rawCur * 0.25 : rawCur) : null;
   var isNorthFlow = (cm && cm.curDeg !== null && rawCur !== null && rawCur >= 0.15 && (cm.curDeg >= 300 || cm.curDeg <= 60));
   var highSalBos = (sp.strait === 1 && cm && cm.sal !== null && cm.sal >= 20.5);
   var orkozAlert = (sp.strait === 1) && (isNorthFlow || highSalBos);
@@ -1302,6 +1305,41 @@ function mUrl(lat, lon) {
   return 'https://marine-api.open-meteo.com/v1/marine?latitude=' + lat + '&longitude=' + lon +
     '&hourly=wave_height,wave_period,sea_surface_temperature&past_days=2&forecast_days=2&timezone=Europe%2FIstanbul';
 }
+/* Rüzgar üç bağımsız modelin ortalamasıdır. Ağustos 2024 - Ağustos 2025 istasyon ölçümlerinde
+   (Atatürk, Sarıyer, Sabiha Gökçen) ortalama, ölçümle tek tek modellerden daha uyumlu çıktı. */
+var WIND_MODELS = ['ecmwf_ifs', 'gfs_seamless', 'icon_seamless'];
+function windModelsUrl(points) {
+  return 'https://api.open-meteo.com/v1/forecast?latitude=' + points.map(function(p) { return p.lat; }).join(',') +
+    '&longitude=' + points.map(function(p) { return p.lon; }).join(',') +
+    '&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m&models=' + WIND_MODELS.join(',') +
+    '&wind_speed_unit=ms&past_days=2&forecast_days=2&timezone=Europe%2FIstanbul';
+}
+function fetchWindModels(points) {
+  return fetchJson(windModelsUrl(points), 7000).then(function(d) { return Array.isArray(d) ? d : [d]; }).catch(function() { return []; });
+}
+/* { 'YYYY-MM-DDTHH:00': { ms, gust, dir, n, lo, hi } } */
+function windConsensus(md) {
+  var out = {};
+  if (!md || !md.hourly || !Array.isArray(md.hourly.time)) return out;
+  var ho = md.hourly;
+  function val(name, model, i) { var a = ho[name + '_' + model]; return a && Number.isFinite(a[i]) ? a[i] : null; }
+  ho.time.forEach(function(t, i) {
+    var sp = [], gu = [], u = 0, v = 0;
+    WIND_MODELS.forEach(function(m) {
+      var s = val('wind_speed_10m', m, i), d = val('wind_direction_10m', m, i), g = val('wind_gusts_10m', m, i);
+      if (s === null || d === null) return;
+      sp.push(s); if (g !== null) gu.push(g);
+      u += s * Math.sin(d * Math.PI / 180); v += s * Math.cos(d * Math.PI / 180);
+    });
+    if (sp.length < 2) return;
+    var avg = function(a) { return a.reduce(function(x, y) { return x + y; }, 0) / a.length; };
+    out[t] = {
+      ms: avg(sp), gust: gu.length ? avg(gu) : null, dir: (Math.atan2(u, v) * 180 / Math.PI + 360) % 360,
+      n: sp.length, lo: Math.min.apply(null, sp), hi: Math.max.apply(null, sp)
+    };
+  });
+  return out;
+}
 function fetchCmemsJson() {
   var q = '?t=' + Date.now();
   return fetchJson('./marine.json' + q, 5500).catch(function() {
@@ -1309,7 +1347,7 @@ function fetchCmemsJson() {
   });
 }
 
-function parseTimeline(wData, mData) {
+function parseTimeline(wData, mData, wModels) {
   if (!wData || !wData.hourly || !Array.isArray(wData.hourly.time) || wData.hourly.time.length < 24) throw new Error('bad');
   var clk = getTrClock(), defSun = seasonalSun(clk.m), times = wData.hourly.time;
   var nowIdx = -1;
@@ -1339,6 +1377,7 @@ function parseTimeline(wData, mData) {
     }
   }
 
+  var cons = windConsensus(wModels);
   var ho = wData.hourly, pArr = (ho.pressure_msl && ho.pressure_msl.length) ? ho.pressure_msl : (ho.surface_pressure || []);
   var raw96 = [], runSst = fbSst;
   for (var k = 0; k < times.length; k++) {
@@ -1359,6 +1398,8 @@ function parseTimeline(wData, mData) {
       pres = numOr(c.pressure_msl !== undefined ? c.pressure_msl : c.surface_pressure, pres);
       temp = numOr(c.temperature_2m, temp); rain = numOr(c.precipitation, rain); cloud = numOr(c.cloud_cover, cloud);
     }
+    var wc = cons[ts] || null;
+    if (wc) { wMs = wc.ms; wDir = wc.dir; if (wc.gust !== null) gMs = wc.gust; }
     var me = mMap[ts], sun = sunMap[pts[0]] || defSun, dNum = numOr(dp[2], clk.d), rel = k - nowIdx;
     if (me) runSst = me.sst;
     raw96.push({
@@ -1368,6 +1409,7 @@ function parseTimeline(wData, mData) {
       temp: Number(temp.toFixed(1)), rain: Number(Math.max(0, rain).toFixed(2)), rainProb: clamp(Math.round(rProb), 0, 100),
       cloud: clamp(Math.round(cloud), 0, 100), windMs: Number(Math.max(0, wMs).toFixed(1)),
       gustMs: Number(Math.max(wMs, gMs).toFixed(1)), windDir: Math.round(((wDir % 360) + 360) % 360),
+      windN: wc ? wc.n : 1, windLo: wc ? wc.lo : null, windHi: wc ? wc.hi : null,
       hPa: Number(pres.toFixed(1)), pTrend: Number((pres - prev6).toFixed(1)),
       sst: Number(runSst.toFixed(1)), wave: Number((me ? me.wave : 0.22).toFixed(2)), wavePeriod: Number((me ? me.wp : 3.4).toFixed(1))
     });
@@ -1375,15 +1417,31 @@ function parseTimeline(wData, mData) {
   return { nowRawIdx: nowIdx, raw96: raw96, hours24: raw96.slice(nowIdx, nowIdx + 24) };
 }
 
+/* Seçili mera ve saat için hangi verinin gerçek, hangisinin eksik ya da eski olduğu */
+function dataNotes(cur) {
+  var notes = [], tl = getTl(curSpot), h = tl.hours24[cur.idx] || {};
+  if (tl.base) {
+    notes.push('⚠️ Hava verisi alınamadı. Rüzgar ve puan mevsim ortalamasıdır, tahmin değildir.');
+  } else if (h.windN > 1) {
+    notes.push('Rüzgar ' + h.windN + ' hava modelinin ortalaması (' + toKmh(h.windLo) + '–' + toKmh(h.windHi) + ' km/s arası).');
+  } else {
+    notes.push('⚠️ Rüzgar tek hava modeline dayanıyor.');
+  }
+  if (cur.effCur === null) {
+    notes.push('⚠️ Akıntı verisi yok; puana katılmadı.');
+  } else {
+    var st = cmemsData && cmemsData.status && cmemsData.status.current;
+    var ageH = Math.round((Date.now() - Date.parse((st && st.updated_utc) || cmemsData.updated_utc)) / 3600000);
+    if (ageH > 12) notes.push('⚠️ Akıntı tahmini ' + ageH + ' saat önce alındı.');
+  }
+  return notes;
+}
 function updateLiveBadge() {
   var dot = document.getElementById('liveDot'), txt = document.getElementById('liveTxt');
   if (!txt) return;
-  if (isLive || cmemsLoaded) {
-    if (dot) dot.className = 'dot ok';
-    txt.textContent = 'Canlı • ' + (liveTimeStr || getTrClock().hhmm);
-  } else {
-    txt.textContent = 'Tahmin Modu';
-  }
+  var noWx = !!getTl(curSpot).base, noCur = !hoursEval[0] || hoursEval[0].effCur === null;
+  if (dot) dot.className = 'dot' + (!noWx && !noCur ? ' ok' : '');
+  txt.textContent = noWx ? 'Hava verisi yok' : ((noCur ? 'Eksik veri' : 'Güncel') + (liveTimeStr ? ' • ' + liveTimeStr : ''));
 }
 
 var busy = false;
@@ -1393,35 +1451,34 @@ function refreshLive() {
   var txt = document.getElementById('liveTxt');
   if (txt) txt.textContent = 'Güncelleniyor...';
 
-  var keys = Object.keys(ANCHORS);
+  var keys = Object.keys(ANCHORS), reqSpot = curSpot;
   Promise.all([
     Promise.allSettled(keys.map(function(k) { return fetchJson(wUrl(ANCHORS[k].lat, ANCHORS[k].lon), 6500); })),
-    fetchJson(wUrl(curSpot.lat, curSpot.lon), 6500).catch(function() { return null; }),
+    fetchJson(wUrl(reqSpot.lat, reqSpot.lon), 6500).catch(function() { return null; }),
     fetchJson(mUrl(MARINES.marm.lat, MARINES.marm.lon), 5500).catch(function() { return null; }),
     fetchJson(mUrl(MARINES.black.lat, MARINES.black.lon), 5500).catch(function() { return null; }),
-    fetchCmemsJson().catch(function() { return null; })
+    fetchCmemsJson().catch(function() { return null; }),
+    fetchWindModels(keys.map(function(k) { return ANCHORS[k]; }).concat([reqSpot]))
   ]).then(function(res) {
     busy = false;
-    var ws = res[0], spW = res[1], mM = res[2], mB = res[3], cmRaw = res[4], ok = false;
+    var ws = res[0], spW = res[1], mM = res[2], mB = res[3], cmRaw = res[4], wm = res[5], ok = false;
     for (var i = 0; i < keys.length; i++) {
       var k = keys[i];
       if (ws[i] && ws[i].status === 'fulfilled' && ws[i].value) {
-        try { anchorData[k] = parseTimeline(ws[i].value, ANCHORS[k].mar === 'black' ? (mB || mM) : (mM || mB)); ok = true; } catch (e) {}
+        try { anchorData[k] = parseTimeline(ws[i].value, ANCHORS[k].mar === 'black' ? (mB || mM) : (mM || mB), wm[i]); ok = true; } catch (e) {}
       }
     }
     if (spW) {
-      try { spotLiveOverride[curSpot.id] = parseTimeline(spW, ANCHORS[curSpot.anc].mar === 'black' ? (mB || mM) : (mM || mB)); ok = true; } catch (e) {}
+      try { spotLiveOverride[reqSpot.id] = parseTimeline(spW, ANCHORS[reqSpot.anc].mar === 'black' ? (mB || mM) : (mM || mB), wm[keys.length]); ok = true; } catch (e) {}
     }
     if (cmRaw && cmRaw.zones) {
       cmemsData = prepareCmemsData(cmRaw);
       cmemsLoaded = !!cmemsData;
     }
     if (ok) { isLive = true; liveTimeStr = getTrClock().hhmm; }
-    updateLiveBadge();
     renderAll();
   }).catch(function() {
     busy = false;
-    updateLiveBadge();
     renderAll();
   });
 }
@@ -1429,11 +1486,10 @@ function refreshLive() {
 function fetchSpotQuiet(sp) {
   if (spotLiveOverride[sp.id]) return;
   var mc = ANCHORS[sp.anc].mar === 'black' ? MARINES.black : MARINES.marm;
-  Promise.all([fetchJson(wUrl(sp.lat, sp.lon), 6000), fetchJson(mUrl(mc.lat, mc.lon), 5000).catch(function() { return null; })])
+  Promise.all([fetchJson(wUrl(sp.lat, sp.lon), 6000), fetchJson(mUrl(mc.lat, mc.lon), 5000).catch(function() { return null; }), fetchWindModels([sp])])
     .then(function(r) {
-      spotLiveOverride[sp.id] = parseTimeline(r[0], r[1]);
+      spotLiveOverride[sp.id] = parseTimeline(r[0], r[1], r[2][0]);
       isLive = true; liveTimeStr = getTrClock().hhmm;
-      updateLiveBadge();
       renderAll();
     }).catch(function() {});
 }
@@ -1466,6 +1522,7 @@ function renderAll() {
   document.getElementById('hdrTimeLbl').textContent = cur.idx === 0 ? ('Şu An • ' + cur.hhmm) : ('Saat • ' + cur.hhmm);
 
   renderToday(cur);
+  if (!busy) updateLiveBadge();
   renderPodium(cur);
   renderSpotsList();
   renderMapUI(cur);
@@ -1484,11 +1541,13 @@ function renderToday(cur) {
   document.getElementById('verdictScoreTxt').textContent = '%' + cur.total;
 
   document.getElementById('decisionSummary').textContent = cur.reason;
+  if (getTl(curSpot).base) { vt.textContent = 'HAVA VERİSİ YOK'; vt.style.color = 'var(--amb)'; }
+  document.getElementById('dataNote').innerHTML = dataNotes(cur).map(function(n) { return '<div>' + n + '</div>'; }).join('');
 
   // 4-Box Clean Everyday Coastal Summary
   var snaps = [
     ['💨 Rüzgar', cur.wKmh + ' km/s ' + cur.wName, windLevelTR(cur.windMs) + ' • ' + cur.sh.shortTag],
-    ['🌊 Akıntı', cur.curInfo.full, cur.effCur !== null ? cur.curInfo.speedTxt : 'Normal Boğaz/Marmara akışı'],
+    ['🌊 Akıntı', cur.curInfo.full, cur.curInfo.speedTxt],
     ['🌡 Deniz Suyu', cur.sstRound + '°C (' + seaTempWord(cur.sst) + ')', 'Hava sıcaklığı: ' + Math.round(cur.temp) + '°C'],
     ['💧 Su Rengi', cur.waterInfo.lbl, cur.waterInfo.sub]
   ];
