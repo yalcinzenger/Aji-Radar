@@ -4,15 +4,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>İstanbul Aji Radar • Canlı Kıyı İstavrit &amp; LRF Rehberi</title>
-<meta name="description" content="32 İstanbul merası için canlı akıntı, su rengi, km/s rüzgar yönü ve 0–15m kıyı LRF istavrit rehberi.">
+<title>İstanbul Aji Radar • Canlı Kıyı İstavrit &amp; Ajing Rehberi</title>
+<meta name="description" content="32 İstanbul merası için canlı akıntı, su rengi, km/s rüzgar yönü ve 0–15m kıyı ajing istavrit rehberi.">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Aji Radar">
-<meta property="og:title" content="İstanbul Aji Radar • Canlı Kıyı İstavrit &amp; LRF Rehberi">
-<meta property="og:description" content="32 İstanbul merası için canlı akıntı, km/s rüzgar yönü ve 0–15m kıyı LRF tahmini.">
+<meta property="og:title" content="İstanbul Aji Radar • Canlı Kıyı İstavrit &amp; Ajing Rehberi">
+<meta property="og:description" content="32 İstanbul merası için canlı akıntı, km/s rüzgar yönü ve 0–15m kıyı ajing tahmini.">
 <meta property="og:type" content="website">
 <style>
   :root {
@@ -262,7 +262,7 @@
         </div>
         <div style="min-width:0;">
           <div class="b-ttl">İstanbul Aji Radar</div>
-          <div class="b-sub">Canlı Kıyı İstavrit &amp; LRF Rehberi</div>
+          <div class="b-sub">Canlı Kıyı İstavrit &amp; Ajing Rehberi</div>
         </div>
       </div>
       <div class="hdr-acts">
@@ -306,7 +306,7 @@
         </button>
       </div>
 
-      <div id="decisionSummary" class="dec-sum">Kıyı LRF avı için uygun zaman. Rüzgar yönetilebilir, balık yakın kıyı eşiğinde aktif.</div>
+      <div id="decisionSummary" class="dec-sum">Kıyı ajing avı için uygun zaman. Rüzgar yönetilebilir, balık yakın kıyı eşiğinde aktif.</div>
       <div id="iriNote" hidden style="font-size:12px;line-height:1.45;font-weight:700;border-radius:10px;padding:8px 10px;margin:0 0 10px;"></div>
       <div id="dataNote" style="font-size:11px;line-height:1.45;font-weight:600;color:var(--muted);margin:-2px 0 10px;"></div>
 
@@ -485,7 +485,7 @@
   <section id="tab-tackle" class="tab-pane">
     <div class="card">
       <div class="sec-hd">
-        <h2 class="sec-ttl">🪝 Bu Saate Uygun LRF Takımı</h2>
+        <h2 class="sec-ttl">🪝 Bu Saate Uygun Ajing Takımı</h2>
         <span id="tkHeaderTag" class="mini-btn num">Şu An</span>
       </div>
       <div class="grid-2" style="margin-bottom:8px;">
@@ -605,7 +605,7 @@ function setupSingleFilePWA() {
     var manifest = {
       name: 'İstanbul Aji Radar',
       short_name: 'Aji Radar',
-      description: '32 İstanbul merası için canlı kıyı istavrit ve LRF rehberi',
+      description: '32 İstanbul merası için canlı kıyı istavrit ve ajing rehberi',
       start_url: './',
       display: 'standalone',
       background_color: '#000000',
@@ -899,7 +899,7 @@ function buildClearSummary(verdict, cast, fish, wKmh, wName, sh, curInfo, lp, zN
       var whyHard = (wKmh >= 20 && (curInfo.lbl === 'Sert' || curInfo.lbl === 'Çok Sert'))
         ? ('sert rüzgar (' + wKmh + ' km/s ' + wName + ') ve ' + curInfo.lbl.toLowerCase() + ' akıntı')
         : (wKmh >= 19 ? (wKmh + ' km/s ' + wName + ' (' + sh.shortTag.toLowerCase() + ') rüzgarı') : (curInfo.lbl === 'Veri yok' ? 'ani esintili rüzgar' : curInfo.lbl.toLowerCase() + ' akıntı'));
-      return 'Suda balık iştahı iyi (%' + fish + ') ancak ' + whyHard + ' ince LRF takımıyla atışı çok zorlaştırıyor. Rüzgara daha kuytu meralara bakabilirsiniz.';
+      return 'Suda balık iştahı iyi (%' + fish + ') ancak ' + whyHard + ' ince ajing takımıyla atışı çok zorlaştırıyor. Rüzgara daha kuytu meralara bakabilirsiniz.';
     }
     if (cast >= 55 && fish < 45) {
       return 'Hava atış için rahat (' + wKmh + ' km/s) fakat bu saatte ışık ve su şartları durgun; balık kıyıda nazlı olabilir.';
@@ -907,7 +907,7 @@ function buildClearSummary(verdict, cast, fish, wKmh, wName, sh, curInfo, lp, zN
     return wKmh + ' km/s ' + wName + ' ve mevcut su şartları bu saatte kıyıdan hafif takımla avı zorlaştırıyor.';
   }
   if (verdict === 'AVLA') {
-    return 'Kıyıdan LRF için çok uygun zaman! Rüzgar rahat (' + wKmh + ' km/s ' + sh.shortTag.toLowerCase() + '), balık ' + zName + ' hattında (' + recG + ') aktif.';
+    return 'Kıyıdan ajing için çok uygun zaman! Rüzgar rahat (' + wKmh + ' km/s ' + sh.shortTag.toLowerCase() + '), balık ' + zName + ' hattında (' + recG + ') aktif.';
   }
   if (fish >= 58 && cast < 50) {
     return 'Balık kıyıda aktif fakat ' + wKmh + ' km/s rüzgar/akıntı biraz zorluyor; ' + recG + ' ağırlıkla ' + drop.dist + ' eşiğinden balık alınabilir.';
@@ -1145,7 +1145,7 @@ function scoreSpotHour(tl, offset, sp) {
       cRows.push({ s: '+İyi', c: 't-pos', t: 'Yandan Hafif Rüzgar (' + wKmh + ' km/s ' + wName + ')', d: 'Yem suya düştüğü an ipin boşluğunu sararak rahatça avlanabilirsiniz.' });
     } else {
       cast = Math.max(20, Math.round(62 - (effW - 3.5) * 8 + (isDik ? 5 : 0)));
-      cRows.push({ s: '-Zor', c: 't-neg', t: 'Yandan Sert Rüzgar (' + wKmh + ' km/s ' + wName + ')', d: 'Yandan esen sert rüzgar ince LRF ipini şişirir; vuruşları duymak zorlaşır.' });
+      cRows.push({ s: '-Zor', c: 't-neg', t: 'Yandan Sert Rüzgar (' + wKmh + ' km/s ' + wName + ')', d: 'Yandan esen sert rüzgar ince ajing ipini şişirir; vuruşları duymak zorlaşır.' });
     }
   } else {
     if (effW <= 3.2) {
@@ -1153,7 +1153,7 @@ function scoreSpotHour(tl, offset, sp) {
       cRows.push({ s: 'Orta', c: 't-mid', t: 'Karşıdan Esinti (' + wKmh + ' km/s ' + wName + ')', d: 'Atış mesafesi biraz kısalır; yakın duvar ve eşik önünde çalışın.' });
     } else {
       cast = Math.max(12, Math.round(43 - (effW - 3.2) * 8 + (isDik && actZone === 0 ? 8 : 0)));
-      cRows.push({ s: '-Çok Zor', c: 't-neg', t: 'Karşıdan Sert Rüzgar (' + wKmh + ' km/s ' + wName + ')', d: 'Hafif LRF yemini karşı rüzgara atmak çok zordur.' });
+      cRows.push({ s: '-Çok Zor', c: 't-neg', t: 'Karşıdan Sert Rüzgar (' + wKmh + ' km/s ' + wName + ')', d: 'Hafif ajing yemini karşı rüzgara atmak çok zordur.' });
     }
   }
   if (gMs >= 5.6 || gJump >= 2.2) {
@@ -1768,7 +1768,7 @@ function renderMapUI(cur) {
   document.getElementById('gustJump').textContent = '+' + cur.gJumpKmh + ' km/s artış';
   if (cur.gustMs >= 7.8 || cur.gJump >= 3.2) {
     gb.className = 'gust-box crit'; gbd.className = 'bdg b-lo'; gbd.textContent = 'SERT DARBELİ';
-    document.getElementById('gustDesc').textContent = 'Ara sıra ' + cur.gKmh + ' km/s sert rüzgar darbeleri vuruyor! İnce LRF ipi şişeceği için kamış ucunu suya yakın tutun.';
+    document.getElementById('gustDesc').textContent = 'Ara sıra ' + cur.gKmh + ' km/s sert rüzgar darbeleri vuruyor! İnce ajing ipi şişeceği için kamış ucunu suya yakın tutun.';
   } else if (cur.gustMs >= 5.6 || cur.gJump >= 2.2) {
     gb.className = 'gust-box warn'; gbd.className = 'bdg b-md'; gbd.textContent = 'DARBELİ';
     document.getElementById('gustDesc').textContent = 'Zaman zaman +' + cur.gJumpKmh + ' km/s ani esintiler var; yem suya düşünce ipin boşluğunu hemen alın.';
