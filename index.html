@@ -1544,7 +1544,7 @@ function renderToday(cur) {
   var pTr = /düşüş/.test(cur.pTrTxt) ? 'düşüyor' : (/Yüksel/.test(cur.pTrTxt) ? 'yükseliyor' : 'sabit');
   el('facts').innerHTML = [
     ['Rüzgar', cur.wKmh + ' km/s ' + low(cur.wName), 'darbe ' + cur.gKmh + ' km/s, ' + low(cur.sh.shortTag), 'ruzgar'],
-    ['Akıntı', noCur ? 'Veri yok' : trNum(cur.effCur) + ' m/s ' + low(cur.curInfo.lbl), noCur ? 'skora katılmadı' : (cur.orkozAlert ? 'orkoz, ' : '') + low(cur.curInfo.dir || 'kıyıda'), 'akinti'],
+    ['Akıntı', noCur ? 'Veri yok' : trNum(cur.effCur) + ' m/s ' + low(cur.curInfo.lbl), noCur ? 'skora katılmadı' : (cur.orkozAlert ? 'orkoz, ' : '') + low(cur.curInfo.dir || 'kıyıda') + (cur.cm && Number.isFinite(cur.cm.curMax) ? ', açıkta ' + trNum(cur.cm.curMax) + ' m/s' : ''), 'akinti'],
     ['Deniz', trNum(cur.sst) + '°C', 'hava ' + Math.round(cur.temp) + '°C, dalga ' + trNum(cur.wave) + ' m' + (cur.cm && Number.isFinite(cur.cm.t20) ? ', 20 metrede ' + trNum(cur.cm.t20) + '°C' : ''), 'deniz'],
     ['Basınç', cur.hPa + ' hPa', pLvl + ', ' + pTr, 'basinc'],
     ['Yağış', cur.rain >= 0.1 ? trNum(cur.rain) + ' mm' : 'Yok', '%' + cur.rainProb + ' ihtimal, %' + cur.cloud + ' bulut', 'yagis'],
