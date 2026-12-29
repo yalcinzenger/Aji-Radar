@@ -190,11 +190,6 @@
   .srcs .cd { font-size: 17px; font-weight: 700; }
   .srcd p { font-size: 16px; margin-bottom: 8px; }
   .kck { font-size: 19px; }
-  .sart { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 104px; gap: 12px; align-items: center; padding: 9px 0; background: var(--ince) 0 100% / 60px 6px repeat-x; font-size: 17px; line-height: 1.25; }
-  .sart.iki { grid-template-columns: minmax(0, 1fr) minmax(0, 150px); }
-  .sart:last-child { background: none; } .sart small { display: block; font-size: 15px; color: var(--mu); }
-  .sart i { height: 14px; border: 2px solid var(--ink); border-radius: 8px; padding: 2px; overflow: hidden; } .sart i b { display: block; height: 100%; border-radius: 4px; background: var(--mid); }
-  .sart > span:last-child { text-align: right; font-size: 15px; }
   .dur { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; vertical-align: middle; }
 
   .sp-row { display: flex; align-items: center; gap: 4px; background: var(--ince) 0 0 / 60px 6px repeat-x; }
@@ -294,7 +289,6 @@
     .sat > svg { width: 295px; height: 130px; top: 14px; } .sat-in .cd { max-width: 130px; font-size: 20px; } .scale, .scale-x { width: 132px; } .scale-x { font-size: 13px; }
     .strait h1 { font-size: 29px; } .page-hd h1 { font-size: 38px; } .al-bas h1 { font-size: 30px; }
     .ht { column-gap: 4px; grid-template-columns: 42px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 46px 26px 32px; }
-    .sart { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr) 92px; gap: 8px; }
   }
 </style>
 </head>
@@ -343,7 +337,6 @@
         </div>
       </section>
 
-      <div id="sartBox" class="num grup" hidden></div>
 
       <section class="kart"><div class="hd ser"><h2>Hava ve deniz</h2></div><div id="facts" class="two num" style="margin-top:4px;"></div></section>
 
@@ -972,16 +965,16 @@ function computeHiddenMemory48(raw96, tIdx, sp) {
   /* İri istavrit alarmı (deneme). 2026 av kayıtlarından: Boğaz'da son 48 saatte sert poyraz
      (en az 22 km/s) ve poyrazın yumuşaması (en az 14 km/s'lik zirvenin %60'ına inmesi). */
   var nPk = 0, iri = [];
+  for (var q = Math.max(0, idx - 47); q <= idx; q++) {
+    nPk = Math.max(nPk, numOr(raw96[q].windMs, 0) * Math.cos(((numOr(raw96[q].windDir, 0) - 32) * Math.PI) / 180));
+  }
   if (sp.strait === 1) {
-    for (var q = Math.max(0, idx - 47); q <= idx; q++) {
-      nPk = Math.max(nPk, numOr(raw96[q].windMs, 0) * Math.cos(((numOr(raw96[q].windDir, 0) - 32) * Math.PI) / 180));
-    }
     if (nPk * 3.6 >= 22) iri.push('sert');
     if (nPk * 3.6 >= 14 && cur.windMs <= nPk * 0.6) iri.push('yumusadi');
   }
-  /* Fındıklı alarmı: 5, 7, 14 ve 17 Aralık 2026 iri istavrit gecelerinin ortak havası, biraz pay bırakılarak.
+  /* İri istavrit alarmı, bütün meralar: 4 (Karaköy), 5, 7, 14 ve 17 Aralık 2026 (Fındıklı) iri gecelerinin ortak havası, biraz pay bırakılarak.
      O gecelerde poyraz zirvesi 24–26 km/s, basınç 1023–1032 hPa, hava 2–6°C, ay batık ya da zayıftı. */
-  var iriFindikli = sp.id === 'findikli' && nPk * 3.6 >= 20 && cur.hPa >= 1021 && cur.temp <= 8 && moonLight(cur) <= 0.25;
+  var iriAlarm = nPk * 3.6 >= 20 && cur.hPa >= 1021 && cur.temp <= 8 && moonLight(cur) <= 0.25;
 
   var pk = 0, pkAge = 99;
   for (var b = Math.max(0, idx - 36); b < Math.max(0, idx - 4); b++) {
@@ -993,7 +986,7 @@ function computeHiddenMemory48(raw96, tIdx, sp) {
   /* Boğaz'da rüzgar sonrası sakinlik puanı yalnız poyrazdan sonra verilir, lodostan sonra değil. */
   if (sp.strait === 1 && push < 0) brk = 0;
 
-  return { iriFindikli: iriFindikli, fishAdj: tAdj + rAdj + pFish + brk, castAdj: pCast, gate: clamp(Math.min(tGate, rGate), 0.74, 1.0), muddy: muddy, gNudge: gNudge, north: north, iri: iri, nPk: nPk * 3.6, nPkKmh: Math.round(nPk * 3.6) };
+  return { iriAlarm: iriAlarm, fishAdj: tAdj + rAdj + pFish + brk, castAdj: pCast, gate: clamp(Math.min(tGate, rGate), 0.74, 1.0), muddy: muddy, gNudge: gNudge, north: north, iri: iri, nPk: nPk * 3.6, nPkKmh: Math.round(nPk * 3.6) };
 }
 
 function evalShoreWind(deg, sp) {
@@ -1007,21 +1000,10 @@ function evalShoreWind(deg, sp) {
 }
 
 /* Akıntı boy seçer: 4,5 boy/saniye hıza istavrit 15–30 dakika dayanır; 13 cm'lik balık için bu 0,6 m/s'dir.
-   Fındıklı'nın iri gecelerinde kıyıya 1 km içindeki en hızlı su 0,76–1,04 m/s idi. Veri yoksa şart aranmaz. */
+   Alarm ekranında yalnız bilgi olarak gösterilir: 4 Aralık'ta Karaköy'de 0,48 m/s'de de iri istavrit çıktı. */
 var IRI_AKINTI = 0.6;
 /* Her saatin aldığı başlangıç balık puanı ve AJİ skorunun sınırları. 28 ile sıradan bir Boğaz gecesi 50 civarında kalır. */
 var FISH_BASE = 28, AVLA_MIN = 64, DENE_MIN = 36;
-/* İri istavrit gecelerinde birlikte görülen dört şart. Yalnız gösterilir, AJİ skoruna girmez. */
-function sartlar(sp, h, mem, cm, sst, warm) {
-  var moon = moonLight(h), flow = cm && Number.isFinite(cm.curMax) ? cm.curMax : null, t20 = cm && Number.isFinite(cm.t20) ? cm.t20 : null;
-  var l = [
-    { ad: 'Poyraz, son 2 gün', v: clamp((mem.nPk - 15) / 9, 0, 1), txt: 'en çok ' + Math.round(mem.nPk) + ' km/s', hedef: '24 km/s' },
-    { ad: 'Karanlık gökyüzü', v: clamp((0.5 - moon) / 0.3, 0, 1), txt: moon < 0.01 ? 'ay ışığı yok' : 'ay ışığı %' + Math.round(moon * 100), hedef: 'en çok %20' },
-    { ad: 'Ana akıntı', v: flow === null ? 0.5 : clamp((flow - 0.3) / 0.3, 0, 1), txt: flow === null ? 'veri yok' : trNum(flow, 2) + ' m/s', hedef: '0,6 m/s' },
-    { ad: 'Ilık su', v: Math.max(warm, clamp((sst - 11) / 3, 0, 1)), txt: t20 !== null && t20 > sst ? '20 metrede ' + trNum(t20) + '°C' : 'yüzeyde ' + trNum(sst) + '°C', hedef: '14°C' }
-  ];
-  return { l: l, tam: l.filter(function(x) { return x.v >= 0.99; }).length };
-}
 /* Basınç durumu ve normal istavrit için puanı. p6: 6 saatlik değişim, dip48: son 48 saatin en düşük basıncı,
    ruz48: son 48 saatin en sert darbesi (m/s). Kaynak uygulama sahibinin verdiği balıkçı bilgisidir, ölçüm değildir. */
 function basincDurumu(hPa, p6, dip48, ruz48) {
@@ -1241,7 +1223,6 @@ function scoreSpotHour(tl, offset, sp) {
   var castCap = cast + Math.round(Math.max(0, (fish - cast) * 0.22));
   var total = clamp(Math.round(Math.min(weighted, fishCap, castCap)), 5, 96);
 
-  var sart = sp.strait === 1 && !tl.base ? sartlar(sp, h, mem, cm, sst, warm) : null;
   var sicSart = tl.base ? null : sicramaSartlari(sp, h, lp, bas, cast);
   var sicrama = sicSart && sicSart.every(function(x) { return x.ok; }) ? SICRAMA : 0;
   total = Math.min(96, total + sicrama);
@@ -1283,8 +1264,8 @@ function scoreSpotHour(tl, offset, sp) {
     temp: h.temp, rain: h.rain, rainProb: h.rainProb, cloud: h.cloud,
     windMs: wMs, gustMs: gMs, gJump: gJump, wKmh: wKmh, gKmh: gKmh, gJumpKmh: gJumpKmh,
     windDir: h.windDir, wName: wName,
-    sart: sart, sicSart: sicSart, bas: bas, sicrama: sicrama, p24: tIdx >= 24 ? Math.round(numOr(h.hPa, 1016) - numOr(tl.raw96[tIdx - 24].hPa, 1016)) : null,
-    hPa: hPa, pTrTxt: pTrTxt, pSc: pSc, iri: lp.isDay ? [] : mem.iri, iriFindikli: !lp.isDay && mem.iriFindikli && !(cm && Number.isFinite(cm.curMax) && cm.curMax < IRI_AKINTI), nPk: mem.nPk, nPkKmh: mem.nPkKmh, sst: sst, sstRound: sstRound, wave: h.wave, wavePeriod: h.wavePeriod,
+    sicSart: sicSart, bas: bas, sicrama: sicrama, p24: tIdx >= 24 ? Math.round(numOr(h.hPa, 1016) - numOr(tl.raw96[tIdx - 24].hPa, 1016)) : null,
+    hPa: hPa, pTrTxt: pTrTxt, pSc: pSc, iri: lp.isDay ? [] : mem.iri, iriAlarm: !lp.isDay && mem.iriAlarm, nPk: mem.nPk, nPkKmh: mem.nPkKmh, sst: sst, sstRound: sstRound, wave: h.wave, wavePeriod: h.wavePeriod,
     cm: cm, effCur: effCur, orkozAlert: orkozAlert, curInfo: curInfo, waterInfo: waterInfo,
     sh: sh, lp: lp, actZone: actZone, zName: zNames[actZone],
     cast: cast, fish: fish, total: total, verdict: verdict, vCls: vCls,
@@ -1422,21 +1403,32 @@ function parseTimeline(wData, mData, wModels) {
 }
 
 /* Seçili mera ve saat için hangi verinin gerçek, hangisinin eksik ya da eski olduğu */
-/* Hangi mera seçili olursa olsun, önümüzdeki 24 saatte Fındıklı alarmı varsa haber verir */
-function findikliAlarmHours() {
-  var sp = SPOTS.find(function(s) { return s.id === 'findikli'; }), tl = sp && getTl(sp), from = -1, to = -1;
-  if (!tl || tl.base) return null;
-  for (var i = 0; i < 24; i++) {
-    if (scoreSpotHour(tl, i, sp).iriFindikli) { if (from < 0) from = i; to = i; }
+/* Bir meranın önümüzdeki 24 saatteki ilk alarm aralığı; en: aralıkta AJİ skoru en yüksek saat */
+var iriBellek = {};
+function iriAralik(sp) {
+  var tl = getTl(sp), m = iriBellek[sp.id];
+  if (m && m.tl === tl && m.cm === cmemsData) return m.f;
+  var from = -1, to = -1, en = 0, top = -1;
+  if (!tl.base) for (var i = 0; i < 24; i++) {
+    var ev = scoreSpotHour(tl, i, sp);
+    if (ev.iriAlarm) { if (from < 0) from = i; to = i; if (ev.total > top) { top = ev.total; en = i; } }
     else if (from >= 0) break;
   }
-  return from < 0 ? null : { from: from, a: tl.hours24[from].hhmm, b: tl.hours24[to].hhmm };
+  var h = tl.hours24, f = from < 0 ? null : { sp: sp, from: from, en: en, top: top, a: h[from].hhmm, b: h[to].hhmm, yarin: h[from].d !== h[0].d && h[from].hr >= 15 };
+  iriBellek[sp.id] = { tl: tl, cm: cmemsData, f: f };
+  return f;
 }
-function openFindikliAlarm() {
-  var f = findikliAlarmHours();
+/* Alarmı açık meralar, skoru yüksek olan önce */
+function iriMeralar() {
+  return SPOTS.map(iriAralik).filter(Boolean).sort(function(a, b) { return b.top - a.top; });
+}
+function iriSaat(f) { return f.a === f.b ? 'saat ' + f.a : f.a + '–' + f.b + ' arası'; }
+function iriAc(id) {
+  var f = iriAralik(SPOTS.find(function(s) { return s.id === id; }));
   if (!f) return;
-  selIdx = f.from;
-  pickSpot('findikli');
+  selIdx = f.en;
+  switchTab('today');
+  pickSpot(id);
 }
 
 function dataNotes(cur) {
@@ -1650,7 +1642,6 @@ function renderToday(cur) {
   ].map(function(f) { return '<div class="fact">' + ikon(f[3], 46) + '<div class="l">' + f[0] + '</div><div class="v cd">' + f[1] + '</div><div class="s">' + f[2] + '</div></div>'; }).join('');
 
   renderSources(cur, raw, base);
-  renderSart(cur);
 
   var where = [['0–3 metre', 'duvarın dibi'], ['3–8 metre', 'yakına at'], ['8–15 metre', 'açığa at']][cur.actZone];
   el('whereTxt').innerHTML = [['derinlik', where[0], where[1]], ['jig', cur.recG.replace(/\./g, ','), 'jig head'], ['silikon', 'Silikon', low(cur.silColor).replace(/uv/g, 'UV').replace(/ \/ /g, ', ')]].map(function(x) {
@@ -1669,12 +1660,12 @@ function renderToday(cur) {
   ].map(function(r) { return '<dt>' + r[0] + '</dt><dd>' + plain(r[1]) + '</dd>'; }).join('');
 }
 
-/* İri istavrit bandı: önce Fındıklı alarmı, yoksa seçili meranın deneme işaretleri */
+/* İri istavrit bandı: seçili meranın alarmı, yoksa diğer meralardaki alarm, o da yoksa deneme işaretleri */
 function renderBand(cur) {
-  var b = el('alarmBand'), f = findikliAlarmHours(), ttl = '', sub = '', soft = false;
-  if (f) {
+  var b = el('alarmBand'), f = iriAralik(curSpot), hep = iriMeralar(), ttl = '', sub = '', soft = false;
+  if (hep.length) {
     ttl = 'İri istavrit alarmı';
-    sub = 'Fındıklı, ' + (f.a === f.b ? 'saat ' + f.a : f.a + '–' + f.b + ' arası');
+    sub = f ? shortName(curSpot) + ', ' + iriSaat(f) : 'Bu merada yok, ' + hep.length + ' merada var';
   } else if (!getTl(curSpot).base && cur.iri && cur.iri.length) {
     var why = { sert: 'iki günde poyraz ' + cur.nPkKmh + ' km/s’e çıktı', yumusadi: 'poyraz şimdi yumuşadı' };
     soft = true;
@@ -1756,22 +1747,6 @@ function toggleDrawer(k) {
   openDrawerKey = openDrawerKey === k ? null : k;
   renderDrawer(hoursEval[selIdx] || hoursEval[0]);
   if (openDrawerKey === 'total') el('scoreDrawer').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-}
-/* Önce normal istavritin sıçrama şartları, Boğaz'da altında iri istavrit şartları */
-function renderSart(cur) {
-  var b = el('sartBox'), n = cur.sicSart, s = cur.sart;
-  b.hidden = !n;
-  if (!n) { b.innerHTML = ''; return; }
-  var tam = n.filter(function(x) { return x.ok; }).length;
-  b.innerHTML = '<section class="kart"><div class="hd ser"><h2>Sıçrama şartları</h2><span>' + tam + '/4 tamam</span></div><p class="say">' +
-    (cur.sicrama ? 'Dördü birleşti, skora <b>' + cur.sicrama + ' puan</b> eklendi.' : 'Dördü birleşince AJİ skoru ' + SICRAMA + ' puan sıçrar.') + '</p>' +
-    n.map(function(x) {
-      return '<div class="sart iki"><span>' + x.ad + '<small>' + x.txt + '</small></span><span class="t-mid">' + (x.ok ? dur(true, 'tamam') : 'gereken ' + x.hedef) + '</span></div>';
-    }).join('') + '</section>' + (!s ? '' : '<section class="kart"><div class="hd ser"><h2>İri istavrit</h2><span>' + s.tam + '/4 tamam</span></div><p class="say">' +
-    (s.tam === 4 && !cur.lp.isDay ? 'Dördü birleşti, iri istavrit ihtimali yüksek.' : 'Skora girmez, yalnız iri istavrit için bakılır.') + '</p>' +
-    s.l.map(function(x) {
-      return '<div class="sart"><span>' + x.ad + '<small>' + x.txt + '</small></span><i role="img" aria-label="yüzde ' + Math.round(x.v * 100) + ' tamam"><b style="width:' + Math.round(x.v * 100) + '%"></b></i><span class="t-mid">' + (x.v >= 0.99 ? dur(true, 'tamam') : 'hedef ' + x.hedef) + '</span></div>';
-    }).join('') + '</section>');
 }
 function renderDrawer(cur) {
   var d = el('scoreDrawer');
@@ -1877,14 +1852,14 @@ function renderHourlyList() {
   }).join('') + '</section>';
 }
 
-/* Alarm sayfası hep Fındıklı içindir. Şart sınırları computeHiddenMemory48 ve IRI_AKINTI ile aynıdır. */
+/* Alarm sayfası seçili meranın şartlarını ve alarmı açık meraları gösterir. Şart sınırları computeHiddenMemory48 ile aynıdır. */
 function renderAlarm() {
-  var sp = SPOTS.find(function(s) { return s.id === 'findikli'; }), tl = getTl(sp), box = el('alarmBox');
+  var sp = curSpot, ad = shortName(sp), tl = getTl(sp), box = el('alarmBox');
   if (tl.base) {
     box.innerHTML = '<div class="al-bas"><div class="al-ust">' + ikon('zilK', 54, 58) + '<h1>Alarm hesaplanamıyor</h1></div><p>Hava verisi alınamadı. Bağlantı gelince kendiliğinden yenilenir.</p></div>';
     return;
   }
-  var f = findikliAlarmHours(), i = f ? f.from : 0, ev = scoreSpotHour(tl, i, sp);
+  var f = iriAralik(sp), hep = iriMeralar(), i = f ? f.from : 0, ev = scoreSpotHour(tl, i, sp);
   while (!f && ev.lp.isDay && i < 23) ev = scoreSpotHour(tl, ++i, sp);
   var h = tl.hours24[i], moon = moonLight(h) * 100;
   function X(v, a, z) { return 9 + (clamp(v, a, z) - a) / (z - a) * 340; }
@@ -1897,24 +1872,33 @@ function renderAlarm() {
       '<g font-size="13" style="fill:var(--mu)"><text y="57">' + a + u + '</text><text x="358" y="57" text-anchor="end">' + z + u + '</text><text x="' + X(m, a, z) + '" y="57" text-anchor="middle" font-weight="700" style="fill:var(--ink)">' + String(m).replace('.', ',') + u + '</text></g></svg></section>';
   }
   var flow = ev.cm && Number.isFinite(ev.cm.curMax) ? ev.cm.curMax : null;
-  var ok = [ev.nPk >= 20, h.hPa >= 1021, h.temp <= 8, moon <= 25].concat(flow === null ? [] : [flow >= IRI_AKINTI]), okN = ok.filter(Boolean).length;
-  var html = f ? '<div class="al-bas var"><svg aria-hidden="true" width="340" height="122" viewBox="-30 0 700 250" style="overflow:visible"><g transform="translate(-205 805) rotate(-90)"><path d="M-4.5 -640H4.5V0H-4.5Z" transform="translate(671.6 199.5) rotate(0)" fill="url(#c-ip)"/><path d="M662.6 200.5C667.6 194.5 675.6 204.5 680.6 198.5M664.6 191.5C668.6 186.5 674.6 196.5 679.6 190.5" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><use href="#z-agizda-a"/><use href="#c-av"/><use href="#z-agizda"/></g></svg><h1>Bu gece Fındıklı’nın iri gecelerine benziyor</h1><p>Alarm ' + (f.a === f.b ? 'saat ' + f.a + ' için' : f.a + '–' + f.b + ' arasında') + ' açık.</p></div>'
-    : '<div class="al-bas"><div class="al-ust">' + ikon('zilK', 54, 58) + '<h1>Fındıklı’da alarm yok</h1></div><p>' + dayTxt(h) + ' ' + h.hhmm + ' için ' + (ok.length === 5 ? 'beş' : 'dört') + ' şarttan ' + okN + ' tanesi tamam. Alarm yalnız hepsi birden tamamken ve karanlıkta açılır.</p></div>';
-  /* Seçili meranın deneme işareti; Fındıklı'nın şartlarından ayrı ve daha zayıftır */
-  var sel = hoursEval[selIdx], soft = sel && sel.iri && sel.iri.length && !f && !getTl(curSpot).base;
+  var ok = [ev.nPk >= 20, h.hPa >= 1021, h.temp <= 8, moon <= 25], okN = ok.filter(Boolean).length;
+  /* Kırmızı afiş: alarm varsa balık zokada, yoksa zoka boş, balık yüzüyor */
+  var takili = '<g transform="translate(-205 805) rotate(-90)"><path d="M-4.5 -640H4.5V0H-4.5Z" transform="translate(671.6 199.5) rotate(0)" fill="url(#c-ip)"/><path d="M662.6 200.5C667.6 194.5 675.6 204.5 680.6 198.5M664.6 191.5C668.6 186.5 674.6 196.5 679.6 190.5" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><use href="#z-agizda-a"/><use href="#c-av"/><use href="#z-agizda"/></g>';
+  var bos = '<g transform="translate(-578 -144)"><path d="M-4.5 -640H4.5V0H-4.5Z" transform="translate(632 172)" fill="url(#c-ip)"/><path d="M623 173C628 167 636 177 641 171M625 164C629 159 635 169 640 163" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><use href="#z-asili-a"/><use href="#z-asili"/></g><g transform="translate(-86 745) rotate(-90) scale(.88)"><use href="#c-av"/></g>';
+  var html = '<div class="al-bas var"><svg aria-hidden="true" width="340" height="122" viewBox="-30 0 700 250" style="overflow:visible">' + (hep.length ? takili : bos) + '</svg><h1>' +
+    (hep.length ? ((f || hep[0]).yarin ? 'Yarın gece' : 'Bu gece') + ' iri istavrit gecelerine benziyor' : 'İri istavrit alarmı yok') + '</h1><p>' +
+    (f ? ad + ': alarm ' + iriSaat(f) + ' açık. ' + (hep.length === SPOTS.length ? 'Bütün meralarda geçerli.' : hep.length > 1 ? (hep.length - 1) + ' merada daha var.' : '') :
+      hep.length ? ad + ': alarm yok. ' + hep.length + ' merada var.' :
+      ad + ', ' + dayTxt(h) + ' ' + h.hhmm + ': ' + (okN ? 'dört şarttan ' + okN + ' tanesi tamam.' : 'dört şartın hiçbiri tamam değil.') + ' Alarm, dördü birden tamamken ve karanlıkta açılır.') + '</p></div>';
+  /* Seçili meranın deneme işareti; alarmdan ayrı ve daha zayıftır */
+  var sel = hoursEval[selIdx], soft = sel && sel.iri && sel.iri.length && !hep.length && !tl.base;
   if (soft) html += '<div class="warns soft"><b>' + shortName(curSpot) + ', ' + sel.hhmm + ': iri istavrit ' + (sel.iri.length === 2 ? 'alarmı' : 'ihtimali') + ', deneme.</b> ' +
-    sel.iri.map(function(k) { return k === 'sert' ? 'Son iki günde poyraz ' + sel.nPkKmh + ' km/s’e çıktı.' : 'Poyraz yumuşadı.'; }).join(' ') + ' Bu işaret Fındıklı alarmından daha zayıf.</div>';
-  html += '<div class="body"><section class="kart sartlar"><div class="hd ser"><h2>Alarm şartları</h2></div><div class="legend"><span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg>iri çıkan 4 gece</span><span><svg width="14" height="14"><path d="M7 13L1 2H13Z" style="fill:var(--hi)"/></svg>' + (f ? 'bu gece' : 'saat ' + h.hhmm) + '</span><span><svg width="20" height="14"><rect y="1" width="20" height="12" rx="3" style="fill:var(--mid)"/></svg>alarm aralığı</span></div>';
+    sel.iri.map(function(k) { return k === 'sert' ? 'Son iki günde poyraz ' + sel.nPkKmh + ' km/s’e çıktı.' : 'Poyraz yumuşadı.'; }).join(' ') + ' Bu işaret alarmdan daha zayıf.</div>';
+  html += '<div class="body">' + (!hep.length ? '' : '<section class="kart"><div class="hd ser"><h2>Alarm açık meralar</h2><span>' + hep.length + '/' + SPOTS.length + '</span></div><div class="favs num">' +
+    hep.slice(0, 6).map(function(x) { return '<button type="button" onclick="iriAc(\'' + x.sp.id + '\')"><span>' + shortName(x.sp) + '</span>' + blok(x.top) + '</button>'; }).join('') +
+    '</div><p class="mu" style="margin-top:8px;font-size:15px;">' + (hep.length > 6 ? 'AJİ skoru en yüksek 6 mera. ' : '') + 'Dokununca o meranın en iyi alarm saati açılır.</p></section>');
+  html += '<section class="kart sartlar"><div class="hd ser"><h2>Alarm şartları</h2><button type="button" class="lnk" onclick="openSpots()">' + ad + ' ▾</button></div><div class="legend"><span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg>iri çıkan 4 gece</span><span><svg width="14" height="14"><path d="M7 13L1 2H13Z" style="fill:var(--hi)"/></svg>' + (f ? (f.yarin ? 'yarın gece' : 'bu gece') : 'saat ' + h.hhmm) + '</span><span><svg width="20" height="14"><rect y="1" width="20" height="12" rx="3" style="fill:var(--mid)"/></svg>alarm aralığı</span></div>';
   html += strip('Son 2 günün en sert poyrazı', 0, 40, 20, 40, [24.6, 25.6, 24.7, 24.1], ev.nPk, Math.round(ev.nPk) + ' km/s', '', ok[0]);
   html += strip('Basınç', 1005, 1040, 1021, 1040, [1027, 1032, 1023, 1030], h.hPa, Math.round(h.hPa) + ' hPa', '', ok[1]);
   html += strip('Hava sıcaklığı', 0, 20, 0, 8, [6, 2, 3, 2.3], h.temp, Math.round(h.temp) + '°C', '°', ok[2]);
   html += strip('Ay ışığı', 0, 100, 0, 25, [3, 0, 0, 0], moon, moon < 1 ? 'yok' : '%' + Math.round(moon), '%', ok[3]);
 
-  if (flow !== null) html += strip('Ana akıntı', 0, 2, IRI_AKINTI, 2, [1.04, 0.86, 0.76, 0.99], flow, trNum(flow, 2) + ' m/s', '', ok[4]);
-  html += '<p style="font-size:15px;margin-top:4px;">' + (flow === null ? 'Ana akıntı verisi yok, alarmda aranmadı.' : 'Kıyıya 1 km içindeki en hızlı su. 0,6 m/s’de 13 cm’lik istavrit yarım saatten fazla duramaz, iri durabilir.') + '</p></section>';
+  html += '<section class="strip"><div class="hd"><h3>Ana akıntı</h3><span class="cd">' + (flow === null ? 'veri yok' : trNum(flow, 2) + ' m/s') + '</span></div><p class="mu" style="font-size:15px;margin-top:4px;">' +
+    (flow === null ? '' : flow >= IRI_AKINTI ? 'Güçlü. Küçükler burada uzun duramaz, iri istavrit durabilir. ' : 'Zayıf. Bildiğimiz iri gecelerin çoğu 0,7 m/s üstündeydi. ') + 'Bilgi içindir, alarmı değiştirmez.</p></section></section>';
 
   html += windChart(tl, ev) + '<p>Alarm havanın benzediğini söyler, balık garantisi vermez.</p>' +
-    '<button type="button" class="btn" onclick="' + (f ? 'openFindikliAlarm()' : 'pickSpot(\'findikli\')') + '">Fındıklı’yı aç</button></div>';
+    (f ? '<button type="button" class="btn" onclick="iriAc(\'' + sp.id + '\')">' + ad + ', en iyi alarm saatini aç</button>' : '<button type="button" class="btn" onclick="openSpots()">Başka mera seç</button>') + '</div>';
   box.innerHTML = html;
 }
 
@@ -2148,7 +2132,7 @@ function switchTab(t) {
 /* Mera seçme penceresi */
 function openSpots(m) { if (m) spotsMode = m; el('spotSearch').value = ''; el('geoToast').hidden = true; renderSpotsList(); el('spotsModal').className = 'modal-ov open'; }
 function closeSpots() { el('spotsModal').className = 'modal-ov'; }
-function pickSpot(id) { closeSpots(); if (activeTab !== 'today' && activeTab !== 'hourly') switchTab('today'); window.scrollTo(0, 0); selectSpot(id); }
+function pickSpot(id) { closeSpots(); if (activeTab === 'map') switchTab('today'); window.scrollTo(0, 0); selectSpot(id); }
 
 function selectSpot(id) {
   for (var i = 0; i < SPOTS.length; i++) { if (SPOTS[i].id === id) { curSpot = SPOTS[i]; break; } }
