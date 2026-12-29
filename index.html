@@ -4,15 +4,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>İstanbul Aji Radar • Canlı Kıyı İstavrit &amp; LRF Rehberi</title>
-<meta name="description" content="32 İstanbul merası için canlı akıntı, su rengi, km/s rüzgar yönü ve 0–15m kıyı LRF istavrit rehberi.">
+<title>İstanbul Aji Radar • Canlı Kıyı İstavrit &amp; Ajing Rehberi</title>
+<meta name="description" content="32 İstanbul merası için canlı akıntı, su rengi, km/s rüzgar yönü ve 0–15m kıyı ajing istavrit rehberi.">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Aji Radar">
-<meta property="og:title" content="İstanbul Aji Radar • Canlı Kıyı İstavrit &amp; LRF Rehberi">
-<meta property="og:description" content="32 İstanbul merası için canlı akıntı, km/s rüzgar yönü ve 0–15m kıyı LRF tahmini.">
+<meta property="og:title" content="İstanbul Aji Radar • Canlı Kıyı İstavrit &amp; Ajing Rehberi">
+<meta property="og:description" content="32 İstanbul merası için canlı akıntı, km/s rüzgar yönü ve 0–15m kıyı ajing tahmini.">
 <meta property="og:type" content="website">
 <style>
   :root {
@@ -262,7 +262,7 @@
         </div>
         <div style="min-width:0;">
           <div class="b-ttl">İstanbul Aji Radar</div>
-          <div class="b-sub">Canlı Kıyı İstavrit &amp; LRF Rehberi</div>
+          <div class="b-sub">Canlı Kıyı İstavrit &amp; Ajing Rehberi</div>
         </div>
       </div>
       <div class="hdr-acts">
@@ -306,7 +306,9 @@
         </button>
       </div>
 
-      <div id="decisionSummary" class="dec-sum">Kıyı LRF avı için uygun zaman. Rüzgar yönetilebilir, balık yakın kıyı eşiğinde aktif.</div>
+      <div id="decisionSummary" class="dec-sum">Kıyı ajing avı için uygun zaman. Rüzgar yönetilebilir, balık yakın kıyı eşiğinde aktif.</div>
+      <button type="button" id="findikliNote" class="b-hi" hidden onclick="openFindikliAlarm()" style="width:100%;text-align:left;font:inherit;font-size:12px;line-height:1.45;font-weight:800;border-radius:10px;padding:10px;margin:0 0 10px;cursor:pointer;"></button>
+      <div id="iriNote" hidden style="font-size:12px;line-height:1.45;font-weight:700;border-radius:10px;padding:8px 10px;margin:0 0 10px;"></div>
       <div id="dataNote" style="font-size:11px;line-height:1.45;font-weight:600;color:var(--muted);margin:-2px 0 10px;"></div>
 
       <!-- 4 KUTULU SADE SAHİL ÖZETİ (BİLİMSEL KISALTMASIZ, KM/S CİNSİNDEN) -->
@@ -484,7 +486,7 @@
   <section id="tab-tackle" class="tab-pane">
     <div class="card">
       <div class="sec-hd">
-        <h2 class="sec-ttl">🪝 Bu Saate Uygun LRF Takımı</h2>
+        <h2 class="sec-ttl">🪝 Bu Saate Uygun Ajing Takımı</h2>
         <span id="tkHeaderTag" class="mini-btn num">Şu An</span>
       </div>
       <div class="grid-2" style="margin-bottom:8px;">
@@ -604,7 +606,7 @@ function setupSingleFilePWA() {
     var manifest = {
       name: 'İstanbul Aji Radar',
       short_name: 'Aji Radar',
-      description: '32 İstanbul merası için canlı kıyı istavrit ve LRF rehberi',
+      description: '32 İstanbul merası için canlı kıyı istavrit ve ajing rehberi',
       start_url: './',
       display: 'standalone',
       background_color: '#000000',
@@ -898,7 +900,7 @@ function buildClearSummary(verdict, cast, fish, wKmh, wName, sh, curInfo, lp, zN
       var whyHard = (wKmh >= 20 && (curInfo.lbl === 'Sert' || curInfo.lbl === 'Çok Sert'))
         ? ('sert rüzgar (' + wKmh + ' km/s ' + wName + ') ve ' + curInfo.lbl.toLowerCase() + ' akıntı')
         : (wKmh >= 19 ? (wKmh + ' km/s ' + wName + ' (' + sh.shortTag.toLowerCase() + ') rüzgarı') : (curInfo.lbl === 'Veri yok' ? 'ani esintili rüzgar' : curInfo.lbl.toLowerCase() + ' akıntı'));
-      return 'Suda balık iştahı iyi (%' + fish + ') ancak ' + whyHard + ' ince LRF takımıyla atışı çok zorlaştırıyor. Rüzgara daha kuytu meralara bakabilirsiniz.';
+      return 'Suda balık iştahı iyi (%' + fish + ') ancak ' + whyHard + ' ince ajing takımıyla atışı çok zorlaştırıyor. Rüzgara daha kuytu meralara bakabilirsiniz.';
     }
     if (cast >= 55 && fish < 45) {
       return 'Hava atış için rahat (' + wKmh + ' km/s) fakat bu saatte ışık ve su şartları durgun; balık kıyıda nazlı olabilir.';
@@ -906,7 +908,7 @@ function buildClearSummary(verdict, cast, fish, wKmh, wName, sh, curInfo, lp, zN
     return wKmh + ' km/s ' + wName + ' ve mevcut su şartları bu saatte kıyıdan hafif takımla avı zorlaştırıyor.';
   }
   if (verdict === 'AVLA') {
-    return 'Kıyıdan LRF için çok uygun zaman! Rüzgar rahat (' + wKmh + ' km/s ' + sh.shortTag.toLowerCase() + '), balık ' + zName + ' hattında (' + recG + ') aktif.';
+    return 'Kıyıdan ajing için çok uygun zaman! Rüzgar rahat (' + wKmh + ' km/s ' + sh.shortTag.toLowerCase() + '), balık ' + zName + ' hattında (' + recG + ') aktif.';
   }
   if (fish >= 58 && cast < 50) {
     return 'Balık kıyıda aktif fakat ' + wKmh + ' km/s rüzgar/akıntı biraz zorluyor; ' + recG + ' ağırlıkla ' + drop.dist + ' eşiğinden balık alınabilir.';
@@ -1022,6 +1024,21 @@ function buildBaselineTimeline() {
   return { base: true, nowRawIdx: nowRawIdx, raw96: raw96, hours24: raw96.slice(nowRawIdx, nowRawIdx + 24) };
 }
 
+/* Ayın verdiği ışık (0–1): aydınlık yüzey oranı × yüksekliğin sinüsü. Ay batıksa 0.
+   Boğaz için kısaltılmış ay konumu; birkaç derecelik hata payı vardır. */
+function moonLight(h) {
+  var R = Math.PI / 180, n = Date.UTC(h.y, h.m - 1, h.d, h.hr - 3) / 86400000 - 10957.5;
+  var mA = (134.963 + 13.064993 * n) * R, sA = (357.529 + 0.98560028 * n) * R, el = (297.850 + 12.190749 * n) * R;
+  var lon = (218.316 + 13.176396 * n + 6.289 * Math.sin(mA) + 1.274 * Math.sin(2 * el - mA) + 0.658 * Math.sin(2 * el)) * R;
+  var lat = 5.128 * Math.sin((93.272 + 13.229350 * n) * R) * R, ob = 23.4397 * R;
+  var sun = (280.459 + 0.98564736 * n + 1.915 * Math.sin(sA)) * R;
+  var dec = Math.asin(Math.sin(lat) * Math.cos(ob) + Math.cos(lat) * Math.sin(ob) * Math.sin(lon));
+  var ra = Math.atan2(Math.sin(lon) * Math.cos(ob) - Math.tan(lat) * Math.sin(ob), Math.cos(lon));
+  var ha = (280.16 + 360.9856235 * n + 29.02) * R - ra, phi = 41.04 * R;
+  var sinAlt = Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(ha);
+  return Math.max(0, sinAlt) * (1 - Math.cos(lat) * Math.cos(lon - sun)) / 2;
+}
+
 function computeHiddenMemory48(raw96, tIdx, sp) {
   var idx = clamp(tIdx, 0, raw96.length - 1), cur = raw96[idx];
   var s48 = Math.max(0, idx - 48), s24 = Math.max(0, idx - 24);
@@ -1046,14 +1063,30 @@ function computeHiddenMemory48(raw96, tIdx, sp) {
     pSum += numOr(raw96[p].windMs, 2.8) * Math.cos(((numOr(raw96[p].windDir, 0) - 32) * Math.PI) / 180) * wt;
     pWt += wt;
   }
-  var push = pWt > 0 ? pSum / pWt : 0, pFish = 0, pCast = 0, gNudge = 0;
+  var push = pWt > 0 ? pSum / pWt : 0, pFish = 0, pCast = 0, gNudge = 0, north = 0;
   if (push > 3.0 && sp.strait === 1) {
     if (sp.cur >= 2 && sp.shelterBonus < 0.22) { pCast = -5; gNudge = 0.35; }
-    else if (sp.shelterBonus >= 0.25) pFish = 3;
   } else if (push < -2.8) {
-    if (sp.strait === 1 && sp.shoreType === 'dik_rihtim') { pFish = 4; pCast = 2; }
+    if (sp.strait === 1 && sp.shoreType === 'dik_rihtim') pCast = 2;
     else if (sp.strait === -1) { pFish = -7; pCast = -3; }
   }
+  /* Poyraz Boğaz akıntısını güçlendirir, lodos zayıflatır. 2026 av kayıtlarında iri istavrit
+     geceleri iki gün poyrazdan sonra, lodos sonrası ise kısır geldi. */
+  if (sp.strait === 1) { north = clamp(Math.round(push * 2), -8, 8); pFish += north; }
+
+  /* İri istavrit alarmı (deneme). 2026 av kayıtlarından: Boğaz'da son 48 saatte sert poyraz
+     (en az 22 km/s) ve poyrazın yumuşaması (en az 14 km/s'lik zirvenin %60'ına inmesi). */
+  var nPk = 0, iri = [];
+  if (sp.strait === 1) {
+    for (var q = Math.max(0, idx - 47); q <= idx; q++) {
+      nPk = Math.max(nPk, numOr(raw96[q].windMs, 0) * Math.cos(((numOr(raw96[q].windDir, 0) - 32) * Math.PI) / 180));
+    }
+    if (nPk * 3.6 >= 22) iri.push('sert');
+    if (nPk * 3.6 >= 14 && cur.windMs <= nPk * 0.6) iri.push('yumusadi');
+  }
+  /* Fındıklı alarmı: 5, 7, 14 ve 17 Aralık 2026 iri istavrit gecelerinin ortak havası, biraz pay bırakılarak.
+     O gecelerde poyraz zirvesi 24–26 km/s, basınç 1023–1032 hPa, hava 2–6°C, ay batık ya da zayıftı. */
+  var iriFindikli = sp.id === 'findikli' && nPk * 3.6 >= 20 && cur.hPa >= 1021 && cur.temp <= 8 && moonLight(cur) <= 0.25;
 
   var pk = 0, pkAge = 99;
   for (var b = Math.max(0, idx - 36); b < Math.max(0, idx - 4); b++) {
@@ -1062,7 +1095,10 @@ function computeHiddenMemory48(raw96, tIdx, sp) {
   }
   var brk = (pk >= 6.8 && cur.windMs <= 4.6 && cur.windMs <= pk * 0.62 && pkAge <= 20) ? (muddy ? 3 : 6) : 0;
 
-  return { fishAdj: tAdj + rAdj + pFish + brk, castAdj: pCast, gate: clamp(Math.min(tGate, rGate), 0.74, 1.0), muddy: muddy, gNudge: gNudge };
+  /* Boğaz'da rüzgar sonrası sakinlik puanı yalnız poyrazdan sonra verilir, lodostan sonra değil. */
+  if (sp.strait === 1 && push < 0) brk = 0;
+
+  return { iriFindikli: iriFindikli, fishAdj: tAdj + rAdj + pFish + brk, castAdj: pCast, gate: clamp(Math.min(tGate, rGate), 0.74, 1.0), muddy: muddy, gNudge: gNudge, north: north, iri: iri, nPkKmh: Math.round(nPk * 3.6) };
 }
 
 function evalShoreWind(deg, sp) {
@@ -1128,7 +1164,7 @@ function scoreSpotHour(tl, offset, sp) {
       cRows.push({ s: '+İyi', c: 't-pos', t: 'Yandan Hafif Rüzgar (' + wKmh + ' km/s ' + wName + ')', d: 'Yem suya düştüğü an ipin boşluğunu sararak rahatça avlanabilirsiniz.' });
     } else {
       cast = Math.max(20, Math.round(62 - (effW - 3.5) * 8 + (isDik ? 5 : 0)));
-      cRows.push({ s: '-Zor', c: 't-neg', t: 'Yandan Sert Rüzgar (' + wKmh + ' km/s ' + wName + ')', d: 'Yandan esen sert rüzgar ince LRF ipini şişirir; vuruşları duymak zorlaşır.' });
+      cRows.push({ s: '-Zor', c: 't-neg', t: 'Yandan Sert Rüzgar (' + wKmh + ' km/s ' + wName + ')', d: 'Yandan esen sert rüzgar ince ajing ipini şişirir; vuruşları duymak zorlaşır.' });
     }
   } else {
     if (effW <= 3.2) {
@@ -1136,7 +1172,7 @@ function scoreSpotHour(tl, offset, sp) {
       cRows.push({ s: 'Orta', c: 't-mid', t: 'Karşıdan Esinti (' + wKmh + ' km/s ' + wName + ')', d: 'Atış mesafesi biraz kısalır; yakın duvar ve eşik önünde çalışın.' });
     } else {
       cast = Math.max(12, Math.round(43 - (effW - 3.2) * 8 + (isDik && actZone === 0 ? 8 : 0)));
-      cRows.push({ s: '-Çok Zor', c: 't-neg', t: 'Karşıdan Sert Rüzgar (' + wKmh + ' km/s ' + wName + ')', d: 'Hafif LRF yemini karşı rüzgara atmak çok zordur.' });
+      cRows.push({ s: '-Çok Zor', c: 't-neg', t: 'Karşıdan Sert Rüzgar (' + wKmh + ' km/s ' + wName + ')', d: 'Hafif ajing yemini karşı rüzgara atmak çok zordur.' });
     }
   }
   if (gMs >= 5.6 || gJump >= 2.2) {
@@ -1234,9 +1270,15 @@ function scoreSpotHour(tl, offset, sp) {
 
   var hPa = Math.round(numOr(h.hPa, 1016)), pTr = numOr(h.pTrend, 0);
   var pTrTxt = pTr <= -0.6 ? 'Hafif düşüşte' : (pTr >= 0.7 ? 'Yükselişte' : 'Sabit & dengeli');
-  var pSc = ((hPa >= 1011 && hPa <= 1019) ? 5 : (hPa > 1023 ? -5 : 0)) + ((pTr <= -0.6 && pTr >= -3.2) ? 3 : ((pTr > 3.5 || pTr < -4.2) ? -3 : 0));
+  var pSc = (pTr <= -0.6 && pTr >= -3.2) ? 3 : ((pTr > 3.5 || pTr < -4.2) ? -3 : 0);
   fish += pSc;
-  fRows.push({ s: pSc >= 4 ? '+İyi' : (pSc <= -3 ? '-Zayıf' : 'Normal'), c: pSc >= 4 ? 't-pos' : (pSc <= -3 ? 't-neg' : 't-mid'), t: 'Hava Basıncı (' + hPa + ' hPa)', d: pTrTxt + (pSc >= 4 ? '; balığın yeme vuruşunu destekliyor.' : '.') });
+  fRows.push({ s: pSc >= 3 ? '+İyi' : (pSc <= -3 ? '-Zayıf' : 'Normal'), c: pSc >= 3 ? 't-pos' : (pSc <= -3 ? 't-neg' : 't-mid'), t: 'Hava Basıncı (' + hPa + ' hPa)', d: pTrTxt + (pSc >= 3 ? '; balığın yeme vuruşunu destekliyor.' : '.') });
+
+  if (mem.north >= 3) {
+    fRows.push({ s: '+İyi', c: 't-pos', t: 'Son 2 Gün Poyrazlı', d: 'Poyraz Boğaz akıntısını canlandırır; kayıtlı iri istavrit avlarının çoğu böyle havada geldi.' });
+  } else if (mem.north <= -3) {
+    fRows.push({ s: '-Zayıf', c: 't-neg', t: 'Son 2 Gün Lodoslu', d: 'Lodos Boğaz akıntısını zayıflatır; kayıtlı lodos avı kısır ve küçük boydu.' });
+  }
 
   if (sp.orkozStrength >= 0.70) {
     var ob = Math.round(sp.orkozStrength * 6);
@@ -1289,7 +1331,7 @@ function scoreSpotHour(tl, offset, sp) {
     temp: h.temp, rain: h.rain, rainProb: h.rainProb, cloud: h.cloud,
     windMs: wMs, gustMs: gMs, gJump: gJump, wKmh: wKmh, gKmh: gKmh, gJumpKmh: gJumpKmh,
     windDir: h.windDir, wName: wName,
-    hPa: hPa, pTrTxt: pTrTxt, sst: sst, sstRound: sstRound, wave: h.wave, wavePeriod: h.wavePeriod,
+    hPa: hPa, pTrTxt: pTrTxt, pSc: pSc, iri: lp.isDay ? [] : mem.iri, iriFindikli: !lp.isDay && mem.iriFindikli, nPkKmh: mem.nPkKmh, sst: sst, sstRound: sstRound, wave: h.wave, wavePeriod: h.wavePeriod,
     cm: cm, effCur: effCur, orkozAlert: orkozAlert, curInfo: curInfo, waterInfo: waterInfo,
     sh: sh, lp: lp, actZone: actZone, zName: zNames[actZone],
     cast: cast, fish: fish, total: total, verdict: verdict, vCls: vCls,
@@ -1427,6 +1469,35 @@ function parseTimeline(wData, mData, wModels) {
 }
 
 /* Seçili mera ve saat için hangi verinin gerçek, hangisinin eksik ya da eski olduğu */
+/* Puanı değiştirmez; yalnızca karar kartında gösterilir. */
+function iriAlarm(cur) {
+  if (getTl(curSpot).base) return null;
+  if (cur.iriFindikli) return { both: true, text: '🎣 İRİ İSTAVRİT ALARMI: Hava, Fındıklı\'da iri istavrit çıkan gecelere benziyor. Son 2 günde poyraz '
+    + cur.nPkKmh + ' km/s\'e çıktı, basınç ' + Math.round(cur.hPa) + ' hPa, hava ' + Math.round(cur.temp) + '°C, gece karanlık.' };
+  if (!cur.iri || !cur.iri.length) return null;
+  var why = { sert: 'son 2 günde poyraz ' + cur.nPkKmh + ' km/s\'e çıktı', yumusadi: 'poyraz şimdi yumuşadı' };
+  var both = cur.iri.length === 2;
+  return { both: both, text: (both ? '🎣 İri istavrit alarmı' : '🐟 İri istavrit ihtimali') + ' (deneme): '
+    + cur.iri.map(function(k) { return why[k]; }).join(', ') + '.' };
+}
+
+/* Hangi mera seçili olursa olsun, önümüzdeki 24 saatte Fındıklı alarmı varsa haber verir */
+function findikliAlarmHours() {
+  var sp = SPOTS.find(function(s) { return s.id === 'findikli'; }), tl = sp && getTl(sp), from = -1, to = -1;
+  if (!tl || tl.base) return null;
+  for (var i = 0; i < 24; i++) {
+    if (scoreSpotHour(tl, i, sp).iriFindikli) { if (from < 0) from = i; to = i; }
+    else if (from >= 0) break;
+  }
+  return from < 0 ? null : { from: from, a: tl.hours24[from].hhmm, b: tl.hours24[to].hhmm };
+}
+function openFindikliAlarm() {
+  var f = findikliAlarmHours();
+  if (!f) return;
+  selIdx = f.from;
+  selectSpot('findikli');
+}
+
 function dataNotes(cur) {
   var notes = [], tl = getTl(curSpot), h = tl.hours24[cur.idx] || {};
   if (tl.base) {
@@ -1551,6 +1622,13 @@ function renderToday(cur) {
 
   document.getElementById('decisionSummary').textContent = cur.reason;
   if (getTl(curSpot).base) { vt.textContent = 'HAVA VERİSİ YOK'; vt.style.color = 'var(--amb)'; }
+  var iri = iriAlarm(cur), iriEl = document.getElementById('iriNote');
+  iriEl.hidden = !iri;
+  iriEl.className = iri ? (iri.both ? 'b-hi' : 'b-md') : '';
+  iriEl.textContent = iri ? iri.text : '';
+  var fa = cur.iriFindikli ? null : findikliAlarmHours(), faEl = document.getElementById('findikliNote');
+  faEl.hidden = !fa;
+  faEl.textContent = fa ? '🎣 Fındıklı\'da iri istavrit alarmı: ' + (fa.a === fa.b ? fa.a : fa.a + '–' + fa.b) + ' ›' : '';
   document.getElementById('dataNote').innerHTML = dataNotes(cur).map(function(n) { return '<div>' + n + '</div>'; }).join('');
 
   // 4-Box Clean Everyday Coastal Summary
@@ -1732,7 +1810,7 @@ function renderMapUI(cur) {
   document.getElementById('gustJump').textContent = '+' + cur.gJumpKmh + ' km/s artış';
   if (cur.gustMs >= 7.8 || cur.gJump >= 3.2) {
     gb.className = 'gust-box crit'; gbd.className = 'bdg b-lo'; gbd.textContent = 'SERT DARBELİ';
-    document.getElementById('gustDesc').textContent = 'Ara sıra ' + cur.gKmh + ' km/s sert rüzgar darbeleri vuruyor! İnce LRF ipi şişeceği için kamış ucunu suya yakın tutun.';
+    document.getElementById('gustDesc').textContent = 'Ara sıra ' + cur.gKmh + ' km/s sert rüzgar darbeleri vuruyor! İnce ajing ipi şişeceği için kamış ucunu suya yakın tutun.';
   } else if (cur.gustMs >= 5.6 || cur.gJump >= 2.2) {
     gb.className = 'gust-box warn'; gbd.className = 'bdg b-md'; gbd.textContent = 'DARBELİ';
     document.getElementById('gustDesc').textContent = 'Zaman zaman +' + cur.gJumpKmh + ' km/s ani esintiler var; yem suya düşünce ipin boşluğunu hemen alın.';
@@ -1772,8 +1850,8 @@ function renderMapUI(cur) {
   document.getElementById('wxRainSub').textContent = '%' + cur.rainProb + ' yağmur ihtimali • %' + cur.cloud + ' bulut';
 
   var pBdg = document.getElementById('wxPressBdg');
-  pBdg.className = 'bdg ' + ((cur.hPa >= 1011 && cur.hPa <= 1020) ? 'b-hi' : 'b-md');
-  pBdg.textContent = (cur.hPa >= 1011 && cur.hPa <= 1020) ? 'İdeal' : 'Normal';
+  pBdg.className = 'bdg ' + (cur.pSc >= 3 ? 'b-hi' : (cur.pSc <= -3 ? 'b-lo' : 'b-md'));
+  pBdg.textContent = cur.pSc >= 3 ? 'İyi' : (cur.pSc <= -3 ? 'Zayıf' : 'Normal');
   document.getElementById('wxPressVal').textContent = cur.hPa + ' hPa';
   document.getElementById('wxPressSub').textContent = cur.pTrTxt;
 
