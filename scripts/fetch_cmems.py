@@ -14,6 +14,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import numpy as np
+import xarray as xr
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "marine.json"
@@ -42,11 +43,15 @@ GROUPS = {
         ("blk", ["cmems_mod_blk_phy-sal_anfc_2.5km_PT1H-m"], 6.0),
     ]),
 }
+# Sıcak alt su için: meranın önünde 20 m derinliği olan en yakın hücrede üç derinlik
+DEEP_LEVELS = {"t10_c": 10.0, "t15_c": 15.0, "t20_c": 20.0}
+GROUPS["deep"] = (["t20_c", "t15_c", "t10_c"], [("mrm", GROUPS["temperature"][1][0][1], 1.5)])
 CHL_ID = "cmems_obs-oc_blk_bgc-plankton_nrt_l4-gapfree-multi-1km_P1D"
 FIELDS = {
-    "current": ("cur_ms", "cur_deg"),
+    "current": ("cur_ms", "cur_deg", "cur_max_ms"),
     "temperature": ("sea_temp_c",),
     "salinity": ("salinity_psu",),
+    "deep": ("t20_c", "t15_c", "t10_c"),
 }
 
 
@@ -58,8 +63,8 @@ def load_spots(html):
     return {sid: {"lat": float(lat), "lon": float(lon)} for sid, lat, lon in rows}
 
 
-def open_loaded(ids, variables, start, end, depth=True, tries=3, wait=20, opener=None):
-    """Veriyi açar ve bellege indirir. Başarısızsa None döner."""
+def open_loaded(ids, variables, start, end, depth=(0.0, 5.0), tries=3, wait=20, opener=None):
+    """Veriyi açar ve belleğe indirir. (0, 5) aralığında en üst katmanı alır. Başarısızsa None döner."""
     if opener is None:
         import copernicusmarine
         opener = copernicusmarine.open_dataset
@@ -70,12 +75,12 @@ def open_loaded(ids, variables, start, end, depth=True, tries=3, wait=20, opener
         start_datetime=start, end_datetime=end,
     )
     if depth:
-        kwargs.update(minimum_depth=0.0, maximum_depth=5.0)
+        kwargs.update(minimum_depth=depth[0], maximum_depth=depth[1])
     for attempt in range(1, tries + 1):
         for dataset_id in ids:
             try:
                 ds = opener(dataset_id=dataset_id, **kwargs)
-                if "depth" in ds.dims:
+                if "depth" in ds.dims and depth == (0.0, 5.0):
                     ds = ds.isel(depth=0)
                 ds = ds.load()
                 if ds.sizes.get("time", 0) > 0:
@@ -88,13 +93,29 @@ def open_loaded(ids, variables, start, end, depth=True, tries=3, wait=20, opener
     return None
 
 
-def nearest_cell(ds, var, lat, lon, max_km):
-    """Meraya en yakın, verisi olan deniz hücresi: (enlem sırası, boylam sırası, uzaklık km)."""
+def open_deep(ids, start, end, **kw):
+    """10, 15 ve 20 metredeki sıcaklığı ayrı değişkenler olarak döndürür."""
+    ds = open_loaded(ids, ["thetao"], start, end, depth=(9.0, 21.0), **kw)
+    if ds is None or "depth" not in ds.dims:
+        return None
+    levels = {name: ds["thetao"].sel(depth=z, method="nearest") for name, z in DEEP_LEVELS.items()}
+    if any(abs(float(a["depth"]) - DEEP_LEVELS[n]) > 1.0 for n, a in levels.items()):
+        return None
+    return xr.Dataset({name: a.drop_vars("depth") for name, a in levels.items()})
+
+
+def cell_distances(ds, var, lat, lon):
+    """Her hücrenin noktaya uzaklığı (km); verisi olmayan (kara) hücre sonsuz uzaktır."""
     valid = np.isfinite(ds[var].transpose("time", "latitude", "longitude").values).any(axis=0)
     lats, lons = ds["latitude"].values, ds["longitude"].values
     dy = (lats[:, None] - lat) * 111.2
     dx = (lons[None, :] - lon) * 111.2 * math.cos(math.radians(lat))
-    dist = np.where(valid, np.hypot(dy, dx), np.inf)
+    return np.where(valid, np.hypot(dy, dx), np.inf)
+
+
+def nearest_cell(ds, var, lat, lon, max_km):
+    """Meraya en yakın, verisi olan deniz hücresi: (enlem sırası, boylam sırası, uzaklık km)."""
+    dist = cell_distances(ds, var, lat, lon)
     i, j = np.unravel_index(np.argmin(dist), dist.shape)
     return (int(i), int(j), float(dist[i, j])) if dist[i, j] <= max_km else None
 
@@ -112,6 +133,13 @@ def extract(ds, group, lat, lon, max_km):
         return {}, None
     i, j, km = cell
     cols = [ds[v].transpose("time", "latitude", "longitude").values[:, i, j] for v in variables]
+    main_flow = None
+    if group == "current":
+        # Kıyı hücresi iskele önündeki akıntıyı göstermeyebilir; 1 km içindeki en hızlı su da saklanır
+        near = cell_distances(ds, variables[0], lat, lon) <= 1.0
+        if near.sum() >= 3:  # 2,5 km'lik modelde bu kadar yakın hücre yoktur
+            u, v = (ds[k].transpose("time", "latitude", "longitude").values[:, near] for k in variables)
+            main_flow = dict(zip(ds["time"].values, np.nanmax(np.hypot(u, v), axis=1)))
     out = {}
     for t, *vals in zip(ds["time"].values, *cols):
         if not all(np.isfinite(v) for v in vals):
@@ -120,8 +148,10 @@ def extract(ds, group, lat, lon, max_km):
             uo, vo = map(float, vals)
             entry = {"cur_ms": round(math.hypot(uo, vo), 2),
                      "cur_deg": round((math.degrees(math.atan2(uo, vo)) + 360) % 360) % 360}
+            if main_flow is not None:
+                entry["cur_max_ms"] = round(float(main_flow[t]), 2)
         else:
-            entry = {FIELDS[group][0]: round(float(vals[0]), 2)}
+            entry = {f: round(float(v), 2) for f, v in zip(FIELDS[group], vals)}
         out[hour_key(t)] = entry
     return out, round(km, 2)
 
@@ -145,7 +175,7 @@ def build_point(lat, lon, data, prev, now_key):
     for group, (_, sources) in GROUPS.items():
         found, info = {}, None
         for name, _, max_km in sources:
-            ds = data[group].get(name)
+            ds = data.get(group, {}).get(name)
             if ds is None:
                 continue
             found, km = extract(ds, group, lat, lon, max_km)
@@ -153,7 +183,7 @@ def build_point(lat, lon, data, prev, now_key):
                 info = {"model": name, "km": km}
                 break
         old = prev.get("src", {}).get(group)
-        fine_failed = data[group].get("mrm") is None
+        fine_failed = data.get(group, {}).get("mrm") is None
         keep_old = old and (not found or (fine_failed and old["model"] == "mrm" and info["model"] != "mrm"))
         if keep_old:
             old_vals = {t: {f: h[f] for f in FIELDS[group] if f in h} for t, h in prev_hours.items()}
@@ -212,11 +242,12 @@ def main():
 
     data = {
         group: {name: open_loaded(ids, variables, start, end) for name, ids, _ in sources}
-        for group, (variables, sources) in GROUPS.items()
+        for group, (variables, sources) in GROUPS.items() if group != "deep"
     }
+    data["deep"] = {"mrm": open_deep(GROUPS["deep"][1][0][1], start, end)}
     chl_ds = open_loaded(
         [CHL_ID], ["CHL"],
-        (now - timedelta(days=4)).strftime("%Y-%m-%dT00:00:00"), now.strftime("%Y-%m-%dT23:59:59"), depth=False,
+        (now - timedelta(days=4)).strftime("%Y-%m-%dT00:00:00"), now.strftime("%Y-%m-%dT23:59:59"), depth=None,
     )
 
     out = build_output(spots, data, chl_ds, prev, now)
