@@ -162,6 +162,7 @@
   .srcd p { font-size: 15px; margin-bottom: 8px; }
   .kck { font-size: 24px; }
   .sart { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 104px; gap: 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--ln); font-size: 16px; line-height: 1.25; }
+  .sart.iki { grid-template-columns: minmax(0, 1fr) minmax(0, 150px); }
   .sart:last-child { border-bottom: 0; } .sart small { display: block; font-size: 14px; color: var(--mu); }
   .sart i { height: 12px; border-radius: 3px; background: var(--lo); overflow: hidden; } .sart i b { display: block; height: 100%; background: var(--mid); }
   .sart > span:last-child { text-align: right; font-size: 14px; }
@@ -979,9 +980,7 @@ function evalShoreWind(deg, sp) {
 var IRI_AKINTI = 0.6;
 /* Her saatin aldığı başlangıç balık puanı ve AJİ skorunun sınırları. 28 ile sıradan bir Boğaz gecesi 50 civarında kalır. */
 var FISH_BASE = 28, AVLA_MIN = 64, DENE_MIN = 36;
-/* Sıçrama: iri istavrit gecelerinde birlikte görülen dört şart. Her biri 0–1 arası tamamlanır ve birbiriyle
-   çarpılır; yani biri yoksa ek puan da yoktur, dördü tamken skora en çok SICRAMA puan eklenir. */
-var SICRAMA = 15;
+/* İri istavrit gecelerinde birlikte görülen dört şart. Yalnız gösterilir, AJİ skoruna girmez. */
 function sartlar(sp, h, mem, cm, sst, warm) {
   var moon = moonLight(h), flow = cm && Number.isFinite(cm.curMax) ? cm.curMax : null, t20 = cm && Number.isFinite(cm.t20) ? cm.t20 : null;
   var l = [
@@ -990,7 +989,28 @@ function sartlar(sp, h, mem, cm, sst, warm) {
     { ad: 'Ana akıntı', v: flow === null ? 0.5 : clamp((flow - 0.3) / 0.3, 0, 1), txt: flow === null ? 'veri yok' : trNum(flow, 2) + ' m/s', hedef: '0,6 m/s' },
     { ad: 'Ilık su', v: Math.max(warm, clamp((sst - 11) / 3, 0, 1)), txt: t20 !== null && t20 > sst ? '20 metrede ' + trNum(t20) + '°C' : 'yüzeyde ' + trNum(sst) + '°C', hedef: '14°C' }
   ];
-  return { l: l, tam: l.filter(function(x) { return x.v >= 0.99; }).length, carpim: l.reduce(function(a, x) { return a * x.v; }, 1) };
+  return { l: l, tam: l.filter(function(x) { return x.v >= 0.99; }).length };
+}
+/* Basınç durumu ve normal istavrit için puanı. p6: 6 saatlik değişim, dip48: son 48 saatin en düşük basıncı,
+   ruz48: son 48 saatin en sert darbesi (m/s). Kaynak uygulama sahibinin verdiği balıkçı bilgisidir, ölçüm değildir. */
+function basincDurumu(hPa, p6, dip48, ruz48) {
+  if (hPa <= 1005) return { k: 'cokdusuk', ad: 'Çok düşük', p: -8, d: 'Balık dibe çöker ve isteksizleşir. Dipte yavaş ve uzun beklemeli çalış.' };
+  if (p6 >= 1.5 && (dip48 <= 1008 || ruz48 >= 14)) return { k: 'firtinasonrasi', ad: 'Fırtına sonrası yükseliyor', p: 3, d: 'Hava açarken balık yeniden kıyıya yaklaşır.' };
+  if (p6 <= -1.5) return { k: 'dusuyor', ad: 'Düşüyor', p: 4, d: 'Hava bozmadan önce balık kıyıya sokulup iştahla yer.' };
+  if (hPa >= 1022) return { k: 'yuksek', ad: 'Yüksek', p: -3, d: 'Balık ürkekleşir. İnce misina, küçük şeffaf silikon ve yavaş aksiyon dene.' };
+  if (hPa >= 1012 && hPa <= 1020 && Math.abs(p6) < 1.5) return { k: 'sabit', ad: 'Sabit, normal', p: 4, d: 'Balık orta suda ve kıyıya yakın düzenli beslenir.' };
+  return { k: 'ara', ad: 'Ara değer', p: 0, d: 'Basıncın belirgin bir etkisi beklenmez.' };
+}
+/* Sıçrama: normal istavrit için dört şart birden tamamsa AJİ skoruna eklenir */
+var SICRAMA = 10;
+function sicramaSartlari(sp, h, lp, bas, cast) {
+  var fark = Math.abs((((numOr(h.windDir, 0) - 32) % 360) + 540) % 360 - 180), kmh = h.windMs * 3.6;
+  return [
+    { ad: 'Sabit basınç', ok: bas.k === 'sabit', txt: Math.round(h.hPa) + ' hPa, ' + low(bas.ad), hedef: '1012–1020' },
+    { ad: 'Hafif poyraz', ok: fark <= 60 && kmh >= 3 && kmh <= 15, txt: Math.round(kmh) + ' km/s ' + low(windDirTR(h.windDir)), hedef: '3–15 km/s' },
+    { ad: 'Işık ve saat', ok: lp.isTwi || (!lp.isDay && sp.dockLight >= 0.65), txt: low(plain(lp.label)), hedef: 'akşam, sabah, ışıklı gece' },
+    { ad: 'Rahat atış', ok: cast >= 60, txt: 'atış ' + cast, hedef: '60' }
+  ];
 }
 
 function scoreSpotHour(tl, offset, sp) {
@@ -1163,9 +1183,11 @@ function scoreSpotHour(tl, offset, sp) {
 
   var hPa = Math.round(numOr(h.hPa, 1016)), pTr = numOr(h.pTrend, 0);
   var pTrTxt = pTr <= -0.6 ? 'Hafif düşüşte' : (pTr >= 0.7 ? 'Yükselişte' : 'Sabit & dengeli');
-  var pSc = (pTr <= -0.6 && pTr >= -3.2) ? 3 : ((pTr > 3.5 || pTr < -4.2) ? -3 : 0);
+  var dip48 = hPa, ruz48 = 0;
+  for (var bi = Math.max(0, tIdx - 48); bi < tIdx; bi++) { dip48 = Math.min(dip48, numOr(tl.raw96[bi].hPa, hPa)); ruz48 = Math.max(ruz48, numOr(tl.raw96[bi].gustMs, 0)); }
+  var bas = basincDurumu(hPa, pTr, dip48, ruz48), pSc = bas.p;
   fish += pSc;
-  fRows.push({ s: pSc >= 3 ? '+İyi' : (pSc <= -3 ? '-Zayıf' : 'Normal'), c: pSc >= 3 ? 't-pos' : (pSc <= -3 ? 't-neg' : 't-mid'), t: 'Hava Basıncı (' + hPa + ' hPa)', d: pTrTxt + (pSc >= 3 ? '; balığın yeme vuruşunu destekliyor.' : '.') });
+  fRows.push({ s: (pSc > 0 ? '+' : (pSc < 0 ? '−' : '')) + Math.abs(pSc) + ' puan', c: pSc > 0 ? 't-pos' : (pSc < 0 ? 't-neg' : 't-mid'), t: 'Basınç ' + bas.ad + ' (' + hPa + ' hPa)', d: bas.d });
 
   if (mem.north >= 3) {
     fRows.push({ s: '+İyi', c: 't-pos', t: 'Son 2 Gün Poyrazlı', d: 'Poyraz Boğaz akıntısını canlandırır; kayıtlı iri istavrit avlarının çoğu böyle havada geldi.' });
@@ -1188,9 +1210,9 @@ function scoreSpotHour(tl, offset, sp) {
   var castCap = cast + Math.round(Math.max(0, (fish - cast) * 0.22));
   var total = clamp(Math.round(Math.min(weighted, fishCap, castCap)), 5, 96);
 
-  /* Yalnız Boğaz'da ve gündüz dışında; atış çok zorsa (30 ve altı) verilmez, 50'den sonra tamdır */
   var sart = sp.strait === 1 && !tl.base ? sartlar(sp, h, mem, cm, sst, warm) : null;
-  var sicrama = sart && !lp.isDay ? Math.round(SICRAMA * sart.carpim * clamp((cast - 30) / 20, 0, 1)) : 0;
+  var sicSart = tl.base ? null : sicramaSartlari(sp, h, lp, bas, cast);
+  var sicrama = sicSart && sicSart.every(function(x) { return x.ok; }) ? SICRAMA : 0;
   total = Math.min(96, total + sicrama);
 
   var verdict = total >= AVLA_MIN ? 'AVLA' : (total >= DENE_MIN ? 'DENE' : 'BEKLE');
@@ -1223,14 +1245,14 @@ function scoreSpotHour(tl, offset, sp) {
     { s: castWordTR(cast) + ' (%' + cast + ')', c: cast >= 58 ? 't-pos' : (cast >= 42 ? 't-mid' : 't-neg'), t: '🎯 Olta & Atış Rahatlığı', d: wKmh + ' km/s ' + wName + ' (' + sh.shortTag + ') • Akıntı: ' + curInfo.full + '.' },
     { s: sp.drop.dist, c: 't-pos', t: '🪨 Meranın Dip Yapısı: ' + sp.drop.ambush, d: 'Takılma riski: ' + sp.drop.snag + ' • Önerilen ağırlık: ' + recG + '.' }
   ];
-  if (sicrama > 0) tRows.unshift({ s: '+' + sicrama + ' puan', c: 't-pos', t: sicrama >= 10 ? 'İri İstavrit Şartları Birleşti' : 'İri İstavrit Şartları Kısmen Birleşti', d: 'Poyraz, karanlık gökyüzü, ana akıntı ve ılık su bir arada. Skora ayrıca eklendi.' });
+  if (sicrama > 0) tRows.unshift({ s: '+' + sicrama + ' puan', c: 't-pos', t: 'Şartlar Birleşti', d: 'Sabit basınç, hafif poyraz, doğru saat ve rahat atış bir arada.' });
 
   return {
     idx: off, hr: h.hr, hhmm: h.hhmm, dayLbl: off === 0 ? 'Şu An' : h.dayLbl,
     temp: h.temp, rain: h.rain, rainProb: h.rainProb, cloud: h.cloud,
     windMs: wMs, gustMs: gMs, gJump: gJump, wKmh: wKmh, gKmh: gKmh, gJumpKmh: gJumpKmh,
     windDir: h.windDir, wName: wName,
-    sart: sart, sicrama: sicrama, p24: tIdx >= 24 ? Math.round(numOr(h.hPa, 1016) - numOr(tl.raw96[tIdx - 24].hPa, 1016)) : null,
+    sart: sart, sicSart: sicSart, bas: bas, sicrama: sicrama, p24: tIdx >= 24 ? Math.round(numOr(h.hPa, 1016) - numOr(tl.raw96[tIdx - 24].hPa, 1016)) : null,
     hPa: hPa, pTrTxt: pTrTxt, pSc: pSc, iri: lp.isDay ? [] : mem.iri, iriFindikli: !lp.isDay && mem.iriFindikli && !(cm && Number.isFinite(cm.curMax) && cm.curMax < IRI_AKINTI), nPk: mem.nPk, nPkKmh: mem.nPkKmh, sst: sst, sstRound: sstRound, wave: h.wave, wavePeriod: h.wavePeriod,
     cm: cm, effCur: effCur, orkozAlert: orkozAlert, curInfo: curInfo, waterInfo: waterInfo,
     sh: sh, lp: lp, actZone: actZone, zName: zNames[actZone],
@@ -1689,18 +1711,21 @@ function toggleDrawer(k) {
   renderDrawer(hoursEval[selIdx] || hoursEval[0]);
   if (openDrawerKey === 'total') el('scoreDrawer').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
-/* Sıçrama şartları: her satırda ne kadarının tamam olduğu */
+/* Önce normal istavritin sıçrama şartları, Boğaz'da altında iri istavrit şartları */
 function renderSart(cur) {
-  var b = el('sartBox'), s = cur.sart;
-  b.hidden = !s;
-  if (!s) { b.innerHTML = ''; return; }
-  var say = cur.sicrama ? 'Şartlar ' + (cur.sicrama >= 10 ? '' : 'kısmen ') + 'birleşti, skora <b>' + cur.sicrama + ' puan</b> eklendi.'
-    : (s.tam === 4 ? (cur.lp.isDay ? 'Dördü de tamam. Ek puan akşam suyundan sonra gelir.' : 'Dördü de tamam ama atış çok zor, ek puan yok.')
-    : 'Dördü birleşince skor en çok ' + SICRAMA + ' puan sıçrar.');
-  b.innerHTML = '<div class="hd"><h2>İri istavrit şartları</h2><span>' + s.tam + '/4 tamam</span></div><p class="say">' + say + '</p>' +
+  var b = el('sartBox'), n = cur.sicSart, s = cur.sart;
+  b.hidden = !n;
+  if (!n) { b.innerHTML = ''; return; }
+  var tam = n.filter(function(x) { return x.ok; }).length;
+  b.innerHTML = '<div class="hd"><h2>Sıçrama şartları</h2><span>' + tam + '/4 tamam</span></div><p class="say">' +
+    (cur.sicrama ? 'Dördü birleşti, skora <b>' + cur.sicrama + ' puan</b> eklendi.' : 'Dördü birleşince AJİ skoru ' + SICRAMA + ' puan sıçrar.') + '</p>' +
+    n.map(function(x) {
+      return '<div class="sart iki"><span>' + x.ad + '<small>' + x.txt + '</small></span><span class="' + (x.ok ? 't-pos' : 't-mid') + '">' + (x.ok ? 'tamam' : 'gereken ' + x.hedef) + '</span></div>';
+    }).join('') + (!s ? '' : '<div class="hd" style="margin-top:22px;"><h3>İri istavrit şartları</h3><span>' + s.tam + '/4 tamam</span></div><p class="say">' +
+    (s.tam === 4 && !cur.lp.isDay ? 'Dördü birleşti, iri istavrit ihtimali yüksek.' : 'Skora girmez, yalnız iri istavrit için bakılır.') + '</p>' +
     s.l.map(function(x) {
       return '<div class="sart"><span>' + x.ad + '<small>' + x.txt + '</small></span><i role="img" aria-label="yüzde ' + Math.round(x.v * 100) + ' tamam"><b style="width:' + Math.round(x.v * 100) + '%"></b></i><span class="' + (x.v >= 0.99 ? 't-pos' : (x.v > 0 ? 't-mid' : 't-neg')) + '">' + (x.v >= 0.99 ? 'tamam' : 'hedef ' + x.hedef) + '</span></div>';
-    }).join('');
+    }).join(''));
 }
 function renderDrawer(cur) {
   var d = el('scoreDrawer');
