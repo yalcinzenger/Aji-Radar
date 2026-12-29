@@ -161,6 +161,10 @@
   .srcs .cd { font-size: 19px; line-height: 1.1; }
   .srcd p { font-size: 15px; margin-bottom: 8px; }
   .kck { font-size: 24px; }
+  .sart { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 104px; gap: 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--ln); font-size: 16px; line-height: 1.25; }
+  .sart:last-child { border-bottom: 0; } .sart small { display: block; font-size: 14px; color: var(--mu); }
+  .sart i { height: 12px; border-radius: 3px; background: var(--lo); overflow: hidden; } .sart i b { display: block; height: 100%; background: var(--mid); }
+  .sart > span:last-child { text-align: right; font-size: 14px; }
 
   .sp-row { display: flex; align-items: center; gap: 4px; border-top: 1px solid var(--ln); }
   .sp-row .go { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 48px; }
@@ -305,6 +309,8 @@
         </div>
         <div id="scoreDrawer" class="why" hidden></div>
       </section>
+
+      <section id="sartBox" class="num" hidden></section>
 
       <section id="facts" class="two num"></section>
 
@@ -973,6 +979,19 @@ function evalShoreWind(deg, sp) {
 var IRI_AKINTI = 0.6;
 /* Her saatin aldığı başlangıç balık puanı ve AJİ skorunun sınırları. 28 ile sıradan bir Boğaz gecesi 50 civarında kalır. */
 var FISH_BASE = 28, AVLA_MIN = 64, DENE_MIN = 36;
+/* Sıçrama: iri istavrit gecelerinde birlikte görülen dört şart. Her biri 0–1 arası tamamlanır ve birbiriyle
+   çarpılır; yani biri yoksa ek puan da yoktur, dördü tamken skora en çok SICRAMA puan eklenir. */
+var SICRAMA = 15;
+function sartlar(sp, h, mem, cm, sst, warm) {
+  var moon = moonLight(h), flow = cm && Number.isFinite(cm.curMax) ? cm.curMax : null, t20 = cm && Number.isFinite(cm.t20) ? cm.t20 : null;
+  var l = [
+    { ad: 'Poyraz, son 2 gün', v: clamp((mem.nPk - 15) / 9, 0, 1), txt: 'en çok ' + Math.round(mem.nPk) + ' km/s', hedef: '24 km/s' },
+    { ad: 'Karanlık gökyüzü', v: clamp((0.5 - moon) / 0.3, 0, 1), txt: moon < 0.01 ? 'ay ışığı yok' : 'ay ışığı %' + Math.round(moon * 100), hedef: 'en çok %20' },
+    { ad: 'Ana akıntı', v: flow === null ? 0.5 : clamp((flow - 0.3) / 0.3, 0, 1), txt: flow === null ? 'veri yok' : trNum(flow, 2) + ' m/s', hedef: '0,6 m/s' },
+    { ad: 'Ilık su', v: Math.max(warm, clamp((sst - 11) / 3, 0, 1)), txt: t20 !== null && t20 > sst ? '20 metrede ' + trNum(t20) + '°C' : 'yüzeyde ' + trNum(sst) + '°C', hedef: '14°C' }
+  ];
+  return { l: l, tam: l.filter(function(x) { return x.v >= 0.99; }).length, carpim: l.reduce(function(a, x) { return a * x.v; }, 1) };
+}
 
 function scoreSpotHour(tl, offset, sp) {
   var off = clamp(offset, 0, 23), tIdx = clamp(tl.nowRawIdx + off, 0, tl.raw96.length - 1);
@@ -1169,6 +1188,11 @@ function scoreSpotHour(tl, offset, sp) {
   var castCap = cast + Math.round(Math.max(0, (fish - cast) * 0.22));
   var total = clamp(Math.round(Math.min(weighted, fishCap, castCap)), 5, 96);
 
+  /* Yalnız Boğaz'da ve gündüz dışında; atış çok zorsa (30 ve altı) verilmez, 50'den sonra tamdır */
+  var sart = sp.strait === 1 && !tl.base ? sartlar(sp, h, mem, cm, sst, warm) : null;
+  var sicrama = sart && !lp.isDay ? Math.round(SICRAMA * sart.carpim * clamp((cast - 30) / 20, 0, 1)) : 0;
+  total = Math.min(96, total + sicrama);
+
   var verdict = total >= AVLA_MIN ? 'AVLA' : (total >= DENE_MIN ? 'DENE' : 'BEKLE');
   var vCls = total >= AVLA_MIN ? 'b-hi' : (total >= DENE_MIN ? 'b-md' : 'b-lo');
 
@@ -1199,12 +1223,14 @@ function scoreSpotHour(tl, offset, sp) {
     { s: castWordTR(cast) + ' (%' + cast + ')', c: cast >= 58 ? 't-pos' : (cast >= 42 ? 't-mid' : 't-neg'), t: '🎯 Olta & Atış Rahatlığı', d: wKmh + ' km/s ' + wName + ' (' + sh.shortTag + ') • Akıntı: ' + curInfo.full + '.' },
     { s: sp.drop.dist, c: 't-pos', t: '🪨 Meranın Dip Yapısı: ' + sp.drop.ambush, d: 'Takılma riski: ' + sp.drop.snag + ' • Önerilen ağırlık: ' + recG + '.' }
   ];
+  if (sicrama > 0) tRows.unshift({ s: '+' + sicrama + ' puan', c: 't-pos', t: sicrama >= 10 ? 'İri İstavrit Şartları Birleşti' : 'İri İstavrit Şartları Kısmen Birleşti', d: 'Poyraz, karanlık gökyüzü, ana akıntı ve ılık su bir arada. Skora ayrıca eklendi.' });
 
   return {
     idx: off, hr: h.hr, hhmm: h.hhmm, dayLbl: off === 0 ? 'Şu An' : h.dayLbl,
     temp: h.temp, rain: h.rain, rainProb: h.rainProb, cloud: h.cloud,
     windMs: wMs, gustMs: gMs, gJump: gJump, wKmh: wKmh, gKmh: gKmh, gJumpKmh: gJumpKmh,
     windDir: h.windDir, wName: wName,
+    sart: sart, sicrama: sicrama, p24: tIdx >= 24 ? Math.round(numOr(h.hPa, 1016) - numOr(tl.raw96[tIdx - 24].hPa, 1016)) : null,
     hPa: hPa, pTrTxt: pTrTxt, pSc: pSc, iri: lp.isDay ? [] : mem.iri, iriFindikli: !lp.isDay && mem.iriFindikli && !(cm && Number.isFinite(cm.curMax) && cm.curMax < IRI_AKINTI), nPk: mem.nPk, nPkKmh: mem.nPkKmh, sst: sst, sstRound: sstRound, wave: h.wave, wavePeriod: h.wavePeriod,
     cm: cm, effCur: effCur, orkozAlert: orkozAlert, curInfo: curInfo, waterInfo: waterInfo,
     sh: sh, lp: lp, actZone: actZone, zName: zNames[actZone],
@@ -1552,12 +1578,13 @@ function renderToday(cur) {
     ['Rüzgar', cur.wKmh + ' km/s ' + low(cur.wName), 'darbe ' + cur.gKmh + ' km/s, ' + low(cur.sh.shortTag), 'ruzgar'],
     ['Akıntı', noCur ? 'Veri yok' : trNum(cur.effCur) + ' m/s ' + low(cur.curInfo.lbl), noCur ? 'skora katılmadı' : (cur.orkozAlert ? 'orkoz, ' : '') + low(cur.curInfo.dir || 'kıyıda') + (cur.cm && Number.isFinite(cur.cm.curMax) ? ', açıkta ' + trNum(cur.cm.curMax) + ' m/s' : ''), 'akinti'],
     ['Deniz', trNum(cur.sst) + '°C', 'hava ' + Math.round(cur.temp) + '°C, dalga ' + trNum(cur.wave) + ' m' + (cur.cm && Number.isFinite(cur.cm.t20) ? ', 20 metrede ' + trNum(cur.cm.t20) + '°C' : ''), 'deniz'],
-    ['Basınç', cur.hPa + ' hPa', pLvl + ', ' + pTr, 'basinc'],
+    ['Basınç', cur.hPa + ' hPa', pLvl + ', ' + pTr + (base || cur.p24 === null ? '' : ', 24 saatte ' + (cur.p24 > 0 ? '+' : (cur.p24 < 0 ? '−' : '')) + Math.abs(cur.p24)), 'basinc'],
     ['Yağış', cur.rain >= 0.1 ? trNum(cur.rain) + ' mm' : 'Yok', '%' + cur.rainProb + ' ihtimal, %' + cur.cloud + ' bulut', 'yagis'],
     ['Su', plain(cur.waterInfo.lbl), low(plain(cur.waterInfo.sub)), 'su']
   ].map(function(f) { return '<div class="fact"><svg class="leke" aria-hidden="true" viewBox="0 0 38 38"><use href="#i-' + f[3] + '"/></svg><div class="l">' + f[0] + '</div><div class="v cd">' + f[1] + '</div><div class="s">' + f[2] + '</div></div>'; }).join('');
 
   renderSources(cur, raw, base);
+  renderSart(cur);
 
   var where = ['Duvarın dibine at, <b>0–3 metre</b>.', 'Yakına at, <b>3–8 metre</b>.', 'Açığa at, <b>8–15 metre</b>.'][cur.actZone];
   el('whereTxt').innerHTML = where + ' Kurşun <b>' + cur.recG.replace(/\./g, ',') + '</b>. Silikon: ' + low(cur.silColor).replace(/uv/g, 'UV').replace(/ \/ /g, ', ') + '.';
@@ -1661,6 +1688,19 @@ function toggleDrawer(k) {
   openDrawerKey = openDrawerKey === k ? null : k;
   renderDrawer(hoursEval[selIdx] || hoursEval[0]);
   if (openDrawerKey === 'total') el('scoreDrawer').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+/* Sıçrama şartları: her satırda ne kadarının tamam olduğu */
+function renderSart(cur) {
+  var b = el('sartBox'), s = cur.sart;
+  b.hidden = !s;
+  if (!s) { b.innerHTML = ''; return; }
+  var say = cur.sicrama ? 'Şartlar ' + (cur.sicrama >= 10 ? '' : 'kısmen ') + 'birleşti, skora <b>' + cur.sicrama + ' puan</b> eklendi.'
+    : (s.tam === 4 ? (cur.lp.isDay ? 'Dördü de tamam. Ek puan akşam suyundan sonra gelir.' : 'Dördü de tamam ama atış çok zor, ek puan yok.')
+    : 'Dördü birleşince skor en çok ' + SICRAMA + ' puan sıçrar.');
+  b.innerHTML = '<div class="hd"><h2>İri istavrit şartları</h2><span>' + s.tam + '/4 tamam</span></div><p class="say">' + say + '</p>' +
+    s.l.map(function(x) {
+      return '<div class="sart"><span>' + x.ad + '<small>' + x.txt + '</small></span><i role="img" aria-label="yüzde ' + Math.round(x.v * 100) + ' tamam"><b style="width:' + Math.round(x.v * 100) + '%"></b></i><span class="' + (x.v >= 0.99 ? 't-pos' : (x.v > 0 ? 't-mid' : 't-neg')) + '">' + (x.v >= 0.99 ? 'tamam' : 'hedef ' + x.hedef) + '</span></div>';
+    }).join('');
 }
 function renderDrawer(cur) {
   var d = el('scoreDrawer');
