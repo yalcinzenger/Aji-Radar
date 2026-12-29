@@ -1054,7 +1054,7 @@ function scoreSpotHour(tl, offset, sp) {
   cast = clamp(Math.round(cast + sp.shelterBonus * 10 + mem.castAdj + curCastAdj - (effCur === null && sp.cur === 3 && sp.shelterBonus < 0.15 ? 4 : 0)), 8, 94);
 
   // 2) SU & BALIK İŞTAHI
-  var fish = 44, fRows = [], shallowPen = 0;
+  var fish = 44, fRows = [], shallowPen = 0, moonPen = 0;
 
   if (lp.isTwi) {
     fish += 15;
@@ -1073,8 +1073,15 @@ function scoreSpotHour(tl, offset, sp) {
     } else {
       var nb = isDik ? Math.round(5 + sp.dockLight * 8 + (lp.lateLull ? -2 : 2)) : Math.round(3 + sp.dockLight * 5);
       fish += nb;
+      /* Ay parlakken lambanın toplayıcı etkisi azalır: tam tepedeki dolunay lamba puanının %80'ini siler */
+      moonPen = Math.round(nb * 0.8 * moonLight(h));
+      fish -= moonPen;
       fRows.push({ s: nb >= 9 ? '+İyi' : 'Orta', c: nb >= 9 ? 't-pos' : 't-mid', t: sp.dockLight >= 0.75 ? 'Gece Sahil Işıkları Suya Vuruyor' : 'Gece Suyu', d: sp.dockLight >= 0.75 ? 'Suya vuran ışıklar yem balığını ve istavriti duvar dibindeki ışık-gölge sınırına toplar.' : 'Karanlık kıyıda fosforlu (glow) silikonla taş bitimini tarayın.' });
     }
+  }
+
+  if (moonPen >= 2) {
+    fRows.push({ s: moonPen >= 6 ? '-Olumsuz' : 'Dikkat', c: moonPen >= 6 ? 't-neg' : 't-mid', t: 'Ay Işığı Lambayı Zayıflatıyor', d: 'Ay suyu aydınlatınca balık lambanın altında toplanmaz, dağılır. Gölgede kalan yerleri de dene.' });
   }
 
   if (!isDik && sh.off && wMs >= 2.8) {
