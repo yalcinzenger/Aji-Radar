@@ -1099,17 +1099,21 @@ function scoreSpotHour(tl, offset, sp) {
     fRows.push({ s: '+İyi', c: 't-pos', t: 'Hafif Kıyı Çırpıntısı', d: 'Suyun hafif kırılması balığın misinayı fark etmesini zorlaştırır ve iştahı artırır.' });
   }
 
+  /* Derin rıhtımda dipteki ılık su: Copernicus'un 20 m sıcaklığı. 14°C ve üstü tam, 11°C ve altı yok sayılır;
+     veri yoksa eski varsayım (derin mera = ılık dip) kullanılır. */
+  var t20 = sp.shoreType === 'dik_rihtim' && cm && Number.isFinite(cm.t20) ? cm.t20 : null;
+  var warm = t20 !== null ? clamp((t20 - 11) / 3, 0, 1) : (sp.thermoclineAccess >= 0.65 ? 1 : 0);
   if (sst >= 13.0 && sst <= 19.8) {
     fish += 10;
     fRows.push({ s: '+Çok İyi', c: 't-pos', t: 'Deniz Suyu ' + sstRound + '°C (İdeal)', d: 'İstavritin kıyıda en iştahlı beslendiği sıcaklık aralığında.' });
   } else if (sst >= 10.2 && sst < 13.0) {
-    var coolB = sp.thermoclineAccess >= 0.65 ? 6 : (sst < 11.4 ? -4 : 1);
+    var coolS = sst < 11.4 ? -4 : 1, coolB = Math.round(coolS + (6 - coolS) * warm);
     fish += coolB;
-    fRows.push({ s: coolB >= 5 ? '+İyi' : (coolB < 0 ? '-Serin' : 'Orta'), c: coolB >= 5 ? 't-pos' : (coolB < 0 ? 't-neg' : 't-mid'), t: 'Deniz Suyu ' + sstRound + '°C (Serin)', d: sp.thermoclineAccess >= 0.65 ? 'Burası derin mera olduğu için balık dipteki ılıman suda kalmaya devam eder.' : 'Serin suda sığ sahiller derin Boğaz rıhtımlarına göre daha yavaş çalışır.' });
+    fRows.push({ s: coolB >= 5 ? '+İyi' : (coolB < 0 ? '-Serin' : 'Orta'), c: coolB >= 5 ? 't-pos' : (coolB < 0 ? 't-neg' : 't-mid'), t: 'Deniz Suyu ' + sstRound + '°C (Serin)', d: warm >= 0.5 ? (t20 !== null ? '20 metrede su ' + trNum(t20) + '°C. Balık dipteki ılık suda kalabilir.' : 'Burası derin mera olduğu için balık dipteki ılıman suda kalmaya devam eder.') : (t20 !== null ? 'Burada dipte de ılık su yok (20 metrede ' + trNum(t20) + '°C).' : 'Serin suda sığ sahiller derin Boğaz rıhtımlarına göre daha yavaş çalışır.') });
   } else if (sst < 10.2) {
-    var coldP = sp.thermoclineAccess >= 0.65 ? -3 : -13;
+    var coldP = Math.round(-13 + 10 * warm);
     fish += coldP;
-    fRows.push({ s: coldP <= -8 ? '-Soğuk' : 'Orta', c: coldP <= -8 ? 't-neg' : 't-mid', t: 'Deniz Suyu ' + sstRound + '°C (Soğuk)', d: sp.thermoclineAccess >= 0.65 ? 'Su soğuk; yemi tam dipte çok yavaş hareket ettirin.' : 'Soğuk suda balık derin Boğaz kanallarına çekilir.' });
+    fRows.push({ s: coldP <= -8 ? '-Soğuk' : 'Orta', c: coldP <= -8 ? 't-neg' : 't-mid', t: 'Deniz Suyu ' + sstRound + '°C (Soğuk)', d: warm >= 0.5 ? (t20 !== null ? 'Yüzey soğuk ama 20 metrede su ' + trNum(t20) + '°C. ' : '') + 'Yemi tam dipte çok yavaş hareket ettirin.' : (t20 !== null ? 'Dipte de ılık su yok (20 metrede ' + trNum(t20) + '°C).' : 'Soğuk suda balık derin Boğaz kanallarına çekilir.') });
   } else {
     fish += (sst <= 25.0 ? 6 : -7);
     fRows.push({ s: sst <= 25 ? '+İyi' : '-Sıcak', c: sst <= 25 ? 't-pos' : 't-neg', t: 'Deniz Suyu ' + sstRound + '°C', d: sst <= 25 ? 'Balık aktif beslenme sıcaklığında.' : 'Yüzey fazla ısındığında iri balık serin dip akıntısına iner.' });
@@ -1159,7 +1163,7 @@ function scoreSpotHour(tl, offset, sp) {
 
   // 3) BALIK-ÖNCELİKLİ GATEKEEPER OVERALL SCORE
   var weighted = fish * 0.62 + cast * 0.38;
-  var fishCap = fish < 60 ? (fish + 12) : (fish + Math.round(Math.max(0, (cast - fish) * 0.22)));
+  var fishCap = fish + Math.min(12, Math.round(Math.max(0, (cast - fish) * 0.22)));
   var castCap = cast + Math.round(Math.max(0, (fish - cast) * 0.22));
   var total = clamp(Math.round(Math.min(weighted, fishCap, castCap)), 5, 96);
 
