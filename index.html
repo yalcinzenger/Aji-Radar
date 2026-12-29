@@ -971,6 +971,8 @@ function evalShoreWind(deg, sp) {
 /* Akıntı boy seçer: 4,5 boy/saniye hıza istavrit 15–30 dakika dayanır; 13 cm'lik balık için bu 0,6 m/s'dir.
    Fındıklı'nın iri gecelerinde kıyıya 1 km içindeki en hızlı su 0,76–1,04 m/s idi. Veri yoksa şart aranmaz. */
 var IRI_AKINTI = 0.6;
+/* Her saatin aldığı başlangıç balık puanı ve AJİ skorunun sınırları. 28 ile sıradan bir Boğaz gecesi 50 civarında kalır. */
+var FISH_BASE = 28, AVLA_MIN = 64, DENE_MIN = 36;
 
 function scoreSpotHour(tl, offset, sp) {
   var off = clamp(offset, 0, 23), tIdx = clamp(tl.nowRawIdx + off, 0, tl.raw96.length - 1);
@@ -1060,7 +1062,7 @@ function scoreSpotHour(tl, offset, sp) {
   cast = clamp(Math.round(cast + sp.shelterBonus * 10 + mem.castAdj + curCastAdj - (effCur === null && sp.cur === 3 && sp.shelterBonus < 0.15 ? 4 : 0)), 8, 94);
 
   // 2) SU & BALIK İŞTAHI
-  var fish = 44, fRows = [], shallowPen = 0, moonPen = 0;
+  var fish = FISH_BASE, fRows = [], shallowPen = 0, moonPen = 0;
 
   if (lp.isTwi) {
     fish += 15;
@@ -1167,8 +1169,8 @@ function scoreSpotHour(tl, offset, sp) {
   var castCap = cast + Math.round(Math.max(0, (fish - cast) * 0.22));
   var total = clamp(Math.round(Math.min(weighted, fishCap, castCap)), 5, 96);
 
-  var verdict = total >= 68 ? 'AVLA' : (total >= 45 ? 'DENE' : 'BEKLE');
-  var vCls = total >= 68 ? 'b-hi' : (total >= 45 ? 'b-md' : 'b-lo');
+  var verdict = total >= AVLA_MIN ? 'AVLA' : (total >= DENE_MIN ? 'DENE' : 'BEKLE');
+  var vCls = total >= AVLA_MIN ? 'b-hi' : (total >= DENE_MIN ? 'b-md' : 'b-lo');
 
   var curWeightBoost = effCur !== null ? (Math.min(2.4, effCur * 2.35) + (sp.cur - 1) * 0.22) : (sp.cur * 0.45);
   var baseG = Math.max(0.8, 0.95 + curWeightBoost + Math.min(2.0, effW * 0.25) + mem.gNudge + (lp.isDay ? 0.2 : 0));
@@ -1439,10 +1441,10 @@ function fetchSpotQuiet(sp) {
    ============================================================================ */
 var AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 /* Renk ölçüsü yalnız görünüm içindir: 30 ve altı kırmızı, 58 sarı, 80 ve üstü yeşil. Açık zeminde yazılar koyu tonla yazılır. */
-var RAMP = [[30, 214, 72, 48], [45, 233, 138, 56], [58, 242, 196, 74], [68, 168, 194, 88], [80, 84, 176, 124]];
-var RAMP_INK = [[30, 200, 52, 30], [45, 196, 92, 16], [58, 168, 116, 8], [68, 98, 130, 32], [80, 36, 132, 82]];
+var RAMP = [[24, 214, 72, 48], [36, 233, 138, 56], [52, 242, 196, 74], [64, 168, 194, 88], [76, 84, 176, 124]];
+var RAMP_INK = [[24, 200, 52, 30], [36, 196, 92, 16], [52, 168, 116, 8], [64, 98, 130, 32], [76, 36, 132, 82]];
 function rampAt(r, v) {
-  var s = clamp(v, 30, 80), i = 1;
+  var s = clamp(v, r[0][0], r[r.length - 1][0]), i = 1;
   while (s > r[i][0]) i++;
   var a = r[i - 1], b = r[i], k = (s - a[0]) / (b[0] - a[0]);
   return 'rgb(' + [1, 2, 3].map(function(c) { return Math.round(a[c] + (b[c] - a[c]) * k); }).join(',') + ')';
