@@ -1007,9 +1007,9 @@ function sicramaSartlari(sp, h, lp, bas, cast) {
   var fark = Math.abs((((numOr(h.windDir, 0) - 32) % 360) + 540) % 360 - 180), kmh = h.windMs * 3.6;
   return [
     { ad: 'Sabit basınç', ok: bas.k === 'sabit', txt: Math.round(h.hPa) + ' hPa, ' + low(bas.ad), hedef: '1012–1020' },
-    { ad: 'Hafif poyraz', ok: fark <= 60 && kmh >= 3 && kmh <= 15, txt: Math.round(kmh) + ' km/s ' + low(windDirTR(h.windDir)), hedef: '3–15 km/s' },
+    { ad: 'Hafif poyraz', ok: fark <= 60 && kmh >= 3 && kmh <= 15, txt: Math.round(kmh) + ' km/s ' + low(windDirTR(h.windDir)), hedef: 'poyraz, 3–15 km/s' },
     { ad: 'Işık ve saat', ok: lp.isTwi || (!lp.isDay && sp.dockLight >= 0.65), txt: low(plain(lp.label)), hedef: 'akşam, sabah, ışıklı gece' },
-    { ad: 'Rahat atış', ok: cast >= 60, txt: 'atış ' + cast, hedef: '60' }
+    { ad: 'Rahat atış', ok: cast >= 60, txt: 'atış ' + cast, hedef: 'en az 60' }
   ];
 }
 
