@@ -420,7 +420,7 @@
       <button type="button" id="mtCast" onclick="toggleDrawer('cast')" aria-controls="scoreDrawer"></button>
     </div>
     <div id="scoreDrawer" class="why" hidden></div>
-    <button type="button" id="alarmBand" class="alarm" onclick="switchTab('alarm')"></button>
+    <button type="button" id="alarmBand" class="alarm" onclick="sakuAc()"></button>
     <div id="dataNote" class="warns" hidden></div>
 
     <div class="body">
@@ -2642,7 +2642,7 @@ function renderProfil() {
     m(ikon('zilA', 36, 30), 'Alarmlarım', skAlarm.length ? skAlarm.length + ' alarm kurulu' : 'Skor yükselince haber al', "switchTab('skor')") +
     m(ikon('favori', 30, 36), 'Favori meralarım', favIds.length + ' mera', "openSpots('fav')") +
     m('<svg aria-hidden="true" width="34" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3V15M7 10L12 15L17 10M4 20H20"/></svg>', 'Kayıtlarımı yedekle', 'Avların bu telefonda durur', 'avYedek()') +
-    m('<svg aria-hidden="true" width="34" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500V14.500H8L13 19V5L8 9.500ZM' + (profil.ss ? '17 10L21 14M21 10L17 14' : '16.500 9Q18.500 12 16.500 15M19.500 6.500Q23 12 19.500 17.500') + '"/></svg>', 'Açılış sesi: ' + (profil.ss ? 'kapalı' : 'açık'), 'Seslendiren VOICEVOX:青山龍星', 'acSesDegis()', 1);
+    m('<svg aria-hidden="true" width="34" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500V14.500H8L13 19V5L8 9.500ZM' + (profil.ss ? '17 10L21 14M21 10L17 14' : '16.500 9Q18.500 12 16.500 15M19.500 6.500Q23 12 19.500 17.500') + '"/></svg>', 'Shaku-aji sesi: ' + (profil.ss ? 'kapalı' : 'açık'), 'Seslendiren VOICEVOX:青山龍星', 'acSesDegis()', 1);
 }
 function takYaz(k, v) { profil.tk = profil.tk || {}; profil.tk[k] = v.trim(); depoYaz('aji_profil_v1', profil); }
 function avOzet(a) { return a.a ? a.a + ' istavrit, en büyüğü ' + a.c + ' cm' : 'Boş döndüm'; }
@@ -2789,13 +2789,19 @@ function acSesCal(bas) {
   setTimeout(function() { if (acSon === son) acSon++; }, 700);
   Promise.all([hz, r]).then(function(x) {
     if (acSon !== son) return;
-    var k = sesCtx.createBufferSource(); g = sesCtx.createGain(), a = !acBitti && document.querySelector('#acilis .ac-m'), l = a && a.getAnimations ? a.getAnimations()[0] : null;
+    var k = sesCtx.createBufferSource(), g = sesCtx.createGain(), a = !acBitti && document.querySelector('#acilis .ac-m'), l = a && a.getAnimations ? a.getAnimations()[0] : null;
     k.buffer = x[0]; k.connect(g); g.connect(sesCtx.destination);
     /* Ses dosyası animasyonla aynı saatte yazıldı, kaldığı yerden başlar. bas: gong vuruşu */
-    k.start(0, Math.max(0, bas || (l && l.currentTime / 1000) || 0)); acCaldi = g;
+    k.start(0, Math.max(0, bas || (l && l.currentTime / 1000) || 0));
+    if (acCalan) try { acCalan.stop(); } catch (e) {}
+    acCalan = k;
+    /* Açılış dışında son taraftaki logo hışırtısı çalınmaz, gong kısılarak biter */
+    if (bas) { var z = sesCtx.currentTime; g.gain.setValueAtTime(1, z + 1.4); g.gain.linearRampToValueAtTime(0, z + 2); k.stop(z + 2.05); }
+    acCaldi = g;
   }).catch(function() {});
 }
-var acCaldi = false;
+var acCaldi = false, acCalan = null;
+function sakuAc() { if (!profil.ss) acSesCal(.48); switchTab('alarm'); }
 function acSesDegis() { profil.ss = !profil.ss; depoYaz('aji_profil_v1', profil); renderProfil(); if (!profil.ss) acSesCal(.48); }
 
 /* Açılışın sonu: logo şeritteki yerine uçar. Dokununca hemen biter. */
