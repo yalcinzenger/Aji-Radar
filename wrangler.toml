@@ -10,3 +10,7 @@ crons = ["3,33 * * * *"]
 # Kimlik yazılmadı: ilk kurulumda Cloudflare bu alanı kendisi açar
 [[kv_namespaces]]
 binding = "KAYIT"
+
+# Uygulamanın kendisi de buradan açılır (GitHub Pages'in yedeği). Hangi dosyaların açık olduğu .assetsignore içinde.
+[assets]
+directory = "."
