@@ -288,7 +288,10 @@
   #kurBalik { width: calc(100% - 26px); height: auto; margin: 6px auto 0; } #kurBalik .bos { --bal: var(--lo); --golge: var(--mu); --zem: var(--kart); opacity: .75; } #kurBalik .dolu { --bal: var(--dolu); --golge: #081745; --zem: var(--kart); }
   #kurLv { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 4px 0 0; background: linear-gradient(90deg, var(--dolu) var(--yer), var(--lo) 0) 50% 50% / calc(100% - 26px) 10px no-repeat; touch-action: pan-y; cursor: pointer; }
   #kurLv::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 32px; border-radius: 50%; background: var(--ink); border: 4px solid var(--kart); box-shadow: 0 0 0 2px var(--ink); } #kurLv::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: var(--ink); border: 4px solid var(--kart); }
-  .kur-o { display: flex; justify-content: space-between; padding: 0 10px; font-size: 14px; color: var(--mu); } #kurOn { font-size: 17px; margin: 12px 0; } #kurZ { margin-bottom: 12px; } #kurSaat p { font-size: 16px; } #kurSaat div { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 8px 0 14px; } #kurSaat button { min-height: 48px; text-align: center; font-size: 20px; font-weight: 700; border: 1px solid var(--ln); border-radius: 14px 12px 15px 11px; } #kurSaat .on { background: var(--ink); color: var(--bg); border-color: var(--ink); } #kurBtn { width: 100%; min-height: 52px; font-size: 19px; } #kurIzin { font-size: 15px; margin-top: 10px; }
+  .kur-o { display: flex; justify-content: space-between; padding: 0 10px; font-size: 14px; color: var(--mu); } #kurOn { font-size: 17px; margin: 12px 0; } #kurZ { margin-bottom: 12px; } #kurZ.acik { align-items: center; } .cark { flex: 1; min-width: 0; position: relative; height: 120px; border-radius: 16px; background: rgba(8,23,69,.16); overflow: hidden; }
+  .cark::before { content: ''; position: absolute; left: 6px; right: 6px; top: 40px; height: 40px; border-radius: 12px; background: var(--ink); } .cark div { position: absolute; inset: 0; overflow-y: scroll; scroll-snap-type: y mandatory; padding: 40px 0; scrollbar-width: none; overscroll-behavior: contain; perspective: 240px; } .cark div::-webkit-scrollbar { display: none; }
+  #kurZ .cark button { display: block; flex: none; width: 100%; height: 40px; min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: inherit; font-size: 18px; text-align: center; scroll-snap-align: center; } #kurZ .cark button.on { color: var(--bg); font-weight: 700; } #kurSaat .on { background: var(--ink); color: var(--bg); border-color: var(--ink); } #kurBtn { width: 100%; min-height: 52px; font-size: 19px; } #kurIzin { font-size: 15px; margin-top: 10px; }
+  #kurBtn { scroll-margin-bottom: 100px; }
   .kur-r { display: flex; align-items: center; gap: 6px; background: var(--ince) 0 100% / 60px 6px repeat-x; padding: 10px 0 12px; } .kur-r:last-child { background: none; } .kur-r .ac { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; text-align: left; font-size: 15px; line-height: 1.3; } .kur-r .cd { flex-shrink: 0; width: 52px; text-align: center; font-size: 26px; color: #0a1a52; padding: 6px 0; border-radius: 13px 11px 14px 10px; } .kur-r .ac > span > b:first-child { display: block; font-size: 18px; } .sil { width: 44px; height: 44px; font-size: 26px; flex-shrink: 0; text-align: center; }
   .nav-b .saku { width: min(60px, calc(100% - 4px)); height: auto; }
   .kur-s { margin-top: 10px; display: flex; align-items: center; gap: 14px; font-size: 16px; } .kur-s p { flex: 1; }
@@ -452,7 +455,6 @@
         <div class="kur-o"><span>40</span><span>90</span></div>
         <p id="kurOn"></p>
         <div id="kurZ" class="why-tabs"></div>
-        <div id="kurSaat" hidden></div>
         <button type="button" id="kurBtn" class="btn" onclick="alarmKur()"></button>
         <p id="kurIzin" class="mu"></p>
       </section>
@@ -2228,7 +2230,7 @@ function kalamaDalga(sr) {
   return o;
 }
 
-var skAlarm = [], kurLv = 70, kurOnce = 0, saatAcik = false, sesCtx = null, sesBuf = null;
+var skAlarm = [], kurLv = 70, kurOnce = 0, saatSon = 2, saatAcik = false, sesCtx = null, sesBuf = null;
 try { skAlarm = JSON.parse(sGet('aji_skor_alarm_v1', '[]')).filter(function(a) { return SPOTS.some(function(s) { return s.id === a.id; }) && a.lv >= 40 && a.lv <= 90 && a.z >= 0 && a.z <= 6; }); } catch (e) { skAlarm = []; }
 function skKaydet() { sSet('aji_skor_alarm_v1', JSON.stringify(skAlarm)); }
 function spotById(id) { return SPOTS.filter(function(s) { return s.id === id; })[0]; }
@@ -2301,8 +2303,22 @@ function kurSeviye(v) {
   el('kurBtn').textContent = v0 ? (v0.lv === v && v0.z === kurOnce ? 'Alarm kurulu' : 'Alarmı değiştir') : 'Alarmı kur';
 }
 /* z: skor seviyeye çıkmadan kaç saat önce haber verilsin; 0 = çıkınca */
-function kurZaman(z) { kurOnce = z; saatAcik = false; renderSkor(); }
-function saatAc() { saatAcik = !saatAcik; renderSkor(); if (saatAcik) el('kurBtn').scrollIntoView({ block: 'center' }); }
+function kurZaman(z) { kurOnce = z; if (z) saatSon = z; saatAcik = false; renderSkor(); }
+/* Saat çarkı: ortada duran saat seçilidir */
+function saatAc() { saatAcik = true; kurOnce = saatSon; renderSkor(); el('cark').focus({ preventScroll: true }); el('kurBtn').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+function carkBas(n) { if (n === kurOnce) kurZaman(n); else el('cark').scrollTo({ top: (n - 1) * 40, behavior: 'smooth' }); }
+function carkCiz() {
+  var c = el('cark'); if (!c) return;
+  var y = c.scrollTop / 40, n = Math.max(1, Math.min(6, Math.round(y) + 1));
+  [].forEach.call(c.children, function(b, i) { var d = Math.max(-2, Math.min(2, i - y)); b.style.transform = 'rotateX(' + (-38 * d) + 'deg) scale(' + (1 - Math.abs(d) * .1) + ')'; b.style.opacity = 1 - Math.abs(d) * .3; b.className = i === n - 1 ? 'on' : ''; });
+  c.setAttribute('aria-valuenow', n); c.setAttribute('aria-valuetext', n + ' saat önce');
+  if (n !== kurOnce) { kurOnce = saatSon = n; kurSeviye(kurLv); if (navigator.vibrate) navigator.vibrate(5); }
+}
+function carkKur() {
+  var c = el('cark'); c.scrollTop = (saatSon - 1) * 40; carkCiz();
+  c.addEventListener('scroll', carkCiz, { passive: true });
+  c.addEventListener('keydown', function(e) { var k = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (k) { e.preventDefault(); c.scrollTo({ top: Math.max(0, Math.min(5, kurOnce - 1 + k)) * 40, behavior: 'smooth' }); } else if (e.key === 'Enter' && e.target === c) kurZaman(kurOnce); });
+}
 function izinMetin() {
   if (!('Notification' in window)) return 'Bu tarayıcı bildirim göstermiyor. iPhone’da önce uygulamayı ana ekrana ekle. Uygulama açıkken kalama sesi yine çalar.';
   if (Notification.permission === 'denied') return 'Bildirim izni kapalı. Tarayıcı ayarından açabilirsin. Uygulama açıkken kalama sesi yine çalar.';
@@ -2312,13 +2328,13 @@ function izinMetin() {
 }
 var kurSon = '';
 function renderSkor() {
-  if (kurSon !== curSpot.id) { kurSon = curSpot.id; skAlarm.forEach(function(a) { if (a.id === curSpot.id) { kurLv = a.lv; kurOnce = a.z; } }); }
+  if (kurSon !== curSpot.id) { kurSon = curSpot.id; skAlarm.forEach(function(a) { if (a.id === curSpot.id) { kurLv = a.lv; kurOnce = a.z; if (a.z) saatSon = a.z; } }); }
   el('kurMera').textContent = curSpot.name + ' ▾';
   el('kurLv').value = kurLv;
   function sec(on, f, t, ek) { return '<button type="button" aria-pressed="' + on + '"' + (on ? ' class="on"' : '') + (ek || '') + ' onclick="' + f + '">' + t + '</button>'; }
-  el('kurZ').innerHTML = sec(!kurOnce && !saatAcik, 'kurZaman(0)', 'Çıkınca') + sec(!!kurOnce || saatAcik, 'saatAc()', (kurOnce ? kurOnce + ' saat önce' : 'Önceden') + ' ▾', ' aria-expanded="' + saatAcik + '"');
-  el('kurSaat').hidden = !saatAcik;
-  el('kurSaat').innerHTML = '<p>Kaç saat önce haber versin?</p><div>' + [1, 2, 3, 4, 5, 6].map(function(z) { return sec(kurOnce === z, 'kurZaman(' + z + ')', z); }).join('') + '</div>';
+  var z = el('kurZ'); z.classList.toggle('acik', saatAcik);
+  z.innerHTML = sec(!kurOnce, 'kurZaman(0)', 'Çıkınca') + (saatAcik ? '<div class="cark"><div id="cark" tabindex="0" role="spinbutton" aria-label="Kaç saat önce haber versin" aria-valuemin="1" aria-valuemax="6">' + [1, 2, 3, 4, 5, 6].map(function(n) { return '<button type="button" tabindex="-1" onclick="carkBas(' + n + ')">' + n + ' saat önce</button>'; }).join('') + '</div></div>' : sec(!!kurOnce, 'saatAc()', saatSon + ' saat önce ▾', ' aria-expanded="false"'));
+  if (saatAcik) carkKur();
   kurSeviye(kurLv);
   el('kurIzin').textContent = izinMetin();
   el('kurList').innerHTML = skAlarm.length ? skAlarm.map(function(a, i) {
@@ -2326,9 +2342,10 @@ function renderSkor() {
     return '<div class="kur-r"><button type="button" class="ac" onclick="alarmAc(' + i + ')"><span class="cd" style="background:' + rampAt(RAMP, a.lv) + '">' + a.lv + '</span><span><b>' + shortName(sp) + '</b>' + skorMetin(sp, a.lv) + (a.z ? ' ' + a.z + ' saat önce haber verir.' : '') + '</span></button><button type="button" class="sil" aria-label="' + shortName(sp) + ' alarmını sil" onclick="alarmSil(' + i + ')">×</button></div>';
   }).join('') : '<p class="mu">Henüz alarm yok. Yukarıdan mera ve seviye seç.</p>';
 }
-function alarmAc(i) { var a = skAlarm[i]; kurLv = a.lv; kurOnce = a.z; selectSpot(a.id); window.scrollTo(0, 0); }
+function alarmAc(i) { var a = skAlarm[i]; kurLv = a.lv; kurOnce = a.z; if (a.z) saatSon = a.z; saatAcik = false; selectSpot(a.id); window.scrollTo(0, 0); }
 function alarmSil(i) { skAlarm.splice(i, 1); skKaydet(); renderSkor(); pushYaz(); }
 function alarmKur() {
+  saatAcik = false;
   sesAc();
   var a = skAlarm.filter(function(x) { return x.id === curSpot.id; })[0];
   if (!a) { a = { id: curSpot.id }; skAlarm.push(a); }
