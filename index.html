@@ -2302,7 +2302,7 @@ function kurSeviye(v) {
 }
 /* z: skor seviyeye çıkmadan kaç saat önce haber verilsin; 0 = çıkınca */
 function kurZaman(z) { kurOnce = z; saatAcik = false; renderSkor(); }
-function saatAc() { saatAcik = !saatAcik; renderSkor(); }
+function saatAc() { saatAcik = !saatAcik; renderSkor(); if (saatAcik) el('kurBtn').scrollIntoView({ block: 'center' }); }
 function izinMetin() {
   if (!('Notification' in window)) return 'Bu tarayıcı bildirim göstermiyor. iPhone’da önce uygulamayı ana ekrana ekle. Uygulama açıkken kalama sesi yine çalar.';
   if (Notification.permission === 'denied') return 'Bildirim izni kapalı. Tarayıcı ayarından açabilirsin. Uygulama açıkken kalama sesi yine çalar.';
