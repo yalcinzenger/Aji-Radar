@@ -136,11 +136,11 @@
   .aralik { position: absolute; top: 36px; bottom: 0; opacity: .3; border-radius: 4px 5px 14px 13px; }
   .aralik-b { position: absolute; top: 0; width: 128px; height: 37px; display: flex; flex-direction: column; justify-content: center; color: var(--mur); text-align: center; font-weight: 800; font-size: 14px; line-height: 1.15; border-radius: 15px 13px 16px 12px / 13px 16px 12px 15px; }
   .aralik-b small { font-size: 13px; font-weight: 600; }
-  .bars-x { position: absolute; left: 0; right: 0; bottom: 0; height: 18px; font-size: 14px; line-height: 18px; }
+  .bars-x { position: absolute; left: 0; right: 0; bottom: 0; height: 18px; font-size: min(12.5px, 3.2vw); letter-spacing: -.4px; line-height: 18px; }
   .bars-x span { position: absolute; transform: translateX(-50%); }
-  .bars-x span:first-child { left: 0 !important; transform: none; }
-  .bars-x span:first-child::before { left: 5px; }
-  .bars-x span::before { content: ''; position: absolute; left: 50%; top: -7px; width: 2px; height: 6px; background: var(--ink); }
+  .bars-x .sel { font-weight: 800; }
+  .bars-x span::before { content: ''; position: absolute; left: 50%; top: -6px; width: 1.6px; height: 5px; margin-left: -.8px; background: var(--ink); }
+  .bars-x .sel::before { display: none; }
 
   .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; }
   .track { display: block; height: 12px; background: var(--lo); overflow: hidden; border-radius: 10px 13px 11px 14px / 13px 10px 14px 11px; }
@@ -366,7 +366,7 @@
         </div>
       </div>
       <div class="hero-in">
-        <button type="button" class="score cd" onclick="toggleDrawer('total')" aria-controls="scoreDrawer"><span id="scoreN" class="score-n"></span><span class="score-l">AJİ SKORU</span></button>
+        <button type="button" class="score cd" onclick="toggleDrawer('total')" aria-controls="scoreDrawer"><span id="scoreN" class="score-n"></span><span id="scoreL" class="score-l">AJİ SKORU</span></button>
         <h1 id="verdictTitle" class="verdict"></h1>
       </div>
     </header>
@@ -1658,7 +1658,7 @@ function renderToday(cur) {
   el('hdrSpotName').parentNode.className = curSpot.name.length > 24 ? 'long' : '';
   el('decTimeSub').textContent = (cur.idx === 0 ? 'Şimdi, ' : '') + dayTxt(raw) + ' ' + cur.hhmm;
   el('scoreN').innerHTML = rakam(cur.total);
-  el('scoreN').style.color = scInk(cur.total);
+  el('scoreN').style.color = el('scoreL').style.color = scInk(cur.total);
   /* İstavritin duruşu: çok iyi saatte zokayla sıçrar, uygunsa zokadadır, denenebilirse zokaya hamle yapar, zorsa zoka boş sarkar, balık altta yüzer */
   var poz = base ? '' : (cur.verdict === 'AVLA' ? (cur.total >= 76 || cur.sicrama ? 'sicra' : 'av') : (cur.verdict === 'DENE' ? 'yaklas' : 'uzak'));
   ['av', 'sicra', 'yaklas', 'uzak'].forEach(function(p) { el('poz-' + p).toggleAttribute('hidden', p !== poz); });
@@ -1700,7 +1700,7 @@ function renderToday(cur) {
   /* En verimli aralık: sütunların arkasındaki kutu ve üstündeki başlık */
   var sol = w.a / 24 * 100, en = (w.b - w.a + 1) / 24 * 100, renk = scCol(hoursEval[top].total);
   el('aralik').innerHTML = '<div class="aralik" style="left:' + sol + '%;width:' + en + '%;background:' + renk + '"></div><div class="aralik-b" style="left:clamp(0px, calc(' + (sol + en / 2) + '% - 64px), calc(100% - 128px));background:' + renk + '">EN VERİMLİ ARALIK<small>Skor: ' + hoursEval[top].total + '</small></div>';
-  el('barsX').innerHTML = [0, 4, 8, 12, 16, 20].map(function(i) { return '<span style="left:' + (i + 0.5) / 24 * 100 + '%">' + hoursEval[i].hhmm + '</span>'; }).join('');
+  el('barsX').innerHTML = hoursEval.map(function(h, i) { var sa = h.hhmm.slice(0, 2); return '<span' + (i === cur.idx ? ' class="sel"' : '') + ' style="left:' + (i + 0.5) / 24 * 100 + '%">' + (sa === '00' ? '24' : sa) + '</span>'; }).join('');
 
   function olcu(n, w, h, v, l) { return ikon(n, w, h) + '<span><b>' + v + '</b>' + l + '</span>'; }
   el('mtWind').innerHTML = olcu('ruzgar', 27, 27, cur.wKmh + ' km/s', cur.wName);
