@@ -7,6 +7,7 @@
 <title>İstanbul Aji Radar, Canlı Kıyı İstavrit &amp; Ajing Rehberi</title>
 <meta name="description" content="32 İstanbul merası için canlı akıntı, su rengi, km/s rüzgar yönü ve 0–15m kıyı ajing istavrit rehberi.">
 <meta name="theme-color" content="#0e2267">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -280,8 +281,21 @@
   .ok { color: var(--goodtx); font-weight: 700; margin-top: 8px; }
 
   .b-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: var(--bg); padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); }
-  .b-nav-in { max-width: 504px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
+  .b-nav-in { max-width: 504px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; }
   .nav-b { height: 66px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 15px; font-weight: 600; border: 8px solid transparent; border-image: var(--kis) 48 / 20px round; }
+  .sk-hd { min-height: 142px; } .sk-hd > svg { top: calc(18px + env(safe-area-inset-top, 0px)); }
+  #kurKart .spot-b { font-size: 17px; min-height: 44px; margin-top: 4px; } .kur-n { display: flex; align-items: center; justify-content: center; gap: 14px; font-size: 18px; line-height: 1.25; } .kur-n .cd { font-size: 84px; line-height: 1; }
+  #kurBalik { width: calc(100% - 26px); height: auto; margin: 6px auto 0; } #kurBalik .bos { --bal: var(--lo); --golge: var(--mu); --zem: var(--kart); opacity: .75; } #kurBalik .dolu { --bal: var(--dolu); --golge: #081745; --zem: var(--kart); }
+  #kurLv { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 4px 0 0; background: linear-gradient(90deg, var(--dolu) var(--yer), var(--lo) 0) 50% 50% / calc(100% - 26px) 10px no-repeat; touch-action: pan-y; cursor: pointer; }
+  #kurLv::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 32px; border-radius: 50%; background: var(--ink); border: 4px solid var(--kart); box-shadow: 0 0 0 2px var(--ink); } #kurLv::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: var(--ink); border: 4px solid var(--kart); }
+  .kur-o { display: flex; justify-content: space-between; padding: 0 10px; font-size: 14px; color: var(--mu); } #kurOn { font-size: 17px; margin: 12px 0; } #kurZ { margin-bottom: 12px; } #kurZ.acik { align-items: center; } .cark { flex: 1; min-width: 0; position: relative; height: 120px; border-radius: 16px; background: var(--lo); overflow: hidden; }
+  .cark::before { content: ''; position: absolute; left: 6px; right: 6px; top: 40px; height: 40px; border-radius: 12px; background: var(--ink); } .cark div { position: absolute; inset: 0; overflow-y: scroll; scroll-snap-type: y mandatory; padding: 40px 0; scrollbar-width: none; overscroll-behavior: contain; perspective: 240px; } .cark div::-webkit-scrollbar { display: none; }
+  #kurZ .cark button { display: block; flex: none; width: 100%; height: 40px; min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: inherit; font-size: 18px; text-align: center; scroll-snap-align: center; } #kurZ .cark button.on { color: var(--bg); font-weight: 700; } #kurSaat .on { background: var(--ink); color: var(--bg); border-color: var(--ink); } #kurBtn { width: 100%; min-height: 52px; font-size: 19px; } #kurIzin { font-size: 15px; margin-top: 10px; }
+  #kurBtn { scroll-margin-bottom: 100px; }
+  .kur-r { display: flex; align-items: center; gap: 6px; background: var(--ince) 0 100% / 60px 6px repeat-x; padding: 10px 0 12px; } .kur-r:last-child { background: none; } .kur-r .ac { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; text-align: left; font-size: 15px; line-height: 1.3; } .kur-r .cd { flex-shrink: 0; width: 52px; text-align: center; font-size: 26px; color: #0a1a52; padding: 6px 0; border-radius: 13px 11px 14px 10px; } .kur-r .ac > span > b:first-child { display: block; font-size: 18px; } .sil { width: 44px; height: 44px; font-size: 26px; flex-shrink: 0; text-align: center; }
+  .nav-b .saku { width: min(60px, calc(100% - 4px)); height: auto; }
+  .kur-s { margin-top: 10px; display: flex; align-items: center; gap: 14px; font-size: 16px; } .kur-s p { flex: 1; }
+  #haber { position: fixed; z-index: 80; left: 10px; right: 10px; top: calc(10px + env(safe-area-inset-top, 0px)); max-width: 500px; margin: 0 auto; display: flex; align-items: center; background: var(--hib); color: var(--hik); --iki: var(--hik); --hi: var(--hik); border-radius: 20px 17px 21px 16px; padding: 12px 6px 12px 14px; box-shadow: 0 6px 24px rgba(4, 10, 40, .5); } #haber[hidden] { display: none; } #haber button:first-child { flex: 1; display: flex; align-items: center; gap: 12px; text-align: left; font-size: 16px; line-height: 1.3; } #haber .cd { display: block; font-size: 22px; } #haber button:last-child { width: 44px; height: 44px; font-size: 26px; text-align: center; }
   #nav-alarm { position: relative; } #nav-alarm[data-var]::after { content: ''; position: absolute; top: -1px; right: -1px; width: 11px; height: 11px; border-radius: 50%; background: var(--hi); border: 2px solid var(--bg); }
   .nav-b.on { color: var(--hi); font-weight: 800; border-image-source: var(--cerk); }
   @media (max-width: 359px) {
@@ -427,7 +441,30 @@
   <section id="tab-alarm" class="tab-pane">
     <div id="alarmBox" class="num"></div>
   </section>
+
+  <!-- SKOR ALARMI -->
+  <section id="tab-skor" class="tab-pane">
+    <div class="page-hd sk-hd"><svg aria-hidden="true" width="126" height="102"><use href="#i-zilA"/></svg><h1>Alarm<br>kur</h1></div>
+    <div class="num body">
+      <section class="kart" id="kurKart">
+        <div class="hd ser"><h2>Balık seviyesi</h2></div>
+        <button type="button" class="spot-b" onclick="openSpots()"><span id="kurMera"></span></button>
+        <div class="kur-n"><span id="kurN" class="cd"></span><span id="kurY"></span></div>
+        <svg id="kurBalik" role="img" aria-hidden="true" viewBox="506 538 382 190"><clipPath id="kurClip"><rect id="kurRect" x="500" y="530" width="390" height="210"/></clipPath><g transform="translate(1394 0) scale(-1 1)"><use href="#c-uzak" class="bos"/></g><g clip-path="url(#kurClip)"><g transform="translate(1394 0) scale(-1 1)"><use href="#c-uzak" class="dolu"/></g></g></svg>
+        <input id="kurLv" type="range" min="40" max="90" step="5" aria-label="AJİ skoru seviyesi" oninput="kurSeviye(+this.value)">
+        <div class="kur-o"><span>40</span><span>90</span></div>
+        <p id="kurOn"></p>
+        <div id="kurZ" class="why-tabs"></div>
+        <button type="button" id="kurBtn" class="btn" onclick="alarmKur()"></button>
+        <p id="kurIzin" class="mu"></p>
+      </section>
+      <section class="kart"><div class="hd ser"><h2>Alarmlarım</h2></div><div id="kurList"></div></section>
+      <section class="kart"><div class="hd ser"><h2>Alarm sesi</h2></div><div class="kur-s"><p>Balık ipi alıp giderken makaranın kalama sesi.</p><button type="button" class="btn" id="sesBtn" onclick="sesCalan ? sesDur() : kalamaCal()">Dinle</button></div></section>
+    </div>
+  </section>
 </main>
+
+<div id="haber" class="num" role="alert" hidden></div>
 
 <!-- MERA SEÇ -->
 <div id="spotsModal" class="modal-ov" onclick="if(event.target===this)closeSpots()">
@@ -471,6 +508,7 @@
     <button type="button" id="nav-map" class="nav-b" onclick="switchTab('map')"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 6V20L9 18L15 20L21 18V4L15 6ZM9 4V18M15 6V20"/></svg>Harita</button>
     <button type="button" id="nav-hourly" class="nav-b" onclick="switchTab('hourly')"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V12M9 20V6M14 20V9M19 20V15"/></svg>Saatler</button>
     <button type="button" id="nav-alarm" class="nav-b" aria-label="Shaku-aji, iri istavrit alarmı" onclick="switchTab('alarm')"><svg class="saku" aria-hidden="true" viewBox="2 0 286 100" width="60" height="21" fill="currentColor"><use href="#saku"/></svg></button>
+    <button type="button" id="nav-skor" class="nav-b" onclick="switchTab('skor')"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11A6 6 0 0 1 18 11V16L20 18H4ZM10 21H14"/></svg>Alarm</button>
   </div>
 </nav>
 
@@ -506,22 +544,7 @@ function setupSingleFilePWA() {
 
     var pngUrl = cv.toDataURL('image/png');
     var ico = document.createElement('link'); ico.rel = 'icon'; ico.href = pngUrl; document.head.appendChild(ico);
-    var touch = document.createElement('link'); touch.rel = 'apple-touch-icon'; touch.href = pngUrl; document.head.appendChild(touch);
-
-    var manifest = {
-      name: 'İstanbul Aji Radar',
-      short_name: 'Aji Radar',
-      description: '32 İstanbul merası için canlı kıyı istavrit ve ajing rehberi',
-      start_url: './',
-      display: 'standalone',
-      background_color: '#0e2267',
-      theme_color: '#0e2267',
-      icons: [{ src: pngUrl, sizes: '192x192', type: 'image/png', purpose: 'any maskable' }]
-    };
-    var mfLink = document.createElement('link');
-    mfLink.rel = 'manifest';
-    mfLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
-    document.head.appendChild(mfLink);
+    var touch = document.createElement('link'); touch.rel = 'apple-touch-icon'; touch.href = 'icon-192.png'; document.head.appendChild(touch);
   } catch (e) {}
 }
 
@@ -1581,6 +1604,7 @@ function renderAll() {
   renderMapUI(cur);
   renderHourlyList();
   renderAlarm();
+  renderSkor();
 }
 
 /* En yüksek saatten başlayıp ona yakın (6 puan içindeki) komşularla en çok 5 saatlik aralık */
@@ -2187,11 +2211,179 @@ function copyFullHtmlSource() {
 }
 
 /* ============================================================================
+   SKOR ALARMI: kişi mera ve AJİ skoru seviyesi seçer, skor o seviyeye çıkınca haber verilir
+   ============================================================================ */
+var skAlarm = [], kurLv = 70, kurOnce = 0, saatSon = 2, saatAcik = false, sesCtx = null, sesYuk = null, sesCalan = null;
+try { skAlarm = JSON.parse(sGet('aji_skor_alarm_v1', '[]')).filter(function(a) { return SPOTS.some(function(s) { return s.id === a.id; }) && a.lv >= 40 && a.lv <= 90 && a.z >= 0 && a.z <= 6; }); } catch (e) { skAlarm = []; }
+function skKaydet() { sSet('aji_skor_alarm_v1', JSON.stringify(skAlarm)); }
+function spotById(id) { return SPOTS.filter(function(s) { return s.id === id; })[0]; }
+
+/* Uygulama kapalıyken bildirim: seçilen alarmlar bildirim sunucusuna yazılır (bildirim/worker.js) */
+var BILDIRIM = '', pushDurum = '', pushIs = Promise.resolve();
+function pushOlur() { return !!BILDIRIM && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && Notification.permission === 'granted'; }
+function pushAnahtar(t) { var h = atob(t.replace(/-/g, '+').replace(/_/g, '/')), a = new Uint8Array(h.length); for (var i = 0; i < h.length; i++) a[i] = h.charCodeAt(i); return a; }
+function pushYaz() {
+  if (!pushOlur()) return;
+  pushIs = pushIs.then(function() {
+    var liste = skAlarm.map(function(a) { return { id: a.id, lv: a.lv, z: a.z }; }), eski = sGet('aji_push', '');
+    if (!liste.length && !eski) return;
+    return navigator.serviceWorker.register('./sw.js').then(function() { return navigator.serviceWorker.ready; }).then(function(r) {
+      return r.pushManager.getSubscription().then(function(v) {
+        return v || fetchJson(BILDIRIM + '/anahtar', 9000).then(function(k) { return r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushAnahtar(k.acik) }); });
+      });
+    }).then(function(v) {
+      var iz = v.endpoint + JSON.stringify(liste);
+      if (iz === eski) { pushDurum = 'tamam'; return; }
+      return fetch(BILDIRIM + '/kayit', { method: 'POST', body: JSON.stringify({ sub: v.toJSON(), alarmlar: liste, selam: !eski }) }).then(function(c) {
+        if (!c.ok) throw new Error(c.status);
+        sSet('aji_push', liste.length ? iz : ''); pushDurum = 'tamam';
+      });
+    }).catch(function() { pushDurum = 'hata'; });
+  }).then(renderSkor);
+}
+
+/* Tarayıcı sese ancak ekrana dokunulduktan sonra izin verir */
+function sesAc() {
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return false;
+  if (!sesCtx) sesCtx = new AC();
+  if (sesCtx.state === 'suspended') sesCtx.resume();
+  if (skAlarm.length) sesHazir();
+  return true;
+}
+/* Kalama sesi gerçek kayıttır: kalama.mp3 */
+function sesHazir() {
+  if (!sesYuk) sesYuk = fetch('kalama.mp3').then(function(r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then(function(b) { return new Promise(function(ok, no) { var d = sesCtx.decodeAudioData(b, ok, no); if (d && d.catch) d.catch(no); }); });
+  sesYuk.catch(function() { sesYuk = null; });
+  return sesYuk;
+}
+function sesDur() { var k = sesCalan; sesCalan = null; if (k) try { k.stop(); } catch (e) {} el('sesBtn').textContent = 'Dinle'; }
+function kalamaCal() {
+  if (!sesAc()) return;
+  sesHazir().then(function(b) {
+    sesDur();
+    var k = sesCalan = sesCtx.createBufferSource(); k.buffer = b; k.connect(sesCtx.destination);
+    k.onended = function() { if (sesCalan === k) sesDur(); };
+    k.start(); el('sesBtn').textContent = 'Durdur';
+  }).catch(function() {});
+}
+
+/* Önümüzdeki 24 saatte seviyeyi tutan ilk aralık ve en yüksek skor; hava verisi yoksa null */
+function skorBak(sp, lv) {
+  var tl = getTl(sp), o = { ilk: -1, son: -1, top: -1, topI: 0, adet: 0, p: [] };
+  if (tl.base) return null;
+  for (var i = 0; i < 24; i++) {
+    var t = scoreSpotHour(tl, i, sp).total; o.p.push(t);
+    if (t > o.top) { o.top = t; o.topI = i; }
+    if (t >= lv) { o.adet++; if (o.ilk < 0) o.ilk = i; if (o.ilk >= 0 && (o.son < 0 || o.son === i - 1)) o.son = i; }
+  }
+  o.saat = function(i) { return (tl.hours24[i].d !== tl.hours24[0].d ? 'yarın ' : 'bugün ') + tl.hours24[i].hhmm; };
+  return o;
+}
+function skorMetin(sp, lv) {
+  var o = skorBak(sp, lv);
+  if (!o) return 'Hava verisi gelince bu meranın saatlerini burada göreceksin.';
+  if (!o.adet) return '24 saat içinde bu seviyeye çıkmıyor. En yüksek <b>' + o.top + '</b>, ' + o.saat(o.topI) + '.';
+  return (o.ilk ? 'İlk kez <b>' + o.saat(o.ilk) + '</b>' : '<b>Şu an</b> bu seviyede') + '. 24 saatte ' + o.adet + ' saat tutuyor, en yüksek <b>' + o.top + '</b>.';
+}
+function kurSeviye(v) {
+  kurLv = v;
+  var c = rampAt(RAMP, v);
+  el('kurN').textContent = v; el('kurN').style.color = rampAt(isLight() ? RAMP_INK : RAMP, v);
+  el('kurY').innerHTML = 've üstü<br><b>' + (v >= 76 ? 'Çok iyi' : v >= AVLA_MIN ? 'Ava uygun' : 'Denenebilir') + '</b>';
+  el('kurRect').setAttribute('width', 6 + 382 * (v - 34) / 56);
+  el('kurBalik').style.setProperty('--dolu', c); el('kurLv').style.setProperty('--dolu', c); el('kurLv').style.setProperty('--yer', (v - 40) * 2 + '%');
+  el('kurOn').innerHTML = skorMetin(curSpot, v);
+  var v0 = skAlarm.filter(function(a) { return a.id === curSpot.id; })[0];
+  el('kurBtn').textContent = v0 ? (v0.lv === v && v0.z === kurOnce ? 'Alarm kurulu' : 'Alarmı değiştir') : 'Alarmı kur';
+}
+/* z: skor seviyeye çıkmadan kaç saat önce haber verilsin; 0 = çıkınca */
+function kurZaman(z) { kurOnce = z; if (z) saatSon = z; saatAcik = false; renderSkor(); }
+/* Saat çarkı: ortada duran saat seçilidir */
+function saatAc() { saatAcik = true; kurOnce = saatSon; renderSkor(); el('cark').focus({ preventScroll: true }); el('kurBtn').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+function carkBas(n) { if (n === kurOnce) kurZaman(n); else el('cark').scrollTo({ top: (n - 1) * 40, behavior: 'smooth' }); }
+function carkCiz() {
+  var c = el('cark'); if (!c) return;
+  var y = c.scrollTop / 40, n = Math.max(1, Math.min(6, Math.round(y) + 1));
+  [].forEach.call(c.children, function(b, i) { var d = Math.max(-2, Math.min(2, i - y)); b.style.transform = 'rotateX(' + (-38 * d) + 'deg) scale(' + (1 - Math.abs(d) * .1) + ')'; b.style.opacity = 1 - Math.abs(d) * .3; b.className = i === n - 1 ? 'on' : ''; });
+  c.setAttribute('aria-valuenow', n); c.setAttribute('aria-valuetext', n + ' saat önce');
+  if (n !== kurOnce) { kurOnce = saatSon = n; kurSeviye(kurLv); if (navigator.vibrate) navigator.vibrate(5); }
+}
+function carkKur() {
+  var c = el('cark'); c.scrollTop = (saatSon - 1) * 40; carkCiz();
+  c.addEventListener('scroll', carkCiz, { passive: true });
+  c.addEventListener('keydown', function(e) { var k = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (k) { e.preventDefault(); c.scrollTo({ top: Math.max(0, Math.min(5, kurOnce - 1 + k)) * 40, behavior: 'smooth' }); } else if (e.key === 'Enter' && e.target === c) kurZaman(kurOnce); });
+}
+function izinMetin() {
+  if (!('Notification' in window)) return 'Bu tarayıcı bildirim göstermiyor. iPhone’da önce uygulamayı ana ekrana ekle. Uygulama açıkken kalama sesi yine çalar.';
+  if (Notification.permission === 'denied') return 'Bildirim izni kapalı. Tarayıcı ayarından açabilirsin. Uygulama açıkken kalama sesi yine çalar.';
+  if (!BILDIRIM) return 'Şimdilik yalnız uygulama açıkken haber verir.';
+  if (pushDurum === 'hata' || !('PushManager' in window)) return 'Şu an yalnız uygulama açıkken haber verir. Kapalıyken bildirim için kayıt yapılamadı, uygulamayı yeniden açınca tekrar denenir.';
+  return 'Uygulama kapalıyken de haber verir. Bunun için telefonunun bildirim adresi ve alarmların sunucuda durur, alarmını silince silinir.';
+}
+var kurSon = '';
+function renderSkor() {
+  if (kurSon !== curSpot.id) { kurSon = curSpot.id; skAlarm.forEach(function(a) { if (a.id === curSpot.id) { kurLv = a.lv; kurOnce = a.z; if (a.z) saatSon = a.z; } }); }
+  el('kurMera').textContent = curSpot.name + ' ▾';
+  el('kurLv').value = kurLv;
+  function sec(on, f, t, ek) { return '<button type="button" aria-pressed="' + on + '"' + (on ? ' class="on"' : '') + (ek || '') + ' onclick="' + f + '">' + t + '</button>'; }
+  var z = el('kurZ'); z.classList.toggle('acik', saatAcik);
+  z.innerHTML = sec(!kurOnce, 'kurZaman(0)', 'Çıkınca') + (saatAcik ? '<div class="cark"><div id="cark" tabindex="0" role="spinbutton" aria-label="Kaç saat önce haber versin" aria-valuemin="1" aria-valuemax="6">' + [1, 2, 3, 4, 5, 6].map(function(n) { return '<button type="button" tabindex="-1" onclick="carkBas(' + n + ')">' + n + ' saat önce</button>'; }).join('') + '</div></div>' : sec(!!kurOnce, 'saatAc()', saatSon + ' saat önce ▾', ' aria-expanded="false"'));
+  if (saatAcik) carkKur();
+  kurSeviye(kurLv);
+  el('kurIzin').textContent = izinMetin();
+  el('kurList').innerHTML = skAlarm.length ? skAlarm.map(function(a, i) {
+    var sp = spotById(a.id);
+    return '<div class="kur-r"><button type="button" class="ac" onclick="alarmAc(' + i + ')"><span class="cd" style="background:' + rampAt(RAMP, a.lv) + '">' + a.lv + '</span><span><b>' + shortName(sp) + '</b>' + skorMetin(sp, a.lv) + (a.z ? ' ' + a.z + ' saat önce haber verir.' : '') + '</span></button><button type="button" class="sil" aria-label="' + shortName(sp) + ' alarmını sil" onclick="alarmSil(' + i + ')">×</button></div>';
+  }).join('') : '<p class="mu">Henüz alarm yok. Yukarıdan mera ve seviye seç.</p>';
+}
+function alarmAc(i) { var a = skAlarm[i]; kurLv = a.lv; kurOnce = a.z; if (a.z) saatSon = a.z; saatAcik = false; selectSpot(a.id); window.scrollTo(0, 0); }
+function alarmSil(i) { skAlarm.splice(i, 1); skKaydet(); renderSkor(); pushYaz(); }
+function alarmKur() {
+  saatAcik = false;
+  sesAc();
+  var a = skAlarm.filter(function(x) { return x.id === curSpot.id; })[0];
+  if (!a) { a = { id: curSpot.id }; skAlarm.push(a); }
+  a.lv = kurLv; a.z = kurOnce; a.caldi = 0;
+  skKaydet(); renderSkor();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(function() {});
+  if ('Notification' in window && Notification.permission === 'default') Promise.resolve(Notification.requestPermission()).then(function() { renderSkor(); alarmBak(); pushYaz(); }); else { alarmBak(); pushYaz(); }
+}
+/* Aynı aralıkta bir kez haber verir; skor seviyenin altına inince ya da 12 saat geçince yeniden kurulur */
+function alarmBak() {
+  if (!skAlarm.length) return;
+  var degisti = false, simdi = Date.now();
+  skAlarm.forEach(function(a) {
+    var sp = spotById(a.id), o = skorBak(sp, a.lv);
+    if (!o) return;
+    var var_ = o.ilk >= 0 && o.ilk <= a.z;
+    if (!var_) { if (a.caldi) { a.caldi = 0; degisti = true; } return; }
+    if (a.caldi && simdi - a.caldi < 432e5) return;
+    a.caldi = simdi; degisti = true;
+    haberVer(sp, a, o);
+  });
+  if (degisti) skKaydet();
+}
+function haberVer(sp, a, o) {
+  var bas = shortName(sp) + ': skor ' + o.p[o.ilk], ic = (o.ilk ? o.saat(o.ilk).replace(/^./, function(c) { return c === 'b' ? 'B' : 'Y'; }) + ' başlıyor' : 'Şu an ' + a.lv + ' ve üstü') + '. En yüksek ' + o.top + ', ' + o.saat(o.topI) + '.';
+  kalamaCal();
+  var k = el('haber'); k.innerHTML = '<button type="button" onclick="haberAc(\'' + sp.id + '\',' + o.ilk + ')">' + ikon('zilA', 44, 36) + '<span><b class="cd">' + bas + '</b>' + ic + '</span></button><button type="button" aria-label="Kapat" onclick="el(\'haber\').hidden=true; sesDur()">×</button>'; k.hidden = false;
+  if ('Notification' in window && Notification.permission === 'granted' && pushDurum !== 'tamam') {
+    var sec = { body: ic, tag: 'aji-' + sp.id, lang: 'tr' };
+    if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistration().then(function(r) { if (r) return r.showNotification(bas, sec); new Notification(bas, sec); }).catch(function() {});
+    else try { new Notification(bas, sec); } catch (e) {}
+  }
+}
+function haberAc(id, i) {
+  sesDur(); el('haber').hidden = true; switchTab('today'); selIdx = i; selectSpot(id); }
+
+/* ============================================================================
    9. USER INTERACTIONS & INITIALIZATION
    ============================================================================ */
 function switchTab(t) {
   activeTab = t;
-  ['today', 'map', 'hourly', 'alarm'].forEach(function(k) {
+  ['today', 'map', 'hourly', 'alarm', 'skor'].forEach(function(k) {
     el('tab-' + k).className = 'tab-pane' + (k === t ? ' active' : '');
     el('nav-' + k).className = 'nav-b' + (k === t ? ' on' : '');
     if (k === t) el('nav-' + k).setAttribute('aria-current', 'page'); else el('nav-' + k).removeAttribute('aria-current');
@@ -2297,6 +2489,11 @@ function findNearestSpot() {
   requestAnimationFrame(drawMapFrame);
   refreshLive();
   setInterval(refreshLive, 600000);
+  setInterval(alarmBak, 60000);
+  setTimeout(alarmBak, 6000);
+  if (skAlarm.length) setTimeout(pushYaz, 5000);
+  document.addEventListener('visibilitychange', function() { if (!document.hidden) setTimeout(alarmBak, 4000); });
+  document.addEventListener('pointerdown', sesAc);
 })();
 </script>
 </body>

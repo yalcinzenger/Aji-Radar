@@ -1,0 +1,11 @@
+name = "aji-radar-bildirim"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[triggers]
+crons = ["3,33 * * * *"]
+
+# Kimlik yazılmadı: ilk kurulumda Cloudflare bu alanı kendisi açar
+[[kv_namespaces]]
+binding = "KAYIT"
