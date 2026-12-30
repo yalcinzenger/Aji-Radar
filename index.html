@@ -1734,7 +1734,7 @@ function buildCoastSVG(zone, isDik, lp, dockLight) {
   var bx = x - (isDik ? 34 : 24), by = dipY(bx) - 11, ty = 132, hedef = gun ? [3] : alaca ? [1, 2] : [0, 1, 2, 3];
   function nok(k) { var u = k / 3; return [x - (x - bx) * u * u, ty + (by - ty) * u]; }
   s += '<path d="M' + x + ' 82L' + [0, 1, 2, 3].map(function(k) { return nok(k).map(Math.round).join(' '); }).join('L') + '" fill="none" stroke="' + R + '" stroke-width="2.6" stroke-dasharray="1 7" stroke-linecap="round" stroke-linejoin="round"/>';
-  s += '<g transform="translate(' + (x - 126) + ' 54) scale(.2)" style="--zk:' + I + ';--zs:#f2532c;--ink:' + I + '"><use href="#z-asili-a"/><use href="#z-asili"/></g>';
+  s += '<g transform="translate(' + (x - 126) + ' 54) scale(.2)" style="--zem:' + su + ';--zk:' + I + ';--zs:#f2532c;--ink:' + I + '"><use href="#z-asili-a"/><use href="#z-asili"/></g>';
   s += [3, 5, 7, 10].map(function(n, k) { var p = nok(k), on = hedef.indexOf(k) !== -1; return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="10" fill="' + (on ? R : su) + '" stroke="' + (on ? R : I) + '" stroke-width="1.6"/><text x="' + p[0].toFixed(1) + '" y="' + (p[1] + 4.8).toFixed(1) + '" text-anchor="middle" font-size="13.5" font-weight="800" fill="#fff6e4">' + n + '</text>'; }).join('');
   /* balık: gündüz dibe yakın, alacada orta suda, gece sınırın karanlık yanında */
   var fy = gun ? dipY(x + 50) - 34 : alaca ? 150 : 132, gx = Math.min(x + 20, 268);
