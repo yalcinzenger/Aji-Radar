@@ -1819,7 +1819,7 @@ function renderToday(cur) {
   el('yerSec').innerHTML = [['kaya', 'Kayalıktayım'], ['set', 'Set üstündeyim']].map(function(y) { return '<button type="button" aria-pressed="' + (kuleliYer === y[0]) + '"' + (kuleliYer === y[0] ? ' class="on"' : '') + ' onclick="setKuleliYer(\'' + y[0] + '\')">' + y[1] + '</button>'; }).join('');
   el('takBox').innerHTML = takilmaHTML(tk);
   var where = [['0–3 metre', 'duvarın dibi'], ['3–8 metre', kaya ? 'sığlığın dışına' : 'yakına at'], ['8–15 metre', 'açığa at']][zn];
-  el('whereTxt').innerHTML = [['kamis', where[0], where[1]], ['jig', (kaya ? cur.openG.replace(' – ', '–') : cur.recG).replace(/\./g, ','), 'jig head'], ['silikon', 'Aji Ringer', 'Reins silikon, ' + low(cur.silColor).replace(/uv/g, 'UV').replace(/ \/ /g, ', ')]].map(function(x) {
+  el('whereTxt').innerHTML = [['kamis', where[0], where[1]], ['jig', (kaya ? cur.openG.replace(' – ', '–') : cur.recG).replace(/\./g, ','), 'jig head'], ['silikon', '1,5 inç', 'silikon, ' + low(cur.silColor).replace(/uv/g, 'UV').replace(/ \/ /g, ', ')]].map(function(x) {
     return '<div>' + ikon(x[0], 58, 54) + '<b>' + x[1] + '</b>' + x[2] + '</div>';
   }).join('');
   el('coastSvgWrap').innerHTML = buildCoastSVG(zn, !kaya && curSpot.shoreType === 'dik_rihtim', cur.lp, curSpot.dockLight, tk, kaya);
@@ -1828,7 +1828,7 @@ function renderToday(cur) {
   var clear = cur.lp.phase === 'gunduz_parlak' || (cur.cm && cur.cm.chl !== null && cur.cm.chl < 0.6);
   el('tackle').innerHTML = [
     ['Duvar dibi', cur.wallG], ['Açık', cur.openG],
-    ['Silikon', 'Reins Aji Ringer, 1,5 inç (3,8 cm), halkalı gövde, iğne kuyruk'],
+    ['Silikon', '1,5 inç (3,8 cm), halkalı gövde, iğne kuyruk'],
     ['İp', windy ? 'Ester #0.3–#0.35 ya da PE 0.2' : 'PE 0.2–0.3 ya da ester #0.25–#0.3'],
     ['Ön misina', clear ? '0.10–0.12 mm florokarbon, 70 cm' : '0.10–0.14 mm florokarbon, 60–90 cm'],
     ['Dip eşiği', curSpot.drop.dist + ', ' + low(curSpot.drop.ambush)], ['Takılma', low(tk[0])]
