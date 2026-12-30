@@ -12,6 +12,7 @@ export default {
     if (q.method === 'OPTIONS') return new Response(null, { headers: h });
     const yol = new URL(q.url).pathname;
     if (q.method === 'GET' && yol === '/anahtar') return de({ acik: (await anahtar(env)).acik });
+    if (q.method === 'GET' && yol === '/') return new Response('Aji Radar bildirim sunucusu çalışıyor.', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
     if (q.method !== 'POST' || yol !== '/kayit') return de({ hata: 'yok' }, 404);
     const t = await q.text(); let v;
     if (t.length > 4000) return de({ hata: 'uzun' }, 413);

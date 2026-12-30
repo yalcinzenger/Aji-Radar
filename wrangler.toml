@@ -1,5 +1,6 @@
-name = "aji-radar-bildirim"
-main = "worker.js"
+# Bildirim sunucusu. Cloudflare bu depoya bağlı; main her değişince kendisi kurar.
+name = "aji-radar"
+main = "bildirim/worker.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
 
