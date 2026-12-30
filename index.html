@@ -197,6 +197,10 @@
   .kck { font-size: 19px; }
   .dur { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; vertical-align: middle; }
 
+  .mrs { display: flex; align-items: center; gap: 14px; min-height: 76px; margin: 0 6px; padding: 12px 18px; text-align: left; background: var(--ink); color: var(--bg); border-radius: 20px 17px 21px 16px / 17px 21px 16px 20px; }
+  .mrs svg { --ink: var(--bg); --iki: var(--bg); }
+  .mrs span { flex: 1; min-width: 0; } .mrs small { display: block; font-size: 16px; line-height: 1.2; } .mrs b { display: block; font-size: 27px; line-height: 1.15; } .mrs i { font-style: normal; font-size: 18px; }
+  .s-ac { min-height: 44px; margin: 4px 0 -8px; font-size: 17px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; } .sb { width: 46px; font-size: 21px; }
   .s-oz { margin: 14px 0 6px; padding: 14px; border-radius: 18px 15px 19px 14px / 15px 19px 14px 18px; background: var(--pan); }
   .s-bl { display: flex; gap: 6px; } .s-bl svg { flex: 1; min-width: 0; height: 24px; color: var(--mu); opacity: .3; --iki: var(--mu); }
   .s-bl .on { color: #7cc43c; --iki: #7cc43c; opacity: 1; } html[data-theme="light"] .s-bl .on { color: #3f8a12; --iki: #3f8a12; }
@@ -501,6 +505,7 @@
     <div class="seg"><button type="button" id="segFav" onclick="setSpotsMode('fav')"></button><button type="button" id="segAll" onclick="setSpotsMode('all')"></button></div>
     <button type="button" class="btn2" style="width:100%;margin-bottom:10px;" onclick="findNearestSpot()">Bana en yakın mera</button>
     <div id="geoToast" class="mu" style="font-size:15px;margin-bottom:10px;" hidden></div>
+    <p id="spotNot" class="mu" style="font-size:15px;margin-bottom:6px;" hidden>Sağdaki sayı, alarm şartlarından kaçının tamam olduğu. En uygun mera üstte.</p>
     <div id="spotsList" class="num"></div>
   </div>
 </div>
@@ -1874,8 +1879,8 @@ function renderDrawer(cur) {
 
 function blok(v) { return '<span class="cd blok" style="background:' + scCol(v) + '">' + v + '</span>'; }
 function spotRow(it, withFav) {
-  var id = it.sp.id, fav = favIds.indexOf(id) !== -1;
-  return '<div class="sp-row' + (id === curSpot.id ? ' sel' : '') + '"><button type="button" class="go" onclick="pickSpot(\'' + id + '\')"><span class="nm">' + it.sp.name + '</span>' + track(it.ev.total) + blok(it.ev.total) + '</button>' +
+  var id = it.sp.id, fav = favIds.indexOf(id) !== -1, a = it.sr;
+  return '<div class="sp-row' + (id === curSpot.id ? ' sel' : '') + '"><button type="button" class="go" onclick="pickSpot(\'' + id + '\')"><span class="nm">' + it.sp.name + '</span>' + (a ? '<span class="cd blok sb" style="background:' + scCol(a.n === a.ok.length ? 80 : a.n >= 3 ? 55 : 20) + '" aria-label="' + a.ok.length + ' şarttan ' + a.n + ' tamam">' + a.n + '/' + a.ok.length + '</span>' : track(it.ev.total) + blok(it.ev.total)) + '</button>' +
     (withFav ? '<button type="button" class="fav' + (fav ? ' on' : '') + '" onclick="toggleFav(\'' + id + '\')" aria-pressed="' + fav + '" aria-label="' + it.sp.name + ' favori">' + ikon('favori', 26, 32) + '</button>' : '') + '</div>';
 }
 /* Ekranda kısa ad: haritadaki ad, yoksa adın ilk parçası */
@@ -1915,6 +1920,10 @@ function renderSpotsList() {
     if (q) return low(s.name + ' ' + s.reg + ' ' + s.kw + ' ' + s.drop.ambush).indexOf(q) !== -1;
     return spotsMode === 'all' || favIds.indexOf(s.id) !== -1;
   });
+  /* Shaku-aji sayfasından açılınca AJİ skoru yerine tamam olan alarm şartları yazar, en uygun mera üstte */
+  var srt = activeTab === 'alarm' && !getTl(curSpot).base;
+  if (srt) list = list.map(function(it) { return { sp: it.sp, ev: it.ev, sr: alSart(it.sp) }; }).sort(function(x, z) { return !!z.sr.f - !!x.sr.f || z.sr.n / z.sr.ok.length - x.sr.n / x.sr.ok.length || z.sr.n - x.sr.n || (z.sr.f ? z.sr.f.guc - x.sr.f.guc || z.sr.f.top - x.sr.f.top : 0); });
+  el('spotNot').hidden = !srt;
   el('spotsList').innerHTML = list.length ? list.map(function(it) { return spotRow(it, true); }).join('') : '<p class="mu" style="padding:14px 0;">Bu adla mera bulunamadı.</p>';
 }
 
@@ -1976,15 +1985,21 @@ function renderHourlyList() {
 }
 
 /* Alarm sayfası seçili meranın şartlarını ve alarmı açık meraları gösterir. Şart sınırları computeHiddenMemory48 ile aynıdır. */
+/* Bir meranın alarm şartları: alarm varsa en iyi saatinde, yoksa ilk karanlık saatte */
+function alSart(sp) {
+  var tl = getTl(sp), f = iriAralik(sp), i = f ? f.en : 0, ev = scoreSpotHour(tl, i, sp);
+  while (!f && ev.lp.isDay && i < 23) ev = scoreSpotHour(tl, ++i, sp);
+  var h = tl.hours24[i], moon = moonLight(h) * 100;
+  var ok = [ev.nPk >= 20, h.hPa >= 1021, h.temp <= 8, moon <= 25].concat(ev.iriAkinti !== null ? [ev.iriAkinti] : []);
+  return { f: f, i: i, ev: ev, moon: moon, ok: ok, n: ok.filter(Boolean).length };
+}
 function renderAlarm() {
   var sp = curSpot, ad = shortName(sp), tl = getTl(sp), box = el('alarmBox');
   if (tl.base) {
     box.innerHTML = '<div class="al-bas"><div class="al-ust">' + ikon('zilK', 54, 58) + '<h1>Alarm hesaplanamıyor</h1></div><p>Hava verisi alınamadı. Bağlantı gelince kendiliğinden yenilenir.</p></div>';
     return;
   }
-  var f = iriAralik(sp), hep = iriMeralar(), i = f ? f.en : 0, ev = scoreSpotHour(tl, i, sp);
-  while (!f && ev.lp.isDay && i < 23) ev = scoreSpotHour(tl, ++i, sp);
-  var h = tl.hours24[i], moon = moonLight(h) * 100;
+  var hep = iriMeralar(), sr = alSart(sp), f = sr.f, i = sr.i, ev = sr.ev, h = tl.hours24[i], moon = sr.moon;
   /* Yuvarlanınca sınıra eşit görünen eksik değer bir basamak ayrıntılı yazılır */
   function say(v, sinir, tm, b) { var y = trNum(v, b || 0); return !tm && y === trNum(sinir, b || 0) ? trNum(v, (b || 0) + 1) : y; }
   function satir(ic, tm, l, d) {
@@ -1992,7 +2007,7 @@ function renderAlarm() {
   }
   var flow = ev.cm && Number.isFinite(ev.cm.curMax) ? ev.cm.curMax : null;
   var sinir = IRI_AKINTI[sp.id] || null, akVar = ev.iriAkinti !== null, ek = ev.iriEk, ekN = ev.iriTam;
-  var ok = [ev.nPk >= 20, h.hPa >= 1021, h.temp <= 8, moon <= 25].concat(akVar ? [ev.iriAkinti] : []), okN = ok.filter(Boolean).length, guclu = hep.length && (f || hep[0]).guc === 3;
+  var ok = sr.ok, okN = sr.n, guclu = hep.length && (f || hep[0]).guc === 3;
   var durum = okN === ok.length ? okN + ' şart tamam, karanlık bekleniyor' : okN ? ok.length + ' şarttan ' + okN + ['', '’i', '’si', '’ü', '’ü'][okN] + ' tamam' : ok.length + ' şartın hiçbiri tamam değil';
   /* Kırmızı afiş: alarm varsa balık zokada, yoksa zoka boş, balık yüzüyor */
   var takili = '<g transform="translate(-205 805) rotate(-90)"><path d="M-4.5 -640H4.5V0H-4.5Z" transform="translate(671.6 199.5) rotate(0)" fill="url(#c-ip)"/><path d="M662.6 200.5C667.6 194.5 675.6 204.5 680.6 198.5M664.6 191.5C668.6 186.5 674.6 196.5 679.6 190.5" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><use href="#z-agizda-a"/><use href="#c-av"/><use href="#z-agizda"/></g>';
@@ -2009,28 +2024,28 @@ function renderAlarm() {
   var sakuK = '<section class="kart sk-k"><div class="bas"><h2>Shaku-aji</h2>' + saku(88) + '</div>' +
     '<svg class="olcu" role="img" aria-label="30,3 santimlik istavrit, bir shaku" viewBox="0 0 340 164"><g transform="translate(-279.4 -346.1) scale(0.6448)"><use href="#c-uzak"/></g><path d="M50 124V140M290 124V140M50 132H290M74 129V135M98 129V135M122 129V135M146 129V135M170 129V135M194 129V135M218 129V135M242 129V135M266 129V135" fill="none" style="stroke:var(--hi)" stroke-width="2.6" stroke-linecap="round"/><text x="170" y="159" text-anchor="middle" font-size="19" font-weight="800" style="fill:var(--ink)">1 shaku = 30,3 cm</text></svg>' +
     '<p>Shaku (尺), Japonların eski uzunluk ölçüsü. Bu boyu geçen istavrite Japonya’da <b style="white-space:nowrap">shaku-aji</b> denir. Ajingcinin hayalindeki balık budur, yakalayan onu trofe sayar.</p><p class="mu">Alarm, iri istavrit gecelerine benzeyen saatleri arar. 30 cm’lik balık sözü vermez.</p></section>';
-  html += '<div class="body">' + sakuK + (!hep.length ? '' : '<section class="kart"><div class="hd ser"><h2>Alarm açık meralar</h2><span>' + hep.length + '/' + SPOTS.length + '</span></div><div class="favs num">' +
+  var acik = !hep.length ? '' : '<section class="kart"><div class="hd ser"><h2>Alarm açık meralar</h2><span>' + hep.length + '/' + SPOTS.length + '</span></div><div class="favs num">' +
     hep.slice(0, 6).map(function(x) { return '<button type="button" onclick="iriAc(\'' + x.sp.id + '\')"><span>' + shortName(x.sp) + '</span>' + blok(x.top) + '</button>'; }).join('') +
-    '</div><p class="mu" style="margin-top:8px;font-size:15px;">' + (hep.length > 6 ? 'En uygun 6 mera ve AJİ skoru. ' : '') + 'Dokununca o meranın en iyi alarm saati açılır.</p></section>');
+    '</div><p class="mu" style="margin-top:8px;font-size:15px;">' + (hep.length > 6 ? 'En uygun 6 mera ve AJİ skoru. ' : '') + 'Dokununca o meranın en iyi alarm saati açılır.</p></section>';
   var L = [
     satir('ruzgar', ok[0], ok[0] ? 'Poyraz sert esti' : ev.nPk < 1 ? 'Poyraz esmedi' : 'Poyraz az esti', ev.nPk < 1 ? 'Son 2 günde hiç yok. En az 20 km/s lazım.' : 'Son 2 günde en çok <b>' + say(ev.nPk, 20, ok[0]) + ' km/s</b>. En az 20 lazım.'),
     satir('basinc', ok[1], ok[1] ? 'Basınç yüksek' : 'Basınç düşük', '<b>' + say(h.hPa, 1021, ok[1]).replace('.', '') + ' hPa</b>. En az 1021 lazım.'),
     satir('isi', ok[2], ok[2] ? 'Hava soğuk' : 'Hava ılık', '<b>' + say(h.temp, 8, ok[2]) + '°C</b>. En fazla 8°C olmalı.'),
     satir('ay', ok[3], ok[3] ? 'Gece karanlık' : 'Ay parlak', moon < 1 ? '<b>Ay ışığı yok</b>. En fazla %25 olmalı.' : 'Ay ışığı <b>%' + say(moon, 25, ok[3]) + '</b>. En fazla %25 olmalı.')];
   if (akVar) L.push(satir('akinti', ok[4], ok[4] ? 'Akıntı güçlü' : 'Akıntı zayıf', '<b>' + say(flow, sinir, ok[4], 2) + ' m/s</b>. Bu merada en az ' + trNum(sinir, 2) + ' lazım.'));
-  html += '<section class="kart sartlar"><div class="hd ser"><h2>Alarm şartları</h2><button type="button" class="lnk" onclick="openSpots()">' + ad + ' ▾</button></div>' +
+  html += '<div class="body"><button type="button" class="mrs" onclick="openSpots(\'all\')">' + ikon('capa2', 30, 38) + '<span><small>Mera seç, şartlara bak</small><b>' + ad + '</b></span><i aria-hidden="true">▼</i></button>' +
+    '<section class="kart sartlar"><div class="hd ser"><h2>Alarm şartları</h2></div>' +
     '<div class="s-oz"><div class="s-bl" aria-hidden="true">' + ok.map(function(v) { return '<svg class="' + (v ? 'on' : '') + '" width="54" height="22"><use href="#i-balik2"/></svg>'; }).sort(function(a, z) { return (z.indexOf('"on"') > 0) - (a.indexOf('"on"') > 0); }).join('') + '</div>' +
-    '<p><b>' + (okN === ok.length ? ok.length + ' şartın hepsi tamam' : okN ? ok.length + ' şarttan ' + okN + ['', '’i', '’si', '’ü', '’ü'][okN] + ' tamam' : 'Henüz hiçbir şart tamam değil') + '</b>' + (f ? (f.yarin ? 'Yarın gece' : 'Bu gece') + ' için, saat ' + h.hhmm : 'Saat ' + h.hhmm + ' için') + '. Hepsi tamamsa alarm açılır.</p></div>' +
+    '<p><b>' + (okN === ok.length ? ok.length + ' şartın hepsi tamam' : okN ? ok.length + ' şarttan ' + okN + ['', '’i', '’si', '’ü', '’ü'][okN] + ' tamam' : 'Henüz hiçbir şart tamam değil') + '</b>' + (f ? (f.yarin ? 'Yarın gece' : 'Bu gece') + ' için, saat ' + h.hhmm : 'Saat ' + h.hhmm + ' için') + (f ? '. Alarm açık.' : '. Hepsi tamamsa alarm açılır.') + '</p>' + (f ? '<button type="button" class="s-ac" onclick="iriAc(\'' + sp.id + '\')">En iyi alarm saatini aç, ' + h.hhmm + ' ›</button>' : '') + '</div>' +
     '<ul class="s-ls num">' + L.join('') + '</ul>' + (akVar ? '' : '<p class="mu" style="font-size:15px;margin-top:8px;">Bu merada akıntı verisi yok, alarmda aranmadı.</p>') +
     '<div class="s-ar"><h3>Bunlar da olursa alarm güçlenir</h3><span>' + ekN + '/3</span></div><ul class="s-ls num">' +
     satir('ruzgar', ek[0], ek[0] ? 'Poyraz sürüyor' : 'Poyraz kesilmiş', ev.n24 < 0 ? 'Son 24 saatte rüzgar <b>poyraz değil</b>.' : '24 saat ortalaması <b>' + say(ev.n24, 6, ek[0]) + ' km/s</b>. En az 6 lazım.') +
     satir('basinc', ek[1], ek[1] ? 'Basınç yükselmiş' : 'Basınç yükselmemiş', '2 günde <b>' + (ev.d48 >= 0.05 ? '+' : '') + say(ev.d48, 1, ek[1]).replace('-', '−') + ' hPa</b>. En az +1 lazım.') +
-    satir('atis', ek[2], ek[2] ? 'Rüzgar atışa uygun' : 'Rüzgar atış için sert', 'O saatte <b>' + say(ev.windMs * 3.6, 17, ek[2]) + ' km/s</b>. En fazla 17 olmalı.') + '</ul></section>';
+    satir('atis', ek[2], ek[2] ? 'Rüzgar atışa uygun' : 'Rüzgar atış için sert', 'O saatte <b>' + say(ev.windMs * 3.6, 17, ek[2]) + ' km/s</b>. En fazla 17 olmalı.') + '</ul></section>' + acik + sakuK;
 
   html += '<section class="kart"><div class="hd ser"><h2>Kıyıda dene</h2></div><p class="say">1,5 gramlık jighead’i 7-8 metre açığa at. Akıntı onu <b>20-25 saniyede</b> ayağının dibine getiriyorsa, su iri istavrit gecelerindeki gibi güçlüdür.</p></section>';
 
-  html += windChart(tl, ev) + '<p>Alarm havanın benzediğini söyler, balık garantisi vermez.</p>' +
-    (f ? '<button type="button" class="btn" onclick="iriAc(\'' + sp.id + '\')">' + ad + ', en iyi alarm saatini aç</button>' : '<button type="button" class="btn" onclick="openSpots()">Başka mera seç</button>') + '</div>';
+  html += windChart(tl, ev) + '<p>Alarm havanın benzediğini söyler, balık garantisi vermez.</p></div>';
   box.innerHTML = html;
 }
 
