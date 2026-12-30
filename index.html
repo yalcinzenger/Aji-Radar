@@ -216,6 +216,7 @@
   .sp-row.sel .nm { font-weight: 800; }
   .sp-row .track { width: 76px; }
   .eniyi { margin-top: 6px; } .eniyi[hidden], .favs[hidden] { display: none; }
+  .mrz { margin-top: 6px; font-size: 15px; color: var(--mu); }
   .ikib { justify-content: flex-start; gap: 6px; } .ikib .lnk { margin-left: auto; }
   .ikib [role=tab] { min-height: 48px; display: flex; align-items: center; } .ikib h2 { white-space: nowrap; }
   .ikib [aria-selected=false] h2 { background: none; border-image: none; color: var(--ink); opacity: .72; }
@@ -388,6 +389,7 @@
 
       <section class="kart">
         <div class="hd ikib" role="tablist" aria-label="Meralar"><button type="button" role="tab" id="sekUc" aria-controls="podiumBox" onclick="mrSec('uc')"><h2>En iyi üç</h2></button><button type="button" role="tab" id="sekFav" aria-controls="favBox" onclick="mrSec('fav')"><h2>Favorilerim</h2></button><button type="button" id="allSpotsBtn" class="lnk"></button></div>
+        <div id="mrSaat" class="mrz num"></div>
         <div id="podiumBox" class="eniyi num" role="tabpanel" aria-labelledby="sekUc"></div>
         <div id="favBox" class="favs num" role="tabpanel" aria-labelledby="sekFav"></div>
       </section>
@@ -1880,16 +1882,23 @@ function spotRow(it, withFav) {
 function shortName(sp) { return MAP_LBL[sp.id] ? MAP_LBL[sp.id][0] : sp.name.split(' - ')[0].split(' (')[0].split(' &')[0].replace(/ Sahil$/, ''); }
 var mrSek = sGet('aji_mera_sekme', 'uc');
 function mrSec(k) { mrSek = k; sSet('aji_mera_sekme', k); renderPodium(); }
+/* Liste ne zaman yüklenmiş olursa olsun, içinde bulunulan saatin sırası */
+function simdiIdx(tl) {
+  var h = tl.hours24[0], c = getTrClock();
+  return clamp(Math.round((Date.UTC(c.y, c.m - 1, c.d, c.h) - Date.UTC(h.y, h.m - 1, h.d, h.hr)) / 3600000), 0, 23);
+}
 function renderPodium() {
   var fv = mrSek === 'fav';
   el('sekUc').setAttribute('aria-selected', !fv); el('sekFav').setAttribute('aria-selected', fv);
   el('podiumBox').hidden = fv; el('favBox').hidden = !fv;
   el('allSpotsBtn').textContent = fv ? 'Düzenle' : SPOTS.length + ' mera';
   el('allSpotsBtn').onclick = function() { openSpots(fv ? 'fav' : 'all'); };
+  var sec = getTl(curSpot).hours24[selIdx];
+  el('mrSaat').textContent = fv && sec && selIdx !== simdiIdx(getTl(curSpot)) ? dayTxt(sec) + ' ' + sec.hhmm + ' skorları' : 'Şu anki skorlar';
   el('favBox').innerHTML = spotsNow.filter(function(it) { return favIds.indexOf(it.sp.id) !== -1; }).map(function(it) {
     return '<button type="button" class="' + (it.sp.id === curSpot.id ? 'sel' : '') + '" onclick="pickSpot(\'' + it.sp.id + '\')"><span>' + shortName(it.sp) + '</span>' + blok(it.ev.total) + '</button>';
   }).join('');
-  el('podiumBox').innerHTML = spotsNow.slice().sort(function(a, b) { return b.ev.total - a.ev.total || b.ev.fish - a.ev.fish || b.ev.cast - a.ev.cast; }).slice(0, 3).map(function(it) {
+  el('podiumBox').innerHTML = SPOTS.map(function(s) { var t = getTl(s); return { sp: s, ev: scoreSpotHour(t, simdiIdx(t), s) }; }).sort(function(a, b) { return b.ev.total - a.ev.total || b.ev.fish - a.ev.fish || b.ev.cast - a.ev.cast; }).slice(0, 3).map(function(it) {
     var id = it.sp.id, fav = favIds.indexOf(id) !== -1;
     return '<div class="ey"><button type="button" class="go' + (id === curSpot.id ? ' sel' : '') + '" onclick="pickSpot(\'' + id + '\')">' + blok(it.ev.total) + '<span>' + shortName(it.sp) + '</span></button>' +
       '<button type="button" class="ekle' + (fav ? ' on' : '') + '" onclick="toggleFav(\'' + id + '\')" aria-pressed="' + fav + '" aria-label="' + shortName(it.sp) + (fav ? ', favorilerden çıkar' : ', favorilere ekle') + '">' + (fav ? '✓ Favorimde' : '+ Favorilere ekle') + '</button></div>';
@@ -2519,9 +2528,10 @@ function findNearestSpot() {
   refreshLive();
   setInterval(refreshLive, 600000);
   setInterval(alarmBak, 60000);
+  setInterval(renderPodium, 60000);
   setTimeout(alarmBak, 6000);
   if (skAlarm.length) setTimeout(pushYaz, 5000);
-  document.addEventListener('visibilitychange', function() { if (!document.hidden) setTimeout(alarmBak, 4000); });
+  document.addEventListener('visibilitychange', function() { if (!document.hidden) { renderPodium(); setTimeout(alarmBak, 4000); } });
   document.addEventListener('pointerdown', sesAc);
 })();
 </script>
