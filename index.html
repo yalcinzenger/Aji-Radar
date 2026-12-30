@@ -2219,7 +2219,7 @@ function skKaydet() { sSet('aji_skor_alarm_v1', JSON.stringify(skAlarm)); }
 function spotById(id) { return SPOTS.filter(function(s) { return s.id === id; })[0]; }
 
 /* Uygulama kapalıyken bildirim: seçilen alarmlar bildirim sunucusuna yazılır (bildirim/worker.js) */
-var BILDIRIM = '', pushDurum = '', pushIs = Promise.resolve();
+var BILDIRIM = 'https://aji-radar.yalcinzenger.workers.dev', pushDurum = '', pushIs = Promise.resolve();
 function pushOlur() { return !!BILDIRIM && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && Notification.permission === 'granted'; }
 function pushAnahtar(t) { var h = atob(t.replace(/-/g, '+').replace(/_/g, '/')), a = new Uint8Array(h.length); for (var i = 0; i < h.length; i++) a[i] = h.charCodeAt(i); return a; }
 function pushYaz() {
