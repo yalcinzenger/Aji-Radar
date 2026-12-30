@@ -459,7 +459,7 @@
         <p id="kurIzin" class="mu"></p>
       </section>
       <section class="kart"><div class="hd ser"><h2>Alarmlarım</h2></div><div id="kurList"></div></section>
-      <section class="kart"><div class="hd ser"><h2>Alarm sesi</h2></div><div class="kur-s"><p>Balık ipi alıp giderken makaranın kalama sesi.</p><button type="button" class="btn" onclick="kalamaCal()">Dinle</button></div></section>
+      <section class="kart"><div class="hd ser"><h2>Alarm sesi</h2></div><div class="kur-s"><p>Balık ipi alıp giderken makaranın kalama sesi.</p><button type="button" class="btn" id="sesBtn" onclick="sesCalan ? sesDur() : kalamaCal()">Dinle</button></div></section>
     </div>
   </section>
 </main>
@@ -2213,24 +2213,7 @@ function copyFullHtmlSource() {
 /* ============================================================================
    SKOR ALARMI: kişi mera ve AJİ skoru seviyesi seçer, skor o seviyeye çıkınca haber verilir
    ============================================================================ */
-/* Kalama sesi: makaranın cırcırı. Tık aralığı balık kaçarken sıklaşır, dururken seyrelir. Ses dosyası yok, telefonda üretilir. */
-function kalamaDalga(sr) {
-  var kos = [[0, .95, 45, 125, 70], [1.15, 1.25, 60, 150, 85], [2.55, .85, 80, 40, 9]], N = Math.round(sr * 3.6), o = new Float32Array(N), tohum = 7;
-  function rs() { tohum = (tohum * 16807) % 2147483647; return tohum / 2147483647; }
-  kos.forEach(function(k) {
-    var t = 0, n = 0;
-    while (t < k[1]) {
-      var u = t / k[1], hiz = u < .45 ? k[2] + (k[3] - k[2]) * u / .45 : k[3] + (k[4] - k[3]) * (u - .45) / .55;
-      var g = Math.min(1, t / .04 + .3) * (.75 + .25 * rs()) * (n++ % 2 ? .8 : 1), b = Math.round((k[0] + t) * sr), f1 = 2500 + 260 * rs(), f2 = 4300 + 500 * rs();
-      for (var i = 0; i < sr * .016 && b + i < N; i++) { var s = i / sr; o[b + i] += g * (Math.sin(6.2832 * f1 * s) * Math.exp(-s * 420) * .5 + Math.sin(6.2832 * f2 * s) * Math.exp(-s * 620) * .32 + Math.sin(6.2832 * 880 * s) * Math.exp(-s * 300) * .28 + (rs() - .5) * Math.exp(-s * 1500) * .7); }
-      t += (1 + .06 * (rs() - .5)) / hiz;
-    }
-  });
-  for (var j = 0; j < N; j++) o[j] = Math.tanh(o[j] * 1.3) * .85;
-  return o;
-}
-
-var skAlarm = [], kurLv = 70, kurOnce = 0, saatSon = 2, saatAcik = false, sesCtx = null, sesBuf = null;
+var skAlarm = [], kurLv = 70, kurOnce = 0, saatSon = 2, saatAcik = false, sesCtx = null, sesYuk = null, sesCalan = null;
 try { skAlarm = JSON.parse(sGet('aji_skor_alarm_v1', '[]')).filter(function(a) { return SPOTS.some(function(s) { return s.id === a.id; }) && a.lv >= 40 && a.lv <= 90 && a.z >= 0 && a.z <= 6; }); } catch (e) { skAlarm = []; }
 function skKaydet() { sSet('aji_skor_alarm_v1', JSON.stringify(skAlarm)); }
 function spotById(id) { return SPOTS.filter(function(s) { return s.id === id; })[0]; }
@@ -2265,12 +2248,25 @@ function sesAc() {
   if (!AC) return false;
   if (!sesCtx) sesCtx = new AC();
   if (sesCtx.state === 'suspended') sesCtx.resume();
+  if (skAlarm.length) sesHazir();
   return true;
 }
+/* Kalama sesi gerçek kayıttır: kalama.mp3 */
+function sesHazir() {
+  if (!sesYuk) sesYuk = fetch('kalama.mp3').then(function(r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then(function(b) { return new Promise(function(ok, no) { var d = sesCtx.decodeAudioData(b, ok, no); if (d && d.catch) d.catch(no); }); });
+  sesYuk.catch(function() { sesYuk = null; });
+  return sesYuk;
+}
+function sesDur() { var k = sesCalan; sesCalan = null; if (k) try { k.stop(); } catch (e) {} el('sesBtn').textContent = 'Dinle'; }
 function kalamaCal() {
   if (!sesAc()) return;
-  if (!sesBuf) { var d = kalamaDalga(sesCtx.sampleRate); sesBuf = sesCtx.createBuffer(1, d.length, sesCtx.sampleRate); sesBuf.getChannelData(0).set(d); }
-  var k = sesCtx.createBufferSource(); k.buffer = sesBuf; k.connect(sesCtx.destination); k.start();
+  sesHazir().then(function(b) {
+    sesDur();
+    var k = sesCalan = sesCtx.createBufferSource(); k.buffer = b; k.connect(sesCtx.destination);
+    k.onended = function() { if (sesCalan === k) sesDur(); };
+    k.start(); el('sesBtn').textContent = 'Durdur';
+  }).catch(function() {});
 }
 
 /* Önümüzdeki 24 saatte seviyeyi tutan ilk aralık ve en yüksek skor; hava verisi yoksa null */
@@ -2372,14 +2368,15 @@ function alarmBak() {
 function haberVer(sp, a, o) {
   var bas = shortName(sp) + ': skor ' + o.p[o.ilk], ic = (o.ilk ? o.saat(o.ilk).replace(/^./, function(c) { return c === 'b' ? 'B' : 'Y'; }) + ' başlıyor' : 'Şu an ' + a.lv + ' ve üstü') + '. En yüksek ' + o.top + ', ' + o.saat(o.topI) + '.';
   kalamaCal();
-  var k = el('haber'); k.innerHTML = '<button type="button" onclick="haberAc(\'' + sp.id + '\',' + o.ilk + ')">' + ikon('zilA', 44, 36) + '<span><b class="cd">' + bas + '</b>' + ic + '</span></button><button type="button" aria-label="Kapat" onclick="el(\'haber\').hidden=true">×</button>'; k.hidden = false;
+  var k = el('haber'); k.innerHTML = '<button type="button" onclick="haberAc(\'' + sp.id + '\',' + o.ilk + ')">' + ikon('zilA', 44, 36) + '<span><b class="cd">' + bas + '</b>' + ic + '</span></button><button type="button" aria-label="Kapat" onclick="el(\'haber\').hidden=true; sesDur()">×</button>'; k.hidden = false;
   if ('Notification' in window && Notification.permission === 'granted' && pushDurum !== 'tamam') {
     var sec = { body: ic, tag: 'aji-' + sp.id, lang: 'tr' };
     if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistration().then(function(r) { if (r) return r.showNotification(bas, sec); new Notification(bas, sec); }).catch(function() {});
     else try { new Notification(bas, sec); } catch (e) {}
   }
 }
-function haberAc(id, i) { el('haber').hidden = true; switchTab('today'); selIdx = i; selectSpot(id); }
+function haberAc(id, i) {
+  sesDur(); el('haber').hidden = true; switchTab('today'); selIdx = i; selectSpot(id); }
 
 /* ============================================================================
    9. USER INTERACTIONS & INITIALIZATION
