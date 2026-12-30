@@ -1694,7 +1694,7 @@ function renderToday(cur) {
     var px = Math.round(h.total / 100 * 128), g = hepsi[i] || {}, sa = Number(h.hhmm.slice(0, 2));
     var gun = Math.floor(numOr(g.sr, -60) / 60) === sa ? 'M4 13A6 6 0 0 1 16 13ZM10 0L13 4H7Z' : (Math.floor(numOr(g.ss, -60) / 60) === sa ? 'M4 13A6 6 0 0 1 16 13ZM10 5L13 1H7Z' : '');
     return '<button type="button" class="' + (i >= w.a && i <= w.b ? 'best' : '') + (i === cur.idx ? ' sel' : '') + '" onclick="selectHour(' + i + ')" aria-label="' + h.hhmm + ', skor ' + h.total + '">' +
-      (etk.indexOf(i) !== -1 ? '<b class="cd" style="bottom:' + (px + 7) + 'px">' + h.total + '</b>' : '') + '<i style="height:' + (gun ? px - 18 : px) + 'px;' + (gun ? 'margin-bottom:18px;' : '') + 'background-color:' + scCol(h.total) + '"></i>' +
+      (etk.indexOf(i) !== -1 ? '<b class="cd" style="bottom:' + (px + 7) + 'px;color:' + scInk(h.total) + '">' + h.total + '</b>' : '') + '<i style="height:' + (gun ? px - 18 : px) + 'px;' + (gun ? 'margin-bottom:18px;' : '') + 'background-color:' + scCol(h.total) + '"></i>' +
       (gun ? '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20"><path d="' + gun + 'M1 14H19V16H1ZM4 18H16V19.500H4Z" fill="#f0b73e"/></svg>' : '') + '</button>';
   }).join('');
   /* En verimli aralık: sütunların arkasındaki kutu ve üstündeki başlık */
