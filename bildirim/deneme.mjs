@@ -29,4 +29,17 @@ assert.deepEqual(await tur(env, S), { n: 1, yollanan: 1 }); assert.deepEqual(awa
 await at({ sub, alarmlar: A(3) }); assert.equal((await tur(env, S + H)).yollanan, 0, 'aynı ayar yeniden kaydedilince çalmaz');
 durum = 410; await at({ sub, alarmlar: A(4) }); await tur(env, S + H); assert.equal([...d.keys()].filter(k => k[0] === 'k' && k[1] === ':').length, 0, 'silinen telefon kayıttan düşer');
 durum = 201; await at({ sub, alarmlar: A(4) }); await at({ sub, alarmlar: [] }); assert.equal([...d.keys()].join(), 'anahtar');
+// iPhone uygulaması: Apple yolu
+const ak = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']), elma = { endpoint: 'https://api.push.apple.com/3/device/' + 'ab'.repeat(32) };
+assert.equal((await at({ sub: elma, alarmlar: A(3) })).status, 503, 'anahtar yokken kayıt almaz');
+env.APNS_KEY = '-----BEGIN PRIVATE KEY-----\n' + Buffer.from(await crypto.subtle.exportKey('pkcs8', ak.privateKey)).toString('base64').replace(/(.{64})/g, '$1\n') + '\n-----END PRIVATE KEY-----\n'; env.APNS_KEY_ID = 'KEY1234567'; env.APNS_TEAM_ID = 'TEAM123456';
+assert.equal((await at({ sub: { endpoint: 'https://api.push.apple.com/3/device/../x' }, alarmlar: A(3) })).status, 400);
+let ist = [], cevap = () => new Response(null, { status: 200 });
+globalThis.fetch = async (u, o) => { if (String(u).includes('skor.json')) return Response.json(skor); ist.push({ u, h: o.headers, m: JSON.parse(o.body) }); return cevap(); };
+bekleyen = []; assert.equal((await at({ sub: elma, alarmlar: A(3), selam: true })).status, 200); await Promise.all(bekleyen);
+assert.equal(ist[0].u, elma.endpoint); assert.equal(ist[0].m.aps.sound, 'kalama.wav'); assert.equal(ist[0].h['apns-topic'], 'com.yalcinzenger.ajiradar');
+const [jb, jg, ji] = ist[0].h.authorization.slice(7).split('.'); assert(await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, ak.publicKey, Buffer.from(ji, 'base64url'), Buffer.from(jb + '.' + jg)));
+assert.equal(JSON.parse(Buffer.from(jb, 'base64url')).kid, 'KEY1234567'); assert.equal(JSON.parse(Buffer.from(jg, 'base64url')).iss, 'TEAM123456');
+await tur(env, S + H); assert.equal(ist[1].m.mera, 'kuleli'); assert.equal(ist[1].m.aps.alert.title, 'Kuleli: skor 72'); assert.equal(ist[1].h.authorization, ist[0].h.authorization, 'imza yeniden kullanılır');
+cevap = () => Response.json({ reason: 'BadDeviceToken' }, { status: 400 }); await at({ sub: elma, alarmlar: A(4) }); await tur(env, S + H); assert.equal([...d.keys()].filter(k => k.startsWith('k:')).length, 0, 'geçersiz iPhone adresi silinir');
 console.log('bildirim denemeleri tamam');

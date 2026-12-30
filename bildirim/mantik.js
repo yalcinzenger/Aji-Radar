@@ -38,9 +38,36 @@ export async function sifrele(metin, p256dh, auth) {
   return birlestir(tuz, new Uint8Array([0, 0, 16, 0, as.length]), as, g);
 }
 export async function yolla(env, sub, ileti) {
+  if (APNS.test(sub.endpoint)) return apnsYolla(env, sub.endpoint, ileti);
   const r = await fetch(sub.endpoint, { method: 'POST', body: await sifrele(JSON.stringify(ileti), sub.keys.p256dh, sub.keys.auth),
     headers: { Authorization: await imza(env, sub.endpoint), 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: '7200', Urgency: 'high' } });
   return r.status;
+}
+
+/* iPhone uygulaması (ios/): bildirim Apple'ın kendi yolundan gider, telefondaki kalama.wav çalar.
+   Cloudflare'de üç gizli değer ister: APNS_KEY (.p8 dosyasının içi), APNS_KEY_ID, APNS_TEAM_ID */
+export const APNS = /^https:\/\/api\.push\.apple\.com\/3\/device\/[0-9a-f]{64,200}$/;
+export const apnsVar = env => !!(env.APNS_KEY && env.APNS_KEY_ID && env.APNS_TEAM_ID);
+async function apnsImza(env) {
+  // Apple aynı imzanın 20 dakikadan sık yenilenmesini istemez, bir saatten eskisini de kabul etmez
+  const s = Math.floor(Date.now() / 1000), e = await env.KAYIT.get('apns-imza', 'json');
+  if (e && e.kid === env.APNS_KEY_ID && s - e.iat < 2700) return e.imza;
+  const ham = Uint8Array.from(atob(env.APNS_KEY.replace(/-----[^-]+-----|\s/g, '')), c => c.charCodeAt(0));
+  const g = await crypto.subtle.importKey('pkcs8', ham, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']), j = o => b64(enc.encode(JSON.stringify(o)));
+  const m = j({ alg: 'ES256', kid: env.APNS_KEY_ID }) + '.' + j({ iss: env.APNS_TEAM_ID, iat: s });
+  const imza = m + '.' + b64(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, g, enc.encode(m)));
+  await env.KAYIT.put('apns-imza', JSON.stringify({ kid: env.APNS_KEY_ID, iat: s, imza }));
+  return imza;
+}
+async function apnsYolla(env, adres, ileti) {
+  const mera = (/^aji-([a-z]+)$/.exec(ileti.etiket) || [])[1];
+  const r = await fetch(adres, { method: 'POST', body: JSON.stringify({ aps: { alert: { title: ileti.baslik, body: ileti.metin }, sound: 'kalama.wav' }, mera }),
+    headers: { authorization: 'bearer ' + await apnsImza(env), 'content-type': 'application/json', 'apns-topic': env.APNS_KONU || 'com.yalcinzenger.ajiradar', 'apns-push-type': 'alert', 'apns-priority': '10',
+      'apns-expiration': String(Math.floor(Date.now() / 1000) + 7200), 'apns-collapse-id': ileti.etiket } });
+  if (r.status === 200) return 200;
+  const n = await r.json().catch(() => ({}));
+  console.log('apns', r.status, n.reason);
+  return n.reason === 'BadDeviceToken' ? 410 : r.status; // geçersiz adres kayıttan silinir
 }
 
 /* Uygulamadaki alarmBak ile aynı kural: aralık başına bir haber, seviye altına inince ya da 12 saat geçince yeniden kurulur */
