@@ -215,7 +215,11 @@
   .sp-row .nm { flex: 1; min-width: 0; font-size: 18px; line-height: 1.2; }
   .sp-row.sel .nm { font-weight: 800; }
   .sp-row .track { width: 76px; }
-  .eniyi { margin-top: 6px; }
+  .eniyi { margin-top: 6px; } .eniyi[hidden], .favs[hidden] { display: none; }
+  .ikib { justify-content: flex-start; gap: 6px; } .ikib .lnk { margin-left: auto; }
+  .ikib [role=tab] { min-height: 48px; display: flex; align-items: center; } .ikib h2 { white-space: nowrap; }
+  .ikib [aria-selected=false] h2 { background: none; border-image: none; color: var(--ink); opacity: .72; }
+  @media (max-width: 370px) { .ikib { gap: 0; } .ikib h2 { font-size: 17px; padding-left: 3px; padding-right: 3px; } }
   .ey { display: flex; align-items: center; gap: 10px; min-height: 60px; background: var(--ince) 0 100% / 60px 6px repeat-x; }
   .ey:last-child { background: none; }
   .ey .go { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 52px; text-align: left; }
@@ -383,13 +387,9 @@
       <section class="kart"><div class="hd ser"><h2>Hava ve deniz</h2></div><div id="facts" class="two num" style="margin-top:4px;"></div></section>
 
       <section class="kart">
-        <div class="hd ser"><h2>En iyi üç mera</h2><button type="button" id="allSpotsBtn" class="lnk" onclick="openSpots('all')"></button></div>
-        <div id="podiumBox" class="eniyi num"></div>
-      </section>
-
-      <section class="kart">
-        <div class="hd ser"><h2>Favori meralarım</h2><button type="button" class="lnk" onclick="openSpots('fav')">Düzenle</button></div>
-        <div id="favBox" class="favs num"></div>
+        <div class="hd ikib" role="tablist" aria-label="Meralar"><button type="button" role="tab" id="sekUc" aria-controls="podiumBox" onclick="mrSec('uc')"><h2>En iyi üç</h2></button><button type="button" role="tab" id="sekFav" aria-controls="favBox" onclick="mrSec('fav')"><h2>Favorilerim</h2></button><button type="button" id="allSpotsBtn" class="lnk"></button></div>
+        <div id="podiumBox" class="eniyi num" role="tabpanel" aria-labelledby="sekUc"></div>
+        <div id="favBox" class="favs num" role="tabpanel" aria-labelledby="sekFav"></div>
       </section>
 
       <section class="kart">
@@ -1878,8 +1878,14 @@ function spotRow(it, withFav) {
 }
 /* Ekranda kısa ad: haritadaki ad, yoksa adın ilk parçası */
 function shortName(sp) { return MAP_LBL[sp.id] ? MAP_LBL[sp.id][0] : sp.name.split(' - ')[0].split(' (')[0].split(' &')[0].replace(/ Sahil$/, ''); }
+var mrSek = sGet('aji_mera_sekme', 'uc');
+function mrSec(k) { mrSek = k; sSet('aji_mera_sekme', k); renderPodium(); }
 function renderPodium() {
-  el('allSpotsBtn').textContent = SPOTS.length + ' mera';
+  var fv = mrSek === 'fav';
+  el('sekUc').setAttribute('aria-selected', !fv); el('sekFav').setAttribute('aria-selected', fv);
+  el('podiumBox').hidden = fv; el('favBox').hidden = !fv;
+  el('allSpotsBtn').textContent = fv ? 'Düzenle' : SPOTS.length + ' mera';
+  el('allSpotsBtn').onclick = function() { openSpots(fv ? 'fav' : 'all'); };
   el('favBox').innerHTML = spotsNow.filter(function(it) { return favIds.indexOf(it.sp.id) !== -1; }).map(function(it) {
     return '<button type="button" class="' + (it.sp.id === curSpot.id ? 'sel' : '') + '" onclick="pickSpot(\'' + it.sp.id + '\')"><span>' + shortName(it.sp) + '</span>' + blok(it.ev.total) + '</button>';
   }).join('');
