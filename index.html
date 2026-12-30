@@ -282,7 +282,7 @@
   .b-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: var(--bg); padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); }
   .b-nav-in { max-width: 504px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
   .nav-b { height: 66px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 15px; font-weight: 600; border: 8px solid transparent; border-image: var(--kis) 48 / 20px round; }
-  #nav-alarm { position: relative; } #nav-alarm[data-var]::after { content: ''; position: absolute; top: 3px; left: calc(50% + 7px); width: 11px; height: 11px; border-radius: 50%; background: var(--hi); border: 2px solid var(--bg); }
+  #nav-alarm { position: relative; } #nav-alarm[data-var]::after { content: ''; position: absolute; top: -1px; right: -1px; width: 11px; height: 11px; border-radius: 50%; background: var(--hi); border: 2px solid var(--bg); }
   .nav-b.on { color: var(--hi); font-weight: 800; border-image-source: var(--cerk); }
   @media (max-width: 359px) {
     .hero-top { padding: 0 6px; gap: 3px; } .hero-top .spot-b { padding: 0; gap: 4px; } .hero-top .spot-b > svg { display: none; } .acts { gap: 0; } .acts .ic { width: 38px; }
@@ -470,7 +470,7 @@
     <button type="button" id="nav-today" class="nav-b on" onclick="switchTab('today')"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12C6 5.5 13 5.5 17 12C13 18.5 6 18.5 2 12ZM17 12L22 7V17Z"/><path d="M7 11h.01"/></svg>Bugün</button>
     <button type="button" id="nav-map" class="nav-b" onclick="switchTab('map')"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 6V20L9 18L15 20L21 18V4L15 6ZM9 4V18M15 6V20"/></svg>Harita</button>
     <button type="button" id="nav-hourly" class="nav-b" onclick="switchTab('hourly')"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V12M9 20V6M14 20V9M19 20V15"/></svg>Saatler</button>
-    <button type="button" id="nav-alarm" class="nav-b" onclick="switchTab('alarm')"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11A6 6 0 0 1 18 11V16L20 18H4ZM10 21H14"/></svg>Alarm</button>
+    <button type="button" id="nav-alarm" class="nav-b" aria-label="Shaku-aji, iri istavrit alarmı" onclick="switchTab('alarm')"><svg class="saku" aria-hidden="true" viewBox="2 0 286 100" width="60" height="21" fill="currentColor"><use href="#saku"/></svg></button>
   </div>
 </nav>
 
