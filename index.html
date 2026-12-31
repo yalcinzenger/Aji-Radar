@@ -102,6 +102,10 @@
   .serit > * { display: flex; align-items: center; gap: 6px; min-height: 44px; font-size: 14px; line-height: 1.15; }
   .serit b { display: block; font-size: 18px; white-space: nowrap; }
   .why { margin: 8px 12px 0; border-radius: 20px 17px 21px 16px; background: var(--pan); padding: 14px 16px; }
+  .why-ac { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; text-align: left; }
+  .why-ac b { display: block; font-size: 20px; line-height: 1.2; } .why-ac small { display: block; font-size: 15px; line-height: 1.3; color: var(--mu); }
+  .why-ac i { flex: none; display: flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px 0 16px; font-style: normal; font-size: 17px; font-weight: 700; background: var(--ink); color: var(--bg); border-radius: 14px 12px 15px 11px / 12px 15px 11px 14px; }
+  .why-ac + .why-tabs { margin-top: 12px; }
   .why-tabs { display: flex; gap: 6px; margin-bottom: 8px; }
   .why-tabs button { flex: 1; min-height: 44px; border: 1px solid var(--ln); text-align: center; font-size: 16px; border-radius: 14px 12px 15px 11px; }
   .why-tabs .on { background: var(--ink); color: var(--bg); font-weight: 700; border-color: var(--ink); border-radius: 13px 11px 14px 10px / 11px 14px 10px 13px; }
@@ -507,7 +511,7 @@
         
       </div>
       <div class="hero-in">
-        <button type="button" class="score cd" onclick="toggleDrawer('total')" aria-controls="scoreDrawer"><span id="scoreN" class="score-n"></span><span id="scoreL" class="score-l">AJİ SKORU</span></button>
+        <button type="button" id="scoreBtn" class="score cd" onclick="toggleDrawer('total')" aria-controls="scoreDrawer"><span id="scoreN" class="score-n"></span><span id="scoreL" class="score-l">AJİ SKORU</span></button>
         <h1 id="verdictTitle" class="verdict"></h1>
       </div>
     </header>
@@ -1077,7 +1081,7 @@ try {
 } catch (e) {}
 
 var activeTab = 'today', spotsMode = 'fav';
-var selIdx = 0, openDrawerKey = 'total', openHrIdx = null;
+var selIdx = 0, openDrawerKey = 'total', drawerAcik = false, openHrIdx = null;
 var anchorData = {}, spotLiveOverride = {}, hoursEval = [];
 var cmemsData = null, cmemsLoaded = false;
 var isLive = false, liveTimeStr = '', playInt = null;
@@ -2060,18 +2064,20 @@ function buildCoastSVG(zone, isDik, lp, dockLight, tk, yosun) {
   return '<svg viewBox="0 0 352 262" role="img" aria-label="Zokayı sayarak batırma çizimi" class="sayma">' + s + '</svg><p>' + not + '</p>';
 }
 
-function toggleDrawer(k) {
-  openDrawerKey = k;
+/* k: total, fish, cast. Başlık açar kapatır; skor, Balık ve Atış kutuları kendi sekmesini açar, açıksa kapatır; sekme yalnız değiştirir */
+function toggleDrawer(k, sekme) {
+  if (k) { drawerAcik = !!sekme || !(drawerAcik && openDrawerKey === k); openDrawerKey = k; } else drawerAcik = !drawerAcik;
   renderDrawer(hoursEval[selIdx] || hoursEval[0]);
 }
 function renderDrawer(cur) {
   var d = el('scoreDrawer');
   var rows = { total: cur.tRows, fish: cur.fRows, cast: cur.cRows }[openDrawerKey];
-  d.innerHTML = '<div class="why-tabs">' + [['total', 'Neden ' + cur.total + '?'], ['fish', 'Balık ' + cur.fish], ['cast', 'Atış ' + cur.cast]].map(function(t) {
-    return '<button type="button" class="num' + (t[0] === openDrawerKey ? ' on' : '') + '" aria-pressed="' + (t[0] === openDrawerKey) + '" onclick="toggleDrawer(\'' + t[0] + '\')">' + t[1] + '</button>';
+  ['scoreBtn', 'mtFish', 'mtCast'].forEach(function(id, i) { el(id).setAttribute('aria-expanded', drawerAcik && openDrawerKey === ['total', 'fish', 'cast'][i]); });
+  d.innerHTML = '<button type="button" class="why-ac" aria-expanded="' + drawerAcik + '" onclick="toggleDrawer()"><span><b class="num">Skor neden ' + cur.total + '?</b><small>' + (drawerAcik ? 'Yükselten ve düşüren sebepler' : 'Dokun, sebeplerini gör') + '</small></span><i>' + (drawerAcik ? 'Kapat' : 'Aç') + '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="' + (drawerAcik ? 'M3 10.5L8 5.5L13 10.5' : 'M3 5.5L8 10.5L13 5.5') + '"/></svg></i></button>' + (!drawerAcik ? '' : '<div class="why-tabs">' + [['total', 'Skor ' + cur.total], ['fish', 'Balık ' + cur.fish], ['cast', 'Atış ' + cur.cast]].map(function(t) {
+    return '<button type="button" class="num' + (t[0] === openDrawerKey ? ' on' : '') + '" aria-pressed="' + (t[0] === openDrawerKey) + '" onclick="toggleDrawer(\'' + t[0] + '\', 1)">' + t[1] + '</button>';
   }).join('') + '</div>' + rows.map(function(r) {
     return '<div class="why-row"><div class="hd"><span>' + plain(r.t) + '</span><span class="' + r.c + '">' + plain(r.s) + '</span></div>' + plain(r.d) + '</div>';
-  }).join('');
+  }).join(''));
 }
 
 function blok(v) { return '<span class="cd blok" style="background:' + scCol(v) + '">' + v + '</span>'; }
