@@ -15,14 +15,17 @@ function sahte() {
   });
   return p;
 }
-const depo = new Map(), istek = new Map();
+const depo = new Map(), istek = new Map(), ret = {};
+// Veri servisinin geri çevirdiği istekler sayılır, iş durursa nedeni günlükte görünür
+const say = k => { ret[k] = (ret[k] || 0) + 1; };
+const cek = u => fetch(u).then(r => { if (!r.ok) say(new URL(u).host + ' ' + r.status); return r; }, e => { say(new URL(u).host + ' ' + ((e.cause && e.cause.code) || e.message)); throw e; });
 const cevre = {
   document: sahte(), navigator: sahte(), location: { href: 'https://x/', protocol: 'https:', search: '', hash: '' },
   localStorage: { getItem: k => depo.has(k) ? depo.get(k) : null, setItem: (k, v) => depo.set(k, v) },
   matchMedia: () => ({ matches: false, addEventListener() {}, addListener() {} }), addEventListener() {}, scrollTo() {},
   requestAnimationFrame() {}, setInterval() {}, setTimeout, clearTimeout, clearInterval() {}, console, AbortController, AbortSignal, URL, URLSearchParams, Intl,
   // Aynı adres (deniz verisi) bir kez istenir
-  fetch: (u, o) => /^https?:/.test(String(u)) ? (istek.has(u) ? istek.get(u) : istek.set(u, fetch(u)).get(u)).then(r => r.clone()) : Promise.resolve().then(() => new Response(fs.readFileSync(path.join(KOK, String(u).replace(/^\.\//, '').split('?')[0]))))
+  fetch: (u, o) => /^https?:/.test(String(u)) ? (istek.has(u) ? istek.get(u) : istek.set(u, cek(u)).get(u)).then(r => r.clone()) : Promise.resolve().then(() => new Response(fs.readFileSync(path.join(KOK, String(u).replace(/^\.\//, '').split('?')[0]))))
 };
 cevre.window = cevre; cevre.self = cevre; cevre.globalThis = cevre;
 vm.createContext(cevre);
@@ -51,7 +54,13 @@ if (SIMDI) calis(`(function(D, t) { Date = class extends D { constructor(...a) {
     });
     return o; })()`);
   const n = Object.keys(r.mera).length;
-  if (!Number.isFinite(r.saat0) || n < 32) { console.error('Hava verisi eksik, eski skor.json kalır. Mera:', n, 'saat0:', r.saat0); process.exit(1); }
+  if (!Number.isFinite(r.saat0) || n < 32) {
+    const kez = +process.env.KEZ || 1, sn = (process.env.ARA || '60,180').split(',')[kez - 1];
+    console.error(kez + '. deneme: hava verisi eksik, mera:', n, 'geri çevrilen:', JSON.stringify(ret));
+    if (!sn) { console.error('Eski skor.json kalır.'); process.exit(1); }
+    console.error(sn + ' saniye sonra yeniden denenecek.'); await bekle(sn * 1000);
+    process.exit(require('child_process').spawnSync(process.execPath, [...process.execArgv, ...process.argv.slice(1)], { stdio: 'inherit', env: { ...process.env, KEZ: kez + 1 } }).status === 0 ? 0 : 1);
+  }
   if (Math.abs(r.saat0 - simdi()) > 72e5) { console.error('Saat uyuşmuyor', new Date(r.saat0).toISOString()); process.exit(1); }
   r.uretim = simdi();
   fs.writeFileSync(CIKTI, JSON.stringify(r));
