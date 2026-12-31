@@ -419,7 +419,7 @@
       <button type="button" id="mtFish" onclick="toggleDrawer('fish')" aria-controls="scoreDrawer"></button>
       <button type="button" id="mtCast" onclick="toggleDrawer('cast')" aria-controls="scoreDrawer"></button>
     </div>
-    <div id="scoreDrawer" class="why" hidden></div>
+    <div id="scoreDrawer" class="why"></div>
     <button type="button" id="alarmBand" class="alarm" onclick="sakuAc()"></button>
     <div id="dataNote" class="warns" hidden></div>
 
@@ -978,7 +978,7 @@ try {
 } catch (e) {}
 
 var activeTab = 'today', spotsMode = 'fav';
-var selIdx = 0, openDrawerKey = null, openHrIdx = null;
+var selIdx = 0, openDrawerKey = 'total', openHrIdx = null;
 var anchorData = {}, spotLiveOverride = {}, hoursEval = [];
 var cmemsData = null, cmemsLoaded = false;
 var isLive = false, liveTimeStr = '', playInt = null;
@@ -1951,19 +1951,14 @@ function buildCoastSVG(zone, isDik, lp, dockLight, tk, yosun) {
 }
 
 function toggleDrawer(k) {
-  openDrawerKey = openDrawerKey === k ? null : k;
+  openDrawerKey = k;
   renderDrawer(hoursEval[selIdx] || hoursEval[0]);
-  if (openDrawerKey === 'total') el('scoreDrawer').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 function renderDrawer(cur) {
   var d = el('scoreDrawer');
-  el('mtFish').setAttribute('aria-expanded', openDrawerKey === 'fish');
-  el('mtCast').setAttribute('aria-expanded', openDrawerKey === 'cast');
-  d.hidden = !openDrawerKey;
-  if (!openDrawerKey) { d.innerHTML = ''; return; }
   var rows = { total: cur.tRows, fish: cur.fRows, cast: cur.cRows }[openDrawerKey];
   d.innerHTML = '<div class="why-tabs">' + [['total', 'Neden ' + cur.total + '?'], ['fish', 'Balık ' + cur.fish], ['cast', 'Atış ' + cur.cast]].map(function(t) {
-    return '<button type="button" class="num' + (t[0] === openDrawerKey ? ' on' : '') + '" onclick="toggleDrawer(\'' + t[0] + '\')">' + t[1] + '</button>';
+    return '<button type="button" class="num' + (t[0] === openDrawerKey ? ' on' : '') + '" aria-pressed="' + (t[0] === openDrawerKey) + '" onclick="toggleDrawer(\'' + t[0] + '\')">' + t[1] + '</button>';
   }).join('') + '</div>' + rows.map(function(r) {
     return '<div class="why-row"><div class="hd"><span>' + plain(r.t) + '</span><span class="' + r.c + '">' + plain(r.s) + '</span></div>' + plain(r.d) + '</div>';
   }).join('');
