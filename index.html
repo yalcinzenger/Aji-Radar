@@ -290,7 +290,7 @@
   .m-st > b { flex: none; min-width: 90px; text-align: right; }
   @media (max-height: 700px) { .h-yan { gap: 5px; } .h-yan button { min-height: 46px; } .h-yan svg { width: 20px; height: 20px; } .h-ara { height: 44px; } .m-sel-r > .cd { font-size: 40px; } }
   @media (max-width: 350px) { .m-ad .mu { display: none; } .m-ad b { font-size: 17px; } .m-dg { gap: 6px; } .m-dg button { font-size: 14px; padding: 0 3px; } .m-dg .btn { gap: 3px; } .m-dg .btn svg { width: 16px; height: 16px; } .m-git .btn { font-size: 15px; } .m-st > b { min-width: 84px; font-size: 15px; } .m-sel { padding: 8px 12px; } .h-yan button { width: 54px; min-height: 42px; font-size: 12px; } .h-yan { gap: 4px; } }
-  .b-st { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 14px; margin: 4px 14px 4px; } .b-st .oyn { grid-area: 1 / 1 / 3 / 2; } .b-st > b { grid-area: 1 / 2; text-align: center; font-size: 18px; line-height: 1.1; } .b-st .rng { grid-area: 2 / 2; }
+  .b-st { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 14px; margin: 4px 14px 4px; } .b-st .oyn { grid-area: 1 / 1 / 3 / 2; } .b-sa { grid-area: 1 / 2; justify-self: center; min-height: 32px; padding: 0 16px; font-size: 18px; font-weight: 700; line-height: 1.1; text-decoration: underline; text-underline-offset: 3px; } .b-st .rng { grid-area: 2 / 2; }
   .oyn { flex: none; min-width: 62px; min-height: 40px; border: 2px solid var(--ink); border-radius: 14px; text-align: center; font-size: 15px; font-weight: 700; }
   .rng { width: 100%; height: 32px; margin: 0; background: none; }
   .rng::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: var(--iz, var(--mid)); }
@@ -517,7 +517,7 @@
         <h1 id="verdictTitle" class="verdict"></h1>
       </div>
     </header>
-    <div class="m-st b-st num"><button type="button" id="playBtn2" class="oyn" onclick="togglePlay()">Oynat</button><input id="todayRange" type="range" class="rng" min="0" max="23" value="0" aria-label="Saat" oninput="selectHour(parseInt(this.value,10))"><b id="todayTimeTxt"></b></div>
+    <div class="m-st b-st num"><button type="button" id="playBtn2" class="oyn" onclick="togglePlay()">Oynat</button><input id="todayRange" type="range" class="rng" min="0" max="23" value="0" aria-label="Saat" oninput="selectHour(parseInt(this.value,10))"><button type="button" class="b-sa" onclick="saatTablo()" aria-label="Saat saat tabloyu aç"><b id="todayTimeTxt"></b> ›</button></div>
     <div class="serit num">
       <div id="mtWind"></div><div id="mtSea"></div>
       <svg aria-hidden="true" width="14" height="38" viewBox="0 0 14 38"><path d="M1.5 2V38" stroke="var(--iki)" stroke-width="2"/><path d="M2 2L14 6L2 12Z" fill="var(--hi)"/></svg>
@@ -532,7 +532,7 @@
       <section class="kart cizgili">
         <div class="saatk">
           <h2 id="bestTtl" class="bas num"></h2><button type="button" id="bestSub" class="flama num" onclick="selectHour(0)"></button>
-          <div class="graf"><div id="aralik" aria-hidden="true"></div><div id="bars" class="bars num"></div><div id="barsX" class="bars-x num" aria-hidden="true"></div></div><button type="button" class="s-ac" style="margin:8px 0 -6px;" onclick="switchTab('hourly')">Saat saat tablo ›</button>
+          <div class="graf"><div id="aralik" aria-hidden="true"></div><div id="bars" class="bars num"></div><div id="barsX" class="bars-x num" aria-hidden="true"></div></div><button type="button" class="s-ac" style="margin:8px 0 -6px;" onclick="saatTablo()">Saat saat tablo ›</button>
         </div>
       </section>
 
@@ -2936,6 +2936,30 @@ function toggleTheme() {
   sSet('aji_theme_v37', themePick);
   renderAll();
 }
+/* Seçili saat ekranda görünecek şekilde saat tablosunu açar */
+function saatTablo() {
+  switchTab('hourly');
+  var s = document.querySelector('.ht-r.sel');
+  if (s && s.getBoundingClientRect().bottom > innerHeight - 90) s.scrollIntoView({ block: 'center' });
+}
+/* Çubuk: tutamağa kısa dokunuş tabloyu açar, kaydırmak saati değiştirir. Parmak titrerse saat ilk yerine döner. */
+(function() {
+  var r = el('todayRange'), b = null;
+  r.addEventListener('pointerdown', function(e) {
+    var k = r.getBoundingClientRect(), orta = k.left + 9 + (k.width - 18) * r.value / 23;
+    b = Math.abs(e.clientX - orta) <= 24 ? { x: e.clientX, y: e.clientY, v: +r.value, t: e.timeStamp } : null;
+  });
+  r.addEventListener('pointermove', function(e) { if (b && Math.abs(e.clientX - b.x) > 8) b = null; });
+  r.addEventListener('pointercancel', function() { b = null; });
+  r.addEventListener('pointerup', function(e) {
+    var a = b; b = null;
+    if (!a || e.timeStamp - a.t > 500 || Math.abs(e.clientX - a.x) > 8 || Math.abs(e.clientY - a.y) > 12) return;
+    /* telefonun ardından gönderdiği tıklama açılan tablodaki bir satıra gitmesin */
+    function yut(o) { o.stopPropagation(); o.preventDefault(); }
+    document.addEventListener('click', yut, true); setTimeout(function() { document.removeEventListener('click', yut, true); }, 350);
+    setTimeout(function() { if (selIdx !== a.v) selectHour(a.v); saatTablo(); }, 0);
+  });
+})();
 function togglePlay() {
   function yaz(s) { el('playBtn').textContent = el('playBtn2').textContent = s; }
   if (playInt) { clearInterval(playInt); playInt = null; yaz('Oynat'); return; }
