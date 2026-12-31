@@ -268,6 +268,11 @@
   .h-atf { width: fit-content; margin: 0 4px 5px; padding: 2px 7px; border-radius: 9px; background: rgba(8,23,69,.72); font-size: 12px; line-height: 1.25; color: #f5f0e4; }
   .m-sel { padding: 10px 14px; border-radius: 22px; background: var(--kart); box-shadow: 0 2px 14px rgba(8,23,69,.5); }
   .m-sel-r { display: flex; align-items: center; gap: 12px; }
+  .m-sel:not(.tam) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 10px; padding: 8px 12px; } .m-sel:not(.tam) .m-sel-r { align-items: center; } .m-sel:not(.tam) .m-sel-r > .cd { font-size: 38px; min-width: 40px; }
+  .m-sel:not(.tam) .m-dg { display: contents; } .m-sel:not(.tam) .m-dg .btn { grid-area: 1 / 2; padding: 0 14px; } .m-sel:not(.tam) .m-st { grid-area: 2 / 1 / 3 / 3; margin: 0; } .m-sel:not(.tam) #mGit { grid-area: 3 / 1 / 4 / 3; } .m-sel:not(.tam) #mGit p { margin-top: 2px; }
+  .m-sel:not(.tam) .m-kp, .m-sel:not(.tam) .mu, .m-sel:not(.tam) #playBtn, .m-sel:not(.tam) #btnKiyi, .m-sel:not(.tam) #btnDetay { display: none; }
+  .m-sel:not(.tam) .m-ad b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.15; }
+  @media (max-width: 350px) { .m-sel:not(.tam) .m-sel-r { gap: 8px; } .m-sel:not(.tam) .m-sel-r > .cd { font-size: 34px; min-width: 36px; } .m-sel:not(.tam) .m-ad b { font-size: 15px; } .m-sel:not(.tam) .m-dg .btn { padding: 0 9px; min-height: 44px; } }
   .m-sel-r > .cd { font-size: 48px; line-height: 1; }
   .m-sel-r { align-items: flex-start; } .m-sel-r > .cd { min-width: 50px; } .m-ad { align-self: center; }
   .m-kp { flex: none; width: 44px; height: 44px; margin: -4px -8px 0 0; display: grid; place-items: center; }
@@ -601,7 +606,7 @@
       </div>
       <p id="mapAtf" class="h-atf">Görüntü: Esri, Maxar, Earthstar Geographics</p>
       <button type="button" id="mapSaat" class="num" onclick="selectHour(0)" hidden></button>
-      <div id="mSel" class="m-sel num" hidden>
+      <div id="mSel" class="m-sel num">
         <div class="m-sel-r"><span id="mapN" class="cd"></span><span class="m-ad"><b id="mapNm"></b><span id="mapSub" class="mu"></span></span><button type="button" class="m-kp" aria-label="Kartı kapat" onclick="hKapat()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg></button></div>
         <div class="m-st"><button type="button" id="playBtn" onclick="togglePlay()">Oynat</button><input id="mapRange" type="range" class="rng" min="0" max="23" value="0" aria-label="Saat" oninput="selectHour(parseInt(this.value,10))"><b id="mapTimeTxt"></b></div>
         <div id="mGit" hidden><p>Hangi haritayla gidelim?</p><div class="m-git"><a class="btn" id="gitA" target="_blank" rel="noopener">Apple</a><a class="btn" id="gitG" target="_blank" rel="noopener">Google</a><a class="btn" id="gitY" target="_blank" rel="noopener">Yandex</a></div></div>
@@ -2307,14 +2312,14 @@ function hFavori() {
   el('hFav').classList.toggle('on', mapState.fav); el('hFav').setAttribute('aria-pressed', mapState.fav);
   hPinler(); if (mapState.fav) hSigdir(hYer('fav')); else hAna();
 }
-/* Kart yalnız bir meraya dokununca (ya da listeden seçince) açılır, açılışta ekran boş kalır */
+/* Kısa kart (Konuma git ve saat) hep durur, meraya dokununca (ya da listeden seçince) tamamı açılır */
 function hKart(v) {
   if (!v && playInt) togglePlay();
-  el('mSel').hidden = !v; el('mGit').hidden = true; mapState.kirli = true; hSaat();
+  el('mSel').classList.toggle('tam', !!v); el('mGit').hidden = true; mapState.kirli = true; hSaat();
 }
 /* Çarpı, meraya dokunmadan önceki görünüme döndürür */
 function hKapat() { hKart(false); if (mapState.once) hGit(mapState.once); mapState.once = null; }
-function hSaat() { var b = el('mapSaat'), h = hoursEval[selIdx]; b.hidden = !el('mSel').hidden || !selIdx || !h; if (h) b.textContent = h.hhmm + ' skorları. Şimdiye dön'; }
+function hSaat() { var b = el('mapSaat'), h = hoursEval[selIdx]; b.hidden = true; if (h) b.textContent = h.hhmm + ' skorları. Şimdiye dön'; }
 /* Yol tarifi seçilen harita uygulamasında açılır, uygulama yoksa tarayıcıda. Apple yalnız Apple cihazlarında sorulur. */
 function hYolTarif() {
   var y = curSpot.hLat + ',' + curSpot.hLon;
@@ -2957,20 +2962,20 @@ function findNearestSpot() {
 }
 
 (function initMapDrag() {
-  var w = document.getElementById('mapWrap'), P = {}, top = 0, son = null, dok = null, tik = null;
+  var w = document.getElementById('mapWrap'), P = {}, top = 0, bas = null, son = null, dok = null, tik = null;
   if (!w || !w.addEventListener) return;
   function yer(e) { var r = w.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
   function koy(v) { mapState.zoom = v.zoom; mapState.lat = v.lat; mapState.lon = v.lon; mapState.kirli = true; }
   function orta() { var k = Object.keys(P), a = P[k[0]], b = P[k[1]]; return b ? { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, d: Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])) } : { x: a[0], y: a[1], d: 0 }; }
   w.addEventListener('pointerdown', function(e) {
     if (e.button) return;
-    P[e.pointerId] = yer(e); mapState.yol = mapState.hiz = null; top = Object.keys(P).length > 1 ? 99 : 0; son = orta(); son.v = [0, 0]; son.t = e.timeStamp;
+    P[e.pointerId] = yer(e); mapState.yol = mapState.hiz = null; top = Object.keys(P).length > 1 ? 99 : 0; son = orta(); bas = [son.x, son.y]; son.v = [0, 0]; son.t = e.timeStamp;
     try { w.setPointerCapture(e.pointerId); } catch (x) {}
   });
   w.addEventListener('pointermove', function(e) {
     if (!P[e.pointerId]) return;
     P[e.pointerId] = yer(e); var y = orta(), dx = y.x - son.x, dy = y.y - son.y;
-    top += Math.hypot(dx, dy); if (top < 7) return;
+    top = Math.max(top, Math.hypot(y.x - bas[0], y.y - bas[1])); if (top < 10) return;
     if (y.d && son.d) koy(hYakinlas(mapState.zoom + Math.log(y.d / son.d) / Math.LN2, son.x, son.y));
     hKay(dx, dy);
     var dt = Math.max(1, e.timeStamp - son.t); y.v = [son.v[0] * 0.6 + dx / dt * 16 * 0.4, son.v[1] * 0.6 + dy / dt * 16 * 0.4]; y.t = e.timeStamp; son = y;
@@ -2980,17 +2985,18 @@ function findNearestSpot() {
     var y = P[e.pointerId]; delete P[e.pointerId];
     if (Object.keys(P).length) { son = orta(); son.v = [0, 0]; son.t = e.timeStamp; return; }
     if (e.type === 'pointercancel') { hYerlestir(); return; }
-    if (top >= 7) { if (top < 99 && e.timeStamp - son.t < 60 && Math.hypot(son.v[0], son.v[1]) > 1.5) mapState.hiz = son.v; else hYerlestir(); mapState.kirli = true; return; }
+    if (top >= 10) { if (top < 99 && e.timeStamp - son.t < 60 && Math.hypot(son.v[0], son.v[1]) > 1.5) mapState.hiz = son.v; else hYerlestir(); mapState.kirli = true; return; }
     if (dok && e.timeStamp - dok.t < 320 && Math.hypot(dok.x - y[0], dok.y - y[1]) < 30) { dok = null; hGit(hYakinlas(mapState.zoom + 1.3, y[0], y[1])); return; }
-    dok = { t: e.timeStamp, x: y[0], y: y[1] }; tik = y;
+    dok = { t: e.timeStamp, x: y[0], y: y[1] }; tik = y; setTimeout(function() { if (tik === y) sec(); }, 380);
   }
-  w.addEventListener('click', function() {
+  w.addEventListener('click', sec);
+  function sec() {
     var y = tik; tik = null; if (!y) return;
     var a = hAlan(), en = null, d = 28, D = el('pins').children;
     (mapState.pin || []).forEach(function(i, k) { var p = hNokta(i.sp.hLat, i.sp.hLon, a), u = Math.hypot(p[0] - y[0], p[1] - (D[k].classList.contains('nok') ? 0 : 20) - y[1]); if (u < d) { d = u; en = i.sp.id; } });
-    /* Meraya dokununca harita oraya gider; boş yere dokunmak kartı kapatır */
+    /* Meraya dokununca harita oraya gider; boş yere dokunmak kartı kısaltır */
     if (en) { if (mapState.zoom < 13.5) mapState.once = { lat: mapState.lat, lon: mapState.lon, zoom: mapState.zoom }; selectSpot(en, true); } else hKart(false);
-  });
+  }
   w.addEventListener('pointerup', bit); w.addEventListener('pointercancel', bit);
   w.addEventListener('wheel', function(e) { e.preventDefault(); var y = yer(e); mapState.yol = mapState.hiz = null; koy(hYakinlas(mapState.zoom - e.deltaY / 260, y[0], y[1])); }, { passive: false });
   /* Klavye ve ekran okuyucu parmak olmadan seçer */
