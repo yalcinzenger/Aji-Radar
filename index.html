@@ -102,6 +102,7 @@
   .serit > * { display: flex; align-items: center; gap: 6px; min-height: 44px; font-size: 14px; line-height: 1.15; }
   .serit b { display: block; font-size: 18px; white-space: nowrap; }
   .why { margin: 8px 12px 0; border-radius: 20px 17px 21px 16px; background: var(--pan); padding: 14px 16px; }
+  .why { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 12px); }
   .why-ac { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; text-align: left; }
   .why-ac b { display: block; font-size: 20px; line-height: 1.2; } .why-ac small { display: block; font-size: 15px; line-height: 1.3; color: var(--mu); }
   .why-ac i { flex: none; display: flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px 0 16px; font-style: normal; font-size: 17px; font-weight: 700; background: var(--ink); color: var(--bg); border-radius: 14px 12px 15px 11px / 12px 15px 11px 14px; }
@@ -598,7 +599,7 @@
         <div class="m-sel-r"><span id="mapN" class="cd"></span><span class="m-ad"><b id="mapNm"></b><span id="mapSub" class="mu"></span></span><button type="button" class="m-kp" aria-label="Kartı kapat" onclick="hKapat()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg></button></div>
         <div class="m-st"><button type="button" id="playBtn" class="oyn" onclick="togglePlay()">Oynat</button><input id="mapRange" type="range" class="rng" min="0" max="23" value="0" aria-label="Saat" oninput="selectHour(parseInt(this.value,10))"><b id="mapTimeTxt"></b></div>
         <div id="mGit" hidden><p>Hangi haritayla gidelim?</p><div class="m-git"><a class="btn" id="gitA" target="_blank" rel="noopener">Apple</a><a class="btn" id="gitG" target="_blank" rel="noopener">Google</a><a class="btn" id="gitY" target="_blank" rel="noopener">Yandex</a></div></div>
-        <div class="m-dg"><button type="button" class="btn" id="btnGit" onclick="hYolTarif()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L3 10.5L11 13L13.5 21Z"/></svg>Konuma git</button><button type="button" id="btnKiyi" onclick="hKiyi()">Kıyıya yaklaş</button><button type="button" id="btnDetay" onclick="switchTab('today')">Mera detayı</button></div>
+        <div class="m-dg"><button type="button" class="btn" id="btnGit" onclick="hYolTarif()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L3 10.5L11 13L13.5 21Z"/></svg>Konuma git</button><button type="button" id="btnKiyi" onclick="hKiyi()">Kıyıya yaklaş</button><button type="button" id="btnDetay" onclick="detayAc()">Mera detayı</button></div>
       </div>
     </div>
   </section>
@@ -2070,6 +2071,12 @@ function buildCoastSVG(zone, isDik, lp, dockLight, tk, yosun) {
 function toggleDrawer(k, sekme) {
   if (k) { drawerAcik = !!sekme || !(drawerAcik && openDrawerKey === k); openDrawerKey = k; } else drawerAcik = !drawerAcik;
   renderDrawer(hoursEval[selIdx] || hoursEval[0]);
+}
+/* Haritadan "Mera detayı": Bugün'de sebepler bölümü açık ve ekranın üstünde */
+function detayAc() {
+  switchTab('today'); toggleDrawer('total', 1);
+  el('scoreDrawer').scrollIntoView({ block: 'start' });
+  document.querySelector('.why-ac').focus({ preventScroll: true });
 }
 function renderDrawer(cur) {
   var d = el('scoreDrawer');
