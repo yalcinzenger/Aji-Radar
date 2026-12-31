@@ -191,9 +191,9 @@
   .scale b::before { content: ''; position: absolute; left: -5px; top: -7px; border: 7px solid transparent; border-top: 11px solid #f2532c; border-bottom: 0; }
   .scale-x { display: flex; justify-content: space-between; width: 158px; margin-top: 6px; font-size: 14px; color: #b3c2e3; }
   .scale-x .on { color: var(--krem); font-weight: 700; }
-  .srcs { margin-top: 14px; gap: 5px 12px; }
-  .srcs .cd { font-size: 17px; font-weight: 700; }
-  .srcd p { font-size: 16px; margin-bottom: 8px; }
+  .srcs { display: block; margin: 14px 0 0; } .srcs dt { font-size: 15px; } .srcs dd { font-size: 19px; line-height: 1.3; margin-bottom: 9px; } @media (max-width: 350px) { .srcs dd { font-size: 16px; } }
+  .srcs b { white-space: nowrap; } .srcs b:not(:last-child)::after { content: '·'; margin-left: 5px; color: var(--iki); }
+  .srcn { margin: 3px 0 0; font-size: 15px; line-height: 1.4; color: var(--mu); }
   .kck { font-size: 19px; }
   .dur { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; vertical-align: middle; }
 
@@ -569,16 +569,11 @@
         <div class="hd ser"><h2 class="kck">Veri kaynakları</h2><span><span id="liveDot" hidden></span><span id="liveTxt" class="num"></span></span></div>
         <div id="satBox" class="sat"></div>
         <dl class="kv srcs">
-          <dt>Rüzgar, basınç, sıcaklık</dt><dd><span class="cd">5 hava modeli</span></dd>
-          <dt>Akıntı, deniz</dt><dd><span class="cd">Copernicus Marine</span></dd>
-          <dt>Yağmur, bulut, dalga</dt><dd><span class="cd">Open-Meteo</span></dd>
+          <dt>Rüzgar, basınç, sıcaklık</dt><dd><b>ECMWF</b> <b>GFS</b> <b>ICON</b> <b>ARPEGE</b> <b>UKMO</b></dd>
+          <dt>Akıntı, deniz sıcaklığı, plankton</dt><dd><b>Copernicus Marine (CMEMS)</b></dd>
+          <dt>Yağmur, bulut, dalga, harita</dt><dd><b>Open-Meteo</b> <b>Esri</b> <b>OSM</b> <b>ESA</b></dd>
         </dl>
-        <details class="srcd">
-          <summary>Bunlar ne?</summary>
-          <p id="srcWind" class="num"></p>
-          <p>Copernicus, Avrupa Birliği’nin deniz izleme servisi. Open-Meteo, resmi hava servislerinin açık verisini dağıtır.</p>
-          <p>Uydu suyun yeşilliğini ölçer. Yeşillik bitkisel planktondur; istavritin yediği minik kabuklular onunla beslenir.</p>
-        </details>
+        <p id="srcWind" class="srcn num"></p>
       </section>
     </div>
   </section>
@@ -1981,9 +1976,9 @@ function renderSources(cur, raw, base) {
       '<div class="scale" role="img" aria-label="Klorofil ' + trNum(chl) + ', yemli su aralığı 0,6 ile 2,6"><i></i><b style="left:' + x + '%"></b></div>' +
       '<div class="scale-x">' + ['berrak', 'yemli su', 'bulanık'].map(function(t, i) { return '<span' + (i === w ? ' class="on"' : '') + '>' + t + '</span>'; }).join('') + '</div></div>';
   }
-  var n = raw.windN || 1, lo = toKmh(raw.windLo), hi = toKmh(raw.windHi);
-  el('srcWind').textContent = 'Rüzgar, basınç ve sıcaklık beş hava modelinin ortalaması: ECMWF (Avrupa), GFS (ABD), ICON (Almanya), ARPEGE (Fransa), UKMO (İngiltere). ' + (base ? 'Şu an hiçbirine ulaşılamıyor.'
-    : (n > 1 ? (n < 5 ? 'Şu an ' + n + ' tanesine ulaşıldı. ' : '') + 'Bu saatin rüzgarı için ' + (lo === hi ? 'hepsi ' + lo : lo + '–' + hi) + ' km/s diyorlar.' : 'Şu an yalnız tek model geldi.'));
+  var n = raw.windN || 1;
+  el('srcWind').textContent = base ? 'Şu an hava modellerine ulaşılamıyor.'
+    : n > 1 ? n + ' hava modelinin ortalaması alınır. NOAA kayıtlarındaki 5 İstanbul istasyonunun 1 yıllık ölçümüyle sınandı.' : 'Şu an yalnız tek hava modeli geldi.';
 }
 
 /* Takılma: [düzey, kıyıya yakın sığ taş var mı, neden]. Kaynaklar ve tahminler: arastirma/takilma.md. Puana girmez. */
