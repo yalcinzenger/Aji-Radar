@@ -1269,7 +1269,7 @@ function evalShoreWind(deg, sp) {
    Alarm için akıntı bundan zayıf olmamalı. Beş iri gecede akıntı o meranın normalinin üstündeydi. Sınırı olmayan merada şart aranmaz. */
 var IRI_AKINTI = { garipce: 0.37, rumelikavagi: 0.52, sariyer: 0.55, yenikoy: 0.47, emirgan: 0.62, boyacikoy: 0.64, bebek: 1.21, arnavutkoy: 1.21, ortakoy: 1.08, besiktas: 0.79, findikli: 0.65, karakoy: 0.23, eminonu: 0.23, galata: 0.08, unkapani: 0.02, sarayburnu: 1.03, yenikapi: 0.11, zeytinburnu: 0.09, bakirkoy: 0.1, yesilkoy: 0.09, beykoz: 0.07, pasabahce: 0.45, kanlica: 0.75, kandilli: 1.21, kuleli: 1.24, cengelkoy: 1.24, beylerbeyi: 1.25, uskudar: 1.12, moda: 0.89, bostanci: 0.07, kartal: 0.04 };
 /* Her saatin aldığı başlangıç balık puanı ve AJİ skorunun sınırları. 28 ile sıradan bir Boğaz gecesi 50 civarında kalır. */
-var FISH_BASE = 28, AVLA_MIN = 64, DENE_MIN = 36;
+var FISH_BASE = 28, AVLA_MIN = 60, DENE_MIN = 34, COK_IYI = 71;
 /* Basınç durumu ve normal istavrit için puanı. p6: 6 saatlik değişim, dip48: son 48 saatin en düşük basıncı,
    ruz48: son 48 saatin en sert darbesi (m/s). Kaynak uygulama sahibinin verdiği balıkçı bilgisidir, ölçüm değildir. */
 function basincDurumu(hPa, p6, dip48, ruz48) {
@@ -1791,9 +1791,9 @@ function fetchSpotQuiet(sp) {
    6. EKRANLAR
    ============================================================================ */
 var AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
-/* Dört baskı rengi, yalnız görünüm için: karar sınırlarına (36 ve 64) bağlıdır. Açık zeminde yazılar koyu tonla yazılır. */
-var RAMP = [[64, '#7cc23a'], [50, '#f0b73e'], [36, '#ef9034'], [0, '#e8481f']];
-var RAMP_INK = [[64, '#35770f'], [50, '#8f6400'], [36, '#a65200'], [0, '#c2360f']];
+/* Dört baskı rengi, yalnız görünüm için: karar sınırlarına (34 ve 60) bağlıdır. Açık zeminde yazılar koyu tonla yazılır. */
+var RAMP = [[AVLA_MIN, '#7cc23a'], [47, '#f0b73e'], [DENE_MIN, '#ef9034'], [0, '#e8481f']];
+var RAMP_INK = [[AVLA_MIN, '#35770f'], [47, '#8f6400'], [DENE_MIN, '#a65200'], [0, '#c2360f']];
 function rampAt(r, v) { for (var i = 0; i < 3; i++) if (v >= r[i][0]) return r[i][1]; return r[3][1]; }
 /* Hava verisi yokken puan tahmin değildir; renk de verilmez */
 function scCol(v) { return getTl(curSpot).base ? '#6fa3cf' : rampAt(RAMP, v); }
@@ -1868,7 +1868,7 @@ function renderToday(cur) {
   el('scoreN').innerHTML = rakam(cur.total);
   el('scoreN').style.color = el('scoreL').style.color = scInk(cur.total);
   /* İstavritin duruşu: çok iyi saatte zokayla sıçrar, uygunsa zokadadır, denenebilirse zokaya hamle yapar, zorsa zoka boş sarkar, balık altta yüzer */
-  var poz = base ? '' : (cur.verdict === 'AVLA' ? (cur.total >= 76 || cur.sicrama ? 'sicra' : 'av') : (cur.verdict === 'DENE' ? 'yaklas' : 'uzak'));
+  var poz = base ? '' : (cur.verdict === 'AVLA' ? (cur.total >= COK_IYI || cur.sicrama ? 'sicra' : 'av') : (cur.verdict === 'DENE' ? 'yaklas' : 'uzak'));
   ['av', 'sicra', 'yaklas', 'uzak'].forEach(function(p) { el('poz-' + p).toggleAttribute('hidden', p !== poz); });
   el('zokaAsili').setAttribute('transform', 'translate(0 ' + (poz === 'yaklas' ? 0 : 84) + ')');
   el('zokaAsili').toggleAttribute('hidden', poz === 'av' || poz === 'sicra');
@@ -2647,7 +2647,7 @@ function kurSeviye(v) {
   kurLv = v;
   var c = rampAt(RAMP, v);
   el('kurN').textContent = v; el('kurN').style.color = rampAt(isLight() ? RAMP_INK : RAMP, v);
-  el('kurY').innerHTML = 've üstü<br><b>' + (v >= 76 ? 'Çok iyi' : v >= AVLA_MIN ? 'Ava uygun' : 'Denenebilir') + '</b>';
+  el('kurY').innerHTML = 've üstü<br><b>' + (v >= COK_IYI ? 'Çok iyi' : v >= AVLA_MIN ? 'Ava uygun' : 'Denenebilir') + '</b>';
   el('kurRect').setAttribute('width', 6 + 382 * (v - 34) / 56);
   el('kurBalik').style.setProperty('--dolu', c); el('kurLv').style.setProperty('--dolu', c); el('kurLv').style.setProperty('--yer', (v - 40) * 2 + '%');
   el('kurOn').innerHTML = skorMetin(curSpot, v);
