@@ -458,9 +458,9 @@
         <div class="hd ser"><h2 class="kck">Veri kaynakları</h2><span><span id="liveDot" hidden></span><span id="liveTxt" class="num"></span></span></div>
         <div id="satBox" class="sat"></div>
         <dl class="kv srcs">
-          <dt>Rüzgar</dt><dd><span class="cd">ECMWF, GFS, ICON</span></dd>
+          <dt>Rüzgar, basınç, sıcaklık</dt><dd><span class="cd">5 hava modeli</span></dd>
           <dt>Akıntı, deniz</dt><dd><span class="cd">Copernicus Marine</span></dd>
-          <dt>Hava, dalga</dt><dd><span class="cd">Open-Meteo</span></dd>
+          <dt>Yağmur, bulut, dalga</dt><dd><span class="cd">Open-Meteo</span></dd>
         </dl>
         <details class="srcd">
           <summary>Bunlar ne?</summary>
@@ -890,6 +890,8 @@ function seasonalSun(m) {
   return { sr: sr, ss: ss };
 }
 function seasonalSST(m) { return [10.4,9.8,10.3,12.3,15.9,20.5,23.4,24.1,21.6,17.8,14.6,12.2][(m - 1 + 12) % 12] || 11.5; }
+/* İri istavrit alarmının baktığı hava: sınırlar bu veriyle belirlendi */
+function iriVeri(h) { return h.a || { ms: h.windMs, dir: h.windDir, p: h.hPa, t: h.temp }; }
 function windDirTR(deg) { return ['Yıldız','Poyraz','Gündoğusu','Keşişleme','Kıble','Lodos','Günbatısı','Karayel'][Math.round((((numOr(deg,0)%360)+360)%360)/45)%8]; }
 function flowDirTR(deg) { return ['Kuzeye','Kuzeydoğuya','Doğuya','Güneydoğuya','Güneye','Güneybatıya','Batıya','Kuzeybatıya'][Math.round((((numOr(deg,0)%360)+360)%360)/45)%8]; }
 
@@ -1119,23 +1121,23 @@ function computeHiddenMemory48(raw96, tIdx, sp) {
 
   /* İri istavrit alarmı (deneme). 2026 av kayıtlarından: Boğaz'da son 48 saatte sert poyraz
      (en az 22 km/s) ve poyrazın yumuşaması (en az 14 km/s'lik zirvenin %60'ına inmesi). */
-  var nPk = 0, iri = [];
+  var nPk = 0, iri = [], ca = iriVeri(cur);
   for (var q = Math.max(0, idx - 47); q <= idx; q++) {
-    nPk = Math.max(nPk, numOr(raw96[q].windMs, 0) * Math.cos(((numOr(raw96[q].windDir, 0) - 32) * Math.PI) / 180));
+    var qa = iriVeri(raw96[q]); nPk = Math.max(nPk, numOr(qa.ms, 0) * Math.cos(((numOr(qa.dir, 0) - 32) * Math.PI) / 180));
   }
   if (sp.strait === 1) {
     if (nPk * 3.6 >= 22) iri.push('sert');
-    if (nPk * 3.6 >= 14 && cur.windMs <= nPk * 0.6) iri.push('yumusadi');
+    if (nPk * 3.6 >= 14 && ca.ms <= nPk * 0.6) iri.push('yumusadi');
   }
   /* İri istavrit alarmı, bütün meralar: 4 (Karaköy), 5, 7, 14 ve 17 Aralık 2026 (Fındıklı) iri gecelerinin ortak havası, biraz pay bırakılarak.
      O gecelerde poyraz zirvesi 24–26 km/s, basınç 1023–1032 hPa, hava 2–6°C, ay batık ya da zayıftı. */
   var n24 = 0, nn = 0;
-  for (var y = Math.max(0, idx - 23); y <= idx; y++) { n24 += numOr(raw96[y].windMs, 0) * Math.cos(((numOr(raw96[y].windDir, 0) - 32) * Math.PI) / 180); nn++; }
+  for (var y = Math.max(0, idx - 23); y <= idx; y++) { var ya = iriVeri(raw96[y]); n24 += numOr(ya.ms, 0) * Math.cos(((numOr(ya.dir, 0) - 32) * Math.PI) / 180); nn++; }
   n24 = n24 / nn * 3.6;
-  var d48 = numOr(cur.hPa, 1016) - numOr(raw96[s48].hPa, 1016);
+  var d48 = numOr(ca.p, 1016) - numOr(iriVeri(raw96[s48]).p, 1016);
   /* Alarmı güçlendiren üç şart: poyraz son 24 saatte de sürüyor, basınç iki günde yükselmiş, o saatte rüzgar sert değil */
-  var iriEk = [n24 >= 6, d48 >= 1, cur.windMs * 3.6 <= 17];
-  var iriAlarm = nPk * 3.6 >= 20 && cur.hPa >= 1021 && cur.temp <= 8 && moonLight(cur) <= 0.25;
+  var iriEk = [n24 >= 6, d48 >= 1, ca.ms * 3.6 <= 17];
+  var iriAlarm = nPk * 3.6 >= 20 && ca.p >= 1021 && ca.t <= 8 && moonLight(cur) <= 0.25;
 
   var pk = 0, pkAge = 99;
   for (var b = Math.max(0, idx - 36); b < Math.max(0, idx - 4); b++) {
@@ -1453,13 +1455,14 @@ function mUrl(lat, lon) {
   return 'https://marine-api.open-meteo.com/v1/marine?latitude=' + lat + '&longitude=' + lon +
     '&hourly=wave_height,wave_period,sea_surface_temperature&past_days=2&forecast_days=2&timezone=Europe%2FIstanbul';
 }
-/* Rüzgar üç bağımsız modelin ortalamasıdır. Ağustos 2024 - Ağustos 2025 istasyon ölçümlerinde
-   (Atatürk, Sarıyer, Sabiha Gökçen) ortalama, ölçümle tek tek modellerden daha uyumlu çıktı. */
-var WIND_MODELS = ['ecmwf_ifs', 'gfs_seamless', 'icon_seamless'];
+/* Rüzgar, basınç ve sıcaklık beş bağımsız modelin ortalamasıdır. Ağustos 2024 - Ağustos 2025 arasında 5 istasyonun
+   ölçümleriyle 9 model denendi: beşi üçünden iyi, yedi ve dokuzu beşinden kötü çıktı (Kanada, Japonya, Çin ortalamayı bozuyor).
+   KNMI, DMI ve MET Norway burada ECMWF'nin aynısını verir, ayrı kaynak sayılmaz. Deneme: arastirma/model5. */
+var WIND_MODELS = ['ecmwf_ifs', 'gfs_seamless', 'icon_seamless', 'meteofrance_seamless', 'ukmo_seamless'];
 function windModelsUrl(points) {
   return 'https://api.open-meteo.com/v1/forecast?latitude=' + points.map(function(p) { return p.lat; }).join(',') +
     '&longitude=' + points.map(function(p) { return p.lon; }).join(',') +
-    '&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m&models=' + WIND_MODELS.join(',') +
+    '&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,temperature_2m&models=' + WIND_MODELS.join(',') +
     '&wind_speed_unit=ms&past_days=2&forecast_days=2&timezone=Europe%2FIstanbul';
 }
 function fetchWindModels(points) {
@@ -1471,19 +1474,27 @@ function windConsensus(md) {
   if (!md || !md.hourly || !Array.isArray(md.hourly.time)) return out;
   var ho = md.hourly;
   function val(name, model, i) { var a = ho[name + '_' + model]; return a && Number.isFinite(a[i]) ? a[i] : null; }
+  /* Aynı modellerin iki saatini karşılaştırır; model eksilince basınç oynamış görünmez */
+  function ort(name, i, j) {
+    var a = [], f = [];
+    WIND_MODELS.forEach(function(m) { var x = val(name, m, i), y = val(name, m, j); if (x !== null && y !== null) { a.push(x); f.push(x - y); } });
+    return a.length < 2 ? null : [a.reduce(function(p, q) { return p + q; }, 0) / a.length, f.reduce(function(p, q) { return p + q; }, 0) / a.length];
+  }
   ho.time.forEach(function(t, i) {
-    var sp = [], gu = [], u = 0, v = 0;
-    WIND_MODELS.forEach(function(m) {
+    var sp = [], gu = [], u = 0, v = 0, as = [], au = 0, av = 0, bs = ort('pressure_msl', i, Math.max(0, i - 6)), sc = ort('temperature_2m', i, i);
+    WIND_MODELS.forEach(function(m, mi) {
       var s = val('wind_speed_10m', m, i), d = val('wind_direction_10m', m, i), g = val('wind_gusts_10m', m, i);
       if (s === null || d === null) return;
       sp.push(s); if (g !== null) gu.push(g);
       u += s * Math.sin(d * Math.PI / 180); v += s * Math.cos(d * Math.PI / 180);
+      if (mi < 3) { as.push(s); au += s * Math.sin(d * Math.PI / 180); av += s * Math.cos(d * Math.PI / 180); }
     });
     if (sp.length < 2) return;
     var avg = function(a) { return a.reduce(function(x, y) { return x + y; }, 0) / a.length; };
     out[t] = {
       ms: avg(sp), gust: gu.length ? avg(gu) : null, dir: (Math.atan2(u, v) * 180 / Math.PI + 360) % 360,
-      n: sp.length, lo: Math.min.apply(null, sp), hi: Math.max.apply(null, sp)
+      a: as.length > 1 ? { ms: avg(as), dir: (Math.atan2(au, av) * 180 / Math.PI + 360) % 360 } : null,
+      p: bs ? bs[0] : null, pT: bs ? bs[1] : null, t: sc ? sc[0] : null, n: sp.length, lo: Math.min.apply(null, sp), hi: Math.max.apply(null, sp)
     };
   });
   return out;
@@ -1546,8 +1557,10 @@ function parseTimeline(wData, mData, wModels) {
       pres = numOr(c.pressure_msl !== undefined ? c.pressure_msl : c.surface_pressure, pres);
       temp = numOr(c.temperature_2m, temp); rain = numOr(c.precipitation, rain); cloud = numOr(c.cloud_cover, cloud);
     }
-    var wc = cons[ts] || null;
-    if (wc) { wMs = wc.ms; wDir = wc.dir; if (wc.gust !== null) gMs = wc.gust; }
+    var wc = cons[ts] || null, alv = { ms: wMs, dir: wDir, p: Number(pres.toFixed(1)), t: Number(temp.toFixed(1)) };
+    if (wc && wc.a) { alv.ms = wc.a.ms; alv.dir = wc.a.dir; }
+    alv.ms = Number(Math.max(0, alv.ms).toFixed(1)); alv.dir = Math.round(((alv.dir % 360) + 360) % 360);
+    if (wc) { wMs = wc.ms; wDir = wc.dir; if (wc.gust !== null) gMs = wc.gust; if (wc.p !== null) { pres = wc.p; prev6 = wc.p - wc.pT; } if (wc.t !== null) temp = wc.t; }
     var me = mMap[ts], sun = sunMap[pts[0]] || defSun, dNum = numOr(dp[2], clk.d), rel = k - nowIdx;
     if (me) runSst = me.sst;
     raw96.push({
@@ -1557,7 +1570,7 @@ function parseTimeline(wData, mData, wModels) {
       temp: Number(temp.toFixed(1)), rain: Number(Math.max(0, rain).toFixed(2)), rainProb: clamp(Math.round(rProb), 0, 100),
       cloud: clamp(Math.round(cloud), 0, 100), windMs: Number(Math.max(0, wMs).toFixed(1)),
       gustMs: Number(Math.max(wMs, gMs).toFixed(1)), windDir: Math.round(((wDir % 360) + 360) % 360),
-      windN: wc ? wc.n : 1, windLo: wc ? wc.lo : null, windHi: wc ? wc.hi : null,
+      a: alv, windN: wc ? wc.n : 1, windLo: wc ? wc.lo : null, windHi: wc ? wc.hi : null,
       hPa: Number(pres.toFixed(1)), pTrend: Number((pres - prev6).toFixed(1)),
       sst: Number(runSst.toFixed(1)), wave: Number((me ? me.wave : 0.22).toFixed(2)), wavePeriod: Number((me ? me.wp : 3.4).toFixed(1))
     });
@@ -1854,8 +1867,8 @@ function renderSources(cur, raw, base) {
       '<div class="scale-x">' + ['berrak', 'yemli su', 'bulanık'].map(function(t, i) { return '<span' + (i === w ? ' class="on"' : '') + '>' + t + '</span>'; }).join('') + '</div></div>';
   }
   var n = raw.windN || 1, lo = toKmh(raw.windLo), hi = toKmh(raw.windHi);
-  el('srcWind').textContent = 'Avrupa, ABD ve Almanya’nın hava modelleri. ' + (base ? 'Şu an hiçbirine ulaşılamıyor.'
-    : (n > 1 ? (n === 3 ? 'Üçünün' : 'Ulaşılan ' + n + ' modelin') + ' ortalamasını alıyoruz; bu saat için ' + (lo === hi ? 'hepsi ' + lo : lo + '–' + hi) + ' km/s diyor.' : 'Şu an yalnız tek model geldi.'));
+  el('srcWind').textContent = 'Rüzgar, basınç ve sıcaklık beş hava modelinin ortalaması: ECMWF (Avrupa), GFS (ABD), ICON (Almanya), ARPEGE (Fransa), UKMO (İngiltere). ' + (base ? 'Şu an hiçbirine ulaşılamıyor.'
+    : (n > 1 ? (n < 5 ? 'Şu an ' + n + ' tanesine ulaşıldı. ' : '') + 'Bu saatin rüzgarı için ' + (lo === hi ? 'hepsi ' + lo : lo + '–' + hi) + ' km/s diyorlar.' : 'Şu an yalnız tek model geldi.'));
 }
 
 /* Takılma: [düzey, kıyıya yakın sığ taş var mı, neden]. Kaynaklar ve tahminler: arastirma/takilma.md. Puana girmez. */
@@ -2077,7 +2090,7 @@ function alSart(sp) {
   var tl = getTl(sp), f = iriAralik(sp), i = f ? f.en : 0, ev = scoreSpotHour(tl, i, sp);
   while (!f && ev.lp.isDay && i < 23) ev = scoreSpotHour(tl, ++i, sp);
   var h = tl.hours24[i], moon = moonLight(h) * 100;
-  var ok = [ev.nPk >= 20, h.hPa >= 1021, h.temp <= 8, moon <= 25].concat(ev.iriAkinti !== null ? [ev.iriAkinti] : []);
+  var ok = [ev.nPk >= 20, iriVeri(h).p >= 1021, iriVeri(h).t <= 8, moon <= 25].concat(ev.iriAkinti !== null ? [ev.iriAkinti] : []);
   return { f: f, i: i, ev: ev, moon: moon, ok: ok, n: ok.filter(Boolean).length };
 }
 function renderAlarm() {
@@ -2116,8 +2129,8 @@ function renderAlarm() {
     '</div><p class="mu" style="margin-top:8px;font-size:15px;">' + (hep.length > 6 ? 'En uygun 6 mera ve AJİ skoru. ' : '') + 'Dokununca o meranın en iyi alarm saati açılır.</p></section>';
   var L = [
     satir('ruzgar', ok[0], ok[0] ? 'Poyraz sert esti' : ev.nPk < 1 ? 'Poyraz esmedi' : 'Poyraz az esti', ev.nPk < 1 ? 'Son 2 günde hiç yok. En az 20 km/s lazım.' : 'Son 2 günde en çok <b>' + say(ev.nPk, 20, ok[0]) + ' km/s</b>. En az 20 lazım.'),
-    satir('basinc', ok[1], ok[1] ? 'Basınç yüksek' : 'Basınç düşük', '<b>' + say(h.hPa, 1021, ok[1]).replace('.', '') + ' hPa</b>. En az 1021 lazım.'),
-    satir('isi', ok[2], ok[2] ? 'Hava soğuk' : 'Hava ılık', '<b>' + say(h.temp, 8, ok[2]) + '°C</b>. En fazla 8°C olmalı.'),
+    satir('basinc', ok[1], ok[1] ? 'Basınç yüksek' : 'Basınç düşük', '<b>' + say(iriVeri(h).p, 1021, ok[1]).replace('.', '') + ' hPa</b>. En az 1021 lazım.'),
+    satir('isi', ok[2], ok[2] ? 'Hava soğuk' : 'Hava ılık', '<b>' + say(iriVeri(h).t, 8, ok[2]) + '°C</b>. En fazla 8°C olmalı.'),
     satir('ay', ok[3], ok[3] ? 'Gece karanlık' : 'Ay parlak', moon < 1 ? '<b>Ay ışığı yok</b>. En fazla %25 olmalı.' : 'Ay ışığı <b>%' + say(moon, 25, ok[3]) + '</b>. En fazla %25 olmalı.')];
   if (akVar) L.push(satir('akinti', ok[4], ok[4] ? 'Akıntı güçlü' : 'Akıntı zayıf', '<b>' + say(flow, sinir, ok[4], 2) + ' m/s</b>. Bu merada en az ' + trNum(sinir, 2) + ' lazım.'));
   html += '<div class="body"><button type="button" class="mrs" onclick="openSpots(\'all\')">' + ikon('capa2', 30, 38) + '<span><small>Mera seç, şartlara bak</small><b>' + ad + '</b></span><i aria-hidden="true">▼</i></button>' +
@@ -2128,7 +2141,7 @@ function renderAlarm() {
     '<div class="s-ar"><h3>Bunlar da olursa alarm güçlenir</h3><span>' + ekN + '/3</span></div><ul class="s-ls num">' +
     satir('ruzgar', ek[0], ek[0] ? 'Poyraz sürüyor' : 'Poyraz kesilmiş', ev.n24 < 0 ? 'Son 24 saatte rüzgar <b>poyraz değil</b>.' : '24 saat ortalaması <b>' + say(ev.n24, 6, ek[0]) + ' km/s</b>. En az 6 lazım.') +
     satir('basinc', ek[1], ek[1] ? 'Basınç yükselmiş' : 'Basınç yükselmemiş', '2 günde <b>' + (ev.d48 >= 0.05 ? '+' : '') + say(ev.d48, 1, ek[1]).replace('-', '−') + ' hPa</b>. En az +1 lazım.') +
-    satir('atis', ek[2], ek[2] ? 'Rüzgar atışa uygun' : 'Rüzgar atış için sert', 'O saatte <b>' + say(ev.windMs * 3.6, 17, ek[2]) + ' km/s</b>. En fazla 17 olmalı.') + '</ul></section>' + acik + sakuK;
+    satir('atis', ek[2], ek[2] ? 'Rüzgar atışa uygun' : 'Rüzgar atış için sert', 'O saatte <b>' + say(iriVeri(h).ms * 3.6, 17, ek[2]) + ' km/s</b>. En fazla 17 olmalı.') + '</ul></section>' + acik + sakuK;
 
   html += '<section class="kart"><div class="hd ser"><h2>Kıyıda dene</h2></div><p class="say">1,5 gramlık jighead’i 7-8 metre açığa at. Akıntı onu <b>20-25 saniyede</b> ayağının dibine getiriyorsa, su iri istavrit gecelerindeki gibi güçlüdür.</p></section>';
 
