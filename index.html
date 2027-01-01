@@ -130,9 +130,11 @@
   .flama { position: absolute; right: -14px; top: -6px; min-height: 44px; display: flex; align-items: center; color: var(--hik); font-weight: 700; font-size: 15px; }
   .flama span { display: flex; align-items: center; gap: 5px; height: 30px; padding: 0 12px 0 20px; background: var(--hib); -webkit-mask: var(--fl1) 0 0 / 100% 100% no-repeat; mask: var(--fl1) 0 0 / 100% 100% no-repeat; }
   .flama:disabled { opacity: 1; color: var(--hik); cursor: default; }
-  .graf { position: relative; margin-top: 12px; height: 214px; }
-  .bars { position: absolute; left: 0; right: 0; bottom: 24px; display: grid; grid-template-columns: repeat(24, 1fr); height: 190px; padding-bottom: 7px; background: var(--kural) 0 100% / 360px 12px repeat-x; }
-  .bars button { position: relative; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 1.3px 3px; }
+  .graf { margin: 12px -14px 0 0; height: 218px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; } .graf::-webkit-scrollbar { display: none; }
+  .graf-ic { position: relative; width: 198%; height: 218px; box-sizing: border-box; border-right: 12px solid transparent; }
+  .graf-yer { width: 72px; height: 5px; margin: 10px auto 0; border-radius: 3px; background: var(--mid); } .graf-yer i { display: block; width: 50%; height: 5px; border-radius: 3px; background: var(--ink); }
+  .bars { position: absolute; left: 0; right: 0; bottom: 24px; display: grid; grid-template-columns: repeat(24, 1fr); height: 194px; padding-bottom: 7px; background: var(--kural) 0 100% / 360px 12px repeat-x; }
+  .bars button { position: relative; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 2.5px 3px; }
   .bars i { display: block; -webkit-mask: repeating-linear-gradient(0deg, #000 0 5px, transparent 5px 6.6px); mask: repeating-linear-gradient(0deg, #000 0 5px, transparent 5px 6.6px); clip-path: polygon(0 1%, 60% 0, 100% 2%, 94% 34%, 100% 66%, 95% 100%, 4% 100%, 0 72%, 7% 38%); }
   .bars button:nth-child(3n) i { clip-path: polygon(5% 0, 100% 1%, 95% 40%, 100% 80%, 98% 100%, 0 100%, 5% 70%, 0 26%); }
   .bars b { position: absolute; left: 50%; transform: translateX(-50%); font-size: 17px; line-height: 1; }
@@ -141,7 +143,7 @@
   .aralik { position: absolute; top: 36px; bottom: 0; opacity: .3; border-radius: 4px 5px 14px 13px; }
   .aralik-b { position: absolute; top: 0; width: 128px; height: 37px; display: flex; flex-direction: column; justify-content: center; color: var(--mur); text-align: center; font-weight: 800; font-size: 14px; line-height: 1.15; border-radius: 15px 13px 16px 12px / 13px 16px 12px 15px; }
   .aralik-b small { font-size: 13px; font-weight: 600; }
-  .bars-x { position: absolute; left: 0; right: 0; bottom: 0; height: 18px; font-size: min(12.5px, 3.2vw); letter-spacing: -.4px; line-height: 18px; }
+  .bars-x { position: absolute; left: 0; right: 0; bottom: 0; height: 18px; font-size: 16px; line-height: 18px; }
   .bars-x span { position: absolute; transform: translateX(-50%); }
   .bars-x .sel { font-weight: 800; }
   .bars-x span::before { content: ''; position: absolute; left: 50%; top: -6px; width: 1.6px; height: 5px; margin-left: -.8px; background: var(--ink); }
@@ -537,7 +539,7 @@
       <section class="kart cizgili">
         <div class="saatk">
           <h2 id="bestTtl" class="bas num"></h2><button type="button" id="bestSub" class="flama num" onclick="selectHour(0)"></button>
-          <div class="graf"><div id="aralik" aria-hidden="true"></div><div id="bars" class="bars num"></div><div id="barsX" class="bars-x num" aria-hidden="true"></div></div><button type="button" class="s-ac" style="margin:8px 0 -6px;" onclick="saatTablo()">Saat saat tablo ›</button>
+          <div class="graf" id="graf"><div class="graf-ic"><div id="aralik" aria-hidden="true"></div><div id="bars" class="bars num"></div><div id="barsX" class="bars-x num" aria-hidden="true"></div></div></div><div class="graf-yer" aria-hidden="true"><i id="grafYer"></i></div><button type="button" class="s-ac" style="margin:4px 0 -6px;" onclick="saatTablo()">Saat saat tablo ›</button>
         </div>
       </section>
 
@@ -1866,6 +1868,14 @@ function bestWindow() {
   return { a: a, b: b };
 }
 
+/* Saat çizimi parmakla yana kayar, seçili saat ekranda kalır, alttaki çizgi hangi saatlerin göründüğünü gösterir */
+var grafSon = -1;
+function grafGoster(i) {
+  var g = el('graf'), w = g.firstElementChild.clientWidth / 24;
+  if (i !== grafSon && w) { if (i * w < g.scrollLeft) g.scrollLeft = i * w - (i ? w : 0); else if ((i + 1) * w > g.scrollLeft + g.clientWidth) g.scrollLeft = (i + 2) * w - g.clientWidth; }
+  if (w) grafSon = i;
+}
+function grafYaz() { var g = el('graf'); el('grafYer').style.transform = 'translateX(' + (100 * clamp(g.scrollLeft / (g.scrollWidth - g.clientWidth || 1), 0, 1)).toFixed(1) + '%)'; }
 function renderToday(cur) {
   var tl = getTl(curSpot), raw = tl.hours24[cur.idx] || {}, base = !!tl.base;
   el('hdrSpotName').textContent = curSpot.name;
@@ -1899,22 +1909,20 @@ function renderToday(cur) {
   el('bestSub').disabled = !cur.idx;
   var top = 0;
   hoursEval.forEach(function(h, i) { if (h.total > hoursEval[top].total) top = i; });
-  var alt = 0, etk = [cur.idx, top];
-  hoursEval.forEach(function(h, i) { if (h.total < hoursEval[alt].total) alt = i; });
-  [alt, 23, 0].forEach(function(i) { if (etk.every(function(k) { return Math.abs(k - i) > 2; })) etk.push(i); });
-  if (Math.abs(cur.idx - top) === 1) etk.splice(0, 1);
   var hepsi = tl.hours24;
   el('bars').innerHTML = hoursEval.map(function(h, i) {
     var px = Math.round(h.total / 100 * 128), g = hepsi[i] || {}, sa = Number(h.hhmm.slice(0, 2));
     var gun = Math.floor(numOr(g.sr, -60) / 60) === sa ? 'M4 13A6 6 0 0 1 16 13ZM10 0L13 4H7Z' : (Math.floor(numOr(g.ss, -60) / 60) === sa ? 'M4 13A6 6 0 0 1 16 13ZM10 5L13 1H7Z' : '');
     return '<button type="button" class="' + (i >= w.a && i <= w.b ? 'best' : '') + (i === cur.idx ? ' sel' : '') + '" onclick="selectHour(' + i + ')" aria-label="' + h.hhmm + ', skor ' + h.total + '">' +
-      (etk.indexOf(i) !== -1 ? '<b class="cd" style="bottom:' + (px + 7) + 'px;color:' + scInk(h.total) + '">' + h.total + '</b>' : '') + '<i style="height:' + (gun ? px - 18 : px) + 'px;' + (gun ? 'margin-bottom:18px;' : '') + 'background-color:' + scCol(h.total) + '"></i>' +
+      '<b class="cd" style="bottom:' + (px + 7) + 'px;color:' + scInk(h.total) + '">' + h.total + '</b>' + '<i style="height:' + (gun ? px - 18 : px) + 'px;' + (gun ? 'margin-bottom:18px;' : '') + 'background-color:' + scCol(h.total) + '"></i>' +
       (gun ? '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20"><path d="' + gun + 'M1 14H19V16H1ZM4 18H16V19.500H4Z" fill="#f0b73e"/></svg>' : '') + '</button>';
   }).join('');
   /* En verimli aralık: sütunların arkasındaki kutu ve üstündeki başlık */
   var sol = w.a / 24 * 100, en = (w.b - w.a + 1) / 24 * 100, renk = scCol(hoursEval[top].total);
   el('aralik').innerHTML = '<div class="aralik" style="left:' + sol + '%;width:' + en + '%;background:' + renk + '"></div><div class="aralik-b" style="left:clamp(0px, calc(' + (sol + en / 2) + '% - 64px), calc(100% - 128px));background:' + renk + '">EN VERİMLİ ARALIK<small>Skor: ' + hoursEval[top].total + '</small></div>';
   el('barsX').innerHTML = hoursEval.map(function(h, i) { var sa = h.hhmm.slice(0, 2); return '<span' + (i === cur.idx ? ' class="sel"' : '') + ' style="left:' + (i + 0.5) / 24 * 100 + '%">' + (sa === '00' ? '24' : sa) + '</span>'; }).join('');
+
+  grafGoster(cur.idx);
 
   function olcu(n, w, h, v, l) { return ikon(n, w, h) + '<span><b>' + v + '</b>' + l + '</span>'; }
   el('mtWind').innerHTML = olcu('ruzgar', 27, 27, cur.wKmh + ' km/s', cur.wName);
@@ -2908,6 +2916,7 @@ function switchTab(t) {
   window.scrollTo(0, 0);
   applyTheme();
   if (t === 'map') hAc();
+  if (t === 'today') grafGoster(selIdx);
 }
 
 /* Mera seçme penceresi */
@@ -2944,6 +2953,7 @@ function toggleTheme() {
   sSet('aji_theme_v37', themePick);
   renderAll();
 }
+el('graf').addEventListener('scroll', grafYaz, { passive: true });
 /* Seçili saat ekranda görünecek şekilde saat tablosunu açar */
 function saatTablo() {
   switchTab('hourly');
